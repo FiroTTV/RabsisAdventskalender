@@ -92,6 +92,22 @@ input[type=range]{accent-color:#fbbf24}
 <label class="small-label" for="editText">Nachricht / Rätseltext</label>
 <textarea id="editText" class="field" rows="3"></textarea>
 </div>
+<div>
+<label class="small-label" for="editAnswerMode">Antworttyp</label>
+<select id="editAnswerMode" class="field"><option value="text">Texteingabe</option><option value="choice">Multiple Choice</option></select>
+</div>
+<div>
+<label class="small-label" for="editCorrectAnswer">Richtige Antwort</label>
+<input id="editCorrectAnswer" class="field" placeholder="z. B. Stern">
+</div>
+<div class="md:col-span-2">
+<label class="small-label" for="editChoices">Antwortmöglichkeiten (eine pro Zeile, nur bei Multiple Choice)</label>
+<textarea id="editChoices" class="field" rows="3" placeholder="Mond&#10;Stern&#10;Herz"></textarea>
+</div>
+<div class="md:col-span-2">
+<label class="small-label" for="editExplanation">Lösungserklärung (wird nach dem Lösen angezeigt)</label>
+<textarea id="editExplanation" class="field" rows="2" placeholder="Warum ist diese Antwort richtig?"></textarea>
+</div>
 <div class="md:col-span-2">
 <label class="small-label" for="editHint">Hinweis</label>
 <textarea id="editHint" class="field" rows="2"></textarea>
@@ -129,6 +145,11 @@ input[type=range]{accent-color:#fbbf24}
 <button class="btn bg-purple-800 mt-3" onclick="togglePreview()">Zurück zum Admin</button>
 </section>
 
+<section id="progressPanel" class="w-full panel mb-5">
+<div class="flex items-center justify-between gap-3"><h2 class="text-lg font-bold text-yellow-300">🧩 Dein Rätsel-Fortschritt</h2><strong id="solvedCount" class="text-yellow-100">0 / 24 gelöst</strong></div>
+<div class="w-full bg-black/40 rounded-full h-3 mt-3 overflow-hidden"><div id="solvedBar" class="bg-yellow-400 h-3 rounded-full" style="width:0%"></div></div>
+<p id="solvedList" class="text-sm text-amber-100 mt-2">Noch keine Rätsel gelöst. Du schaffst das! ❤️</p>
+</section>
 <div id="calendarGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4 w-full px-2"></div>
 </main>
 
@@ -147,6 +168,15 @@ input[type=range]{accent-color:#fbbf24}
 <p id="messageText" class="text-gray-800 text-xl font-medium italic leading-relaxed mb-4"></p>
 <div id="messageHintWrap" class="hidden mt-4 rounded-xl bg-amber-100 p-3 text-left">
 <p class="font-bold text-red-900">💡 Hinweis</p><p id="messageHint" class="text-gray-800"></p>
+</div>
+<div id="answerArea" class="hidden mt-4 text-left">
+<label id="answerLabel" class="block font-bold text-red-900 mb-2" for="puzzleAnswer">Deine Antwort</label>
+<div id="answerInputWrap"></div>
+<button id="submitAnswerBtn" type="button" class="btn bg-green-800 text-yellow-100 w-full mt-3" onclick="submitPuzzleAnswer()">Antwort überprüfen</button>
+<p id="answerFeedback" role="status" aria-live="polite" class="text-sm font-bold mt-3"></p>
+</div>
+<div id="playerSolutionWrap" class="hidden mt-3 rounded-xl bg-green-100 p-3 text-left">
+<p class="font-bold text-green-900">🎉 Geschafft! Die Lösung</p><p id="playerSolution" class="text-gray-800"></p>
 </div>
 <div id="messageSolutionWrap" class="hidden mt-3 rounded-xl bg-red-100 p-3 text-left">
 <p class="font-bold text-red-900">🔐 Lösung (Admin)</p><p id="messageSolution" class="text-gray-800"></p>
@@ -178,36 +208,36 @@ const firebaseConfig = {
 };
 
 const defaultMessages = {
-1:{emoji:"💌",text:"Du bist der wunderbarste Mensch in meinem Leben.",hint:"",solution:""},
-2:{emoji:"✨",text:"Dein Lächeln verzaubert jeden meiner Tage.",hint:"",solution:""},
-3:{emoji:"🥰",text:"Ich liebe es, wie du lachst.",hint:"",solution:""},
-4:{emoji:"☕",text:"Mit dir ist selbst der kälteste Wintertag warm.",hint:"",solution:""},
-5:{emoji:"🌟",text:"Du bist mein Lieblingsgedanke am Morgen.",hint:"",solution:""},
-6:{emoji:"🎅",text:"Einen wunderschönen Nikolaustag, mein Engel!",hint:"",solution:""},
-7:{emoji:"❤️",text:"Ich bin so dankbar, dass es dich gibt.",hint:"",solution:""},
-8:{emoji:"🎶",text:"Deine Stimme ist mein Lieblingsgeräusch.",hint:"",solution:""},
-9:{emoji:"🌹",text:"Du bist wunderschön, von innen und von außen.",hint:"",solution:""},
-10:{emoji:"🤗",text:"Eine virtuelle Umarmung, nur für dich!",hint:"",solution:""},
-11:{emoji:"💖",text:"Du machst mein Leben komplett.",hint:"",solution:""},
-12:{emoji:"🎄",text:"Halbzeit! Bald ist Weihnachten, Schatz.",hint:"",solution:""},
-13:{emoji:"😘",text:"Ich schicke dir tausend Küsse!",hint:"",solution:""},
-14:{emoji:"🌠",text:"Du bist mein größter Wunsch, der in Erfüllung ging.",hint:"",solution:""},
-15:{emoji:"🦋",text:"Du gibst mir immer noch Schmetterlinge im Bauch.",hint:"",solution:""},
-16:{emoji:"🎁",text:"Du bist das beste Geschenk meines Lebens.",hint:"",solution:""},
-17:{emoji:"💫",text:"Ich bin so stolz auf alles, was du tust.",hint:"",solution:""},
-18:{emoji:"🍪",text:"Süßer als jedes Weihnachtsplätzchen bist du!",hint:"",solution:""},
-19:{emoji:"💑",text:"Wir beide gegen den Rest der Welt.",hint:"",solution:""},
-20:{emoji:"❄️",text:"Selbst im Schnee bist du am heißesten!",hint:"",solution:""},
-21:{emoji:"💕",text:"Ich liebe dich mehr, als Worte sagen können.",hint:"",solution:""},
-22:{emoji:"🥂",text:"Auf viele weitere wunderschöne Weihnachten mit dir.",hint:"",solution:""},
-23:{emoji:"🤫",text:"Nur noch ein Mal schlafen...",hint:"",solution:""},
+1:{emoji:"💌",text:"Du bist der wunderbarste Mensch in meinem Leben.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+2:{emoji:"✨",text:"Dein Lächeln verzaubert jeden meiner Tage.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+3:{emoji:"🥰",text:"Ich liebe es, wie du lachst.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+4:{emoji:"☕",text:"Mit dir ist selbst der kälteste Wintertag warm.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+5:{emoji:"🌟",text:"Du bist mein Lieblingsgedanke am Morgen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+6:{emoji:"🎅",text:"Einen wunderschönen Nikolaustag, mein Engel!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+7:{emoji:"❤️",text:"Ich bin so dankbar, dass es dich gibt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+8:{emoji:"🎶",text:"Deine Stimme ist mein Lieblingsgeräusch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+9:{emoji:"🌹",text:"Du bist wunderschön, von innen und von außen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+10:{emoji:"🤗",text:"Eine virtuelle Umarmung, nur für dich!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+11:{emoji:"💖",text:"Du machst mein Leben komplett.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+12:{emoji:"🎄",text:"Halbzeit! Bald ist Weihnachten, Schatz.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+13:{emoji:"😘",text:"Ich schicke dir tausend Küsse!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+14:{emoji:"🌠",text:"Du bist mein größter Wunsch, der in Erfüllung ging.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+15:{emoji:"🦋",text:"Du gibst mir immer noch Schmetterlinge im Bauch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+16:{emoji:"🎁",text:"Du bist das beste Geschenk meines Lebens.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+17:{emoji:"💫",text:"Ich bin so stolz auf alles, was du tust.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+18:{emoji:"🍪",text:"Süßer als jedes Weihnachtsplätzchen bist du!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+19:{emoji:"💑",text:"Wir beide gegen den Rest der Welt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+20:{emoji:"❄️",text:"Selbst im Schnee bist du am heißesten!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+21:{emoji:"💕",text:"Ich liebe dich mehr, als Worte sagen können.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+22:{emoji:"🥂",text:"Auf viele weitere wunderschöne Weihnachten mit dir.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+23:{emoji:"🤫",text:"Nur noch ein Mal schlafen...",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 24:{emoji:"🎄❤️",text:"Frohe Weihnachten, mein geliebter Schatz! Ich liebe dich über alles.",hint:"",solution:""}
 };
 
 function makeDefaultData() {
   const puzzles = {};
   for (let day=1; day<=24; day++) {
-    puzzles[day] = {...defaultMessages[day], released:true};
+    puzzles[day] = {...defaultMessages[day], answerMode:"text", correctAnswer:"", choices:[], explanation:"", released:true};
   }
   return {version:1, puzzles};
 }
@@ -227,6 +257,10 @@ function loadData() {
           text: typeof p.text === 'string' ? p.text : base.puzzles[day].text,
           hint: typeof p.hint === 'string' ? p.hint : '',
           solution: typeof p.solution === 'string' ? p.solution : '',
+          answerMode: p.answerMode === 'choice' ? 'choice' : 'text',
+          correctAnswer: typeof p.correctAnswer === 'string' ? p.correctAnswer : '',
+          choices: Array.isArray(p.choices) ? p.choices : [],
+          explanation: typeof p.explanation === 'string' ? p.explanation : '',
           released: typeof p.released === 'boolean' ? p.released : true
         };
       }
@@ -244,6 +278,8 @@ let isAdmin = false;
 let previewMode = false;
 let audioUnlocked = false;
 let openedDoors = [];
+let solvedDays = [];
+let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
 let cloudUnsubscribe = null;
@@ -286,14 +322,17 @@ function loadProgress() {
     openedDoors = [];
     return;
   }
-  try { openedDoors = JSON.parse(localStorage.getItem(progressKey) || '[]'); }
-  catch (_) { openedDoors = []; }
+  try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[]}');
+    openedDoors = Array.isArray(saved) ? saved : (saved.opened || []);
+    solvedDays = Array.isArray(saved.solved) ? saved.solved : []; }
+  catch (_) { openedDoors = []; solvedDays = []; }
   if (!Array.isArray(openedDoors)) openedDoors = [];
+  if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify(openedDoors)); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -305,7 +344,7 @@ async function saveOpenedDoorToCloud(day) {
   try {
     await db.collection('users').doc(currentUser.uid)
       .collection('progress').doc(String(day))
-      .set({ opened: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      .set({ opened: true, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, {merge:true});
   } catch (e) {
     console.error('Fortschritt konnte nicht in Firebase gespeichert werden:', e);
     document.getElementById('loginStatus').textContent =
@@ -316,6 +355,7 @@ async function saveOpenedDoorToCloud(day) {
 async function clearCloudProgress() {
   if (!currentUser || isAdmin || previewMode) {
     openedDoors = [];
+    solvedDays = [];
     saveProgress();
     return;
   }
@@ -325,6 +365,7 @@ async function clearCloudProgress() {
   snapshot.forEach(doc => batch.delete(doc.ref));
   await batch.commit();
   openedDoors = [];
+  solvedDays = [];
 }
 function applyVolumes() {
   bgMusic.volume = Number(musicVol.value);
@@ -397,6 +438,10 @@ function loadEditorFields() {
   document.getElementById('editText').value=p.text;
   document.getElementById('editHint').value=p.hint;
   document.getElementById('editSolution').value=p.solution;
+  document.getElementById('editAnswerMode').value=p.answerMode || 'text';
+  document.getElementById('editCorrectAnswer').value=p.correctAnswer || '';
+  document.getElementById('editChoices').value=(p.choices || []).join('\n');
+  document.getElementById('editExplanation').value=p.explanation || ''; 
   document.getElementById('editReleased').checked=p.released;
   setStatus('Türchen '+day+' geladen.');
 }
@@ -412,6 +457,10 @@ async function savePuzzle() {
     text:document.getElementById('editText').value,
     hint:document.getElementById('editHint').value,
     solution:document.getElementById('editSolution').value,
+    answerMode:document.getElementById('editAnswerMode').value,
+    correctAnswer:document.getElementById('editCorrectAnswer').value.trim(),
+    choices:document.getElementById('editChoices').value.split('\n').map(x=>x.trim()).filter(Boolean),
+    explanation:document.getElementById('editExplanation').value.trim(),
     released:document.getElementById('editReleased').checked
   };
   appData.puzzles[day]=puzzle;
@@ -490,6 +539,10 @@ async function importData(event) {
         text:typeof p.text==='string'?p.text:'',
         hint:typeof p.hint==='string'?p.hint:'',
         solution:typeof p.solution==='string'?p.solution:'',
+        answerMode:p.answerMode==='choice'?'choice':'text',
+        correctAnswer:typeof p.correctAnswer==='string'?p.correctAnswer:'',
+        choices:Array.isArray(p.choices)?p.choices:[],
+        explanation:typeof p.explanation==='string'?p.explanation:'',
         released:typeof p.released==='boolean'?p.released:false
       };
     }
@@ -518,6 +571,10 @@ function cleanPuzzle(data, fallback) {
     text: typeof data.text === 'string' ? data.text : fallback.text,
     hint: typeof data.hint === 'string' ? data.hint : '',
     solution: typeof data.solution === 'string' ? data.solution : '',
+    answerMode: data.answerMode === 'choice' ? 'choice' : 'text',
+    correctAnswer: typeof data.correctAnswer === 'string' ? data.correctAnswer : '',
+    choices: Array.isArray(data.choices) ? data.choices : [],
+    explanation: typeof data.explanation === 'string' ? data.explanation : '',
     released: typeof data.released === 'boolean' ? data.released : false
   };
 }
@@ -529,6 +586,10 @@ async function writePuzzleToCloud(day, puzzle) {
     text: puzzle.text,
     hint: puzzle.hint,
     solution: puzzle.solution,
+    answerMode: puzzle.answerMode || 'text',
+    correctAnswer: puzzle.correctAnswer || '',
+    choices: puzzle.choices || [],
+    explanation: puzzle.explanation || '',
     released: !!puzzle.released,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
@@ -536,10 +597,15 @@ async function writePuzzleToCloud(day, puzzle) {
 
   const publicRef = db.collection('publicPuzzles').doc(String(day));
   if (puzzle.released) {
+    const answerHash = puzzle.correctAnswer ? await hashAnswer(puzzle.correctAnswer) : '';
     await publicRef.set({
       emoji: puzzle.emoji,
       text: puzzle.text,
       hint: puzzle.hint,
+      answerMode: puzzle.answerMode || 'text',
+      choices: puzzle.choices || [],
+      answerHash,
+      explanation: puzzle.explanation || '',
       released: true,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
@@ -617,6 +683,10 @@ async function startCloudForUser(user) {
                 text: typeof data.text === 'string' ? data.text : '',
                 hint: typeof data.hint === 'string' ? data.hint : '',
                 solution: '',
+                answerMode: data.answerMode === 'choice' ? 'choice' : 'text',
+                choices: Array.isArray(data.choices) ? data.choices : [],
+                answerHash: typeof data.answerHash === 'string' ? data.answerHash : '',
+                explanation: typeof data.explanation === 'string' ? data.explanation : '',
                 released: data.released === true
               };
             }
@@ -635,11 +705,16 @@ async function startCloudForUser(user) {
       progressUnsubscribe = db.collection('users').doc(user.uid).collection('progress')
         .onSnapshot(snapshot => {
           openedDoors = [];
+          solvedDays = [];
           snapshot.forEach(doc => {
             const day = Number(doc.id);
-            if (day >= 1 && day <= 24 && doc.data().opened === true) openedDoors.push(day);
+            if (day >= 1 && day <= 24) {
+              if (doc.data().opened === true) openedDoors.push(day);
+              if (doc.data().solved === true) solvedDays.push(day);
+            }
           });
           openedDoors.sort((a, b) => a - b);
+          solvedDays.sort((a, b) => a - b);
           renderCalendar();
         }, error => {
           console.error('Spielerfortschritt konnte nicht geladen werden:', error);
@@ -659,6 +734,7 @@ async function startCloudForUser(user) {
 function renderCalendar() {
   const grid=document.getElementById('calendarGrid');
   grid.innerHTML='';
+  renderProgress();
   DOOR_LAYOUT.forEach(day=>{
     const p=appData.puzzles[day];
     const isOpened=openedDoors.includes(day);
@@ -734,11 +810,77 @@ function showMessageModal(day) {
   hintWrap.classList.toggle('hidden',!p.hint.trim());
   document.getElementById('messageHint').textContent=p.hint;
   const solutionWrap=document.getElementById('messageSolutionWrap');
-  const showSolution=isAdmin && !previewMode && p.solution.trim();
+  const showSolution=isAdmin && !previewMode && (p.solution || p.correctAnswer || '').trim();
   solutionWrap.classList.toggle('hidden',!showSolution);
-  document.getElementById('messageSolution').textContent=p.solution;
+  document.getElementById('messageSolution').textContent=[p.solution, p.correctAnswer ? 'Antwort: '+p.correctAnswer : '', p.explanation || ''].filter(Boolean).join('\n\n');
+  setupAnswerUI(day,p);
   document.getElementById('messageModal').classList.remove('hidden');
 }
+
+function normalizeAnswer(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('de').replace(/\s+/g,' ');
+}
+async function hashAnswer(value) {
+  const bytes = new TextEncoder().encode(normalizeAnswer(value));
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function renderProgress() {
+  const count = solvedDays.length;
+  const countEl=document.getElementById('solvedCount');
+  if (!countEl) return;
+  countEl.textContent=count+' / 24 gelöst';
+  document.getElementById('solvedBar').style.width=(count/24*100)+'%';
+  document.getElementById('solvedList').textContent=count ? 'Gelöst: '+solvedDays.sort((a,b)=>a-b).join(', ') : 'Noch keine Rätsel gelöst. Du schaffst das! ❤️';
+}
+function setupAnswerUI(day,p) {
+  activePuzzleDay=day;
+  const area=document.getElementById('answerArea');
+  const inputWrap=document.getElementById('answerInputWrap');
+  const feedback=document.getElementById('answerFeedback');
+  const alreadySolved=solvedDays.includes(day);
+  const isPlayer=!isAdmin || previewMode;
+  area.classList.toggle('hidden',!isPlayer || !p.correctAnswer && !p.answerHash);
+  inputWrap.innerHTML=''; feedback.textContent='';
+  document.getElementById('playerSolutionWrap').classList.toggle('hidden',!alreadySolved);
+  document.getElementById('playerSolution').textContent=p.explanation || p.solution || 'Gut gemacht! Du hast das Rätsel gelöst.';
+  document.getElementById('submitAnswerBtn').disabled=alreadySolved;
+  document.getElementById('submitAnswerBtn').textContent=alreadySolved?'Bereits gelöst':'Antwort überprüfen';
+  if (p.answerMode==='choice') {
+    const select=document.createElement('select'); select.id='puzzleAnswer'; select.className='field';
+    const placeholder=document.createElement('option'); placeholder.value=''; placeholder.textContent='Bitte auswählen'; select.appendChild(placeholder);
+    (p.choices||[]).forEach(choice=>{const opt=document.createElement('option');opt.value=choice;opt.textContent=choice;select.appendChild(opt);});
+    inputWrap.appendChild(select);
+  } else {
+    const input=document.createElement('input'); input.id='puzzleAnswer'; input.className='field'; input.type='text'; input.placeholder='Deine Antwort …'; input.autocomplete='off';
+    input.addEventListener('keydown',e=>{if(e.key==='Enter')submitPuzzleAnswer();}); inputWrap.appendChild(input);
+  }
+  if (alreadySolved) area.classList.remove('hidden');
+}
+async function submitPuzzleAnswer() {
+  const day=activePuzzleDay; if (!day) return;
+  const p=appData.puzzles[day];
+  const input=document.getElementById('puzzleAnswer');
+  const feedback=document.getElementById('answerFeedback');
+  if (!input || !input.value.trim()) {feedback.textContent='Bitte gib zuerst eine Antwort ein.';feedback.className='text-sm font-bold mt-3 text-red-700';return;}
+  const entered=normalizeAnswer(input.value);
+  let correct=false;
+  if (isAdmin && !previewMode) correct=entered===normalizeAnswer(p.correctAnswer);
+  else if (p.answerHash) correct=(await hashAnswer(input.value))===p.answerHash;
+  if (!correct) {feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';feedback.className='text-sm font-bold mt-3 text-red-700';playSound(sfxError);return;}
+  if (!solvedDays.includes(day)) solvedDays.push(day);
+  feedback.textContent='Richtig! Wundervoll gemacht! ❤️';feedback.className='text-sm font-bold mt-3 text-green-800';
+  document.getElementById('submitAnswerBtn').disabled=true;
+  document.getElementById('submitAnswerBtn').textContent='Gelöst ✓';
+  document.getElementById('playerSolution').textContent=p.explanation || p.solution || 'Gut gemacht! Du hast das Rätsel gelöst.';
+  document.getElementById('playerSolutionWrap').classList.remove('hidden');
+  renderProgress(); playSound(sfxSuccess);
+  if (currentUser && !isAdmin && !previewMode) {
+    try { await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({solved:true,answer:input.value.trim(),solvedAt:firebase.firestore.FieldValue.serverTimestamp(),opened:true},{merge:true}); }
+    catch(e) { console.error('Lösung konnte nicht gespeichert werden:',e); feedback.textContent='Richtig gelöst, aber die Speicherung hat nicht funktioniert. Bitte Verbindung prüfen.'; }
+  } else { saveProgress(); }
+}
+
 function closeMessageModal(){document.getElementById('messageModal').classList.add('hidden');}
 function showEarlyModal(){document.getElementById('earlyModal').classList.remove('hidden');}
 function closeEarlyModal(){document.getElementById('earlyModal').classList.add('hidden');}
