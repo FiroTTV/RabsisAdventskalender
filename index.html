@@ -258,7 +258,7 @@ Finde mithilfe der Hinweise heraus, welcher Gegenstand im goldenen Päckchen lie
 6. Im roten Päckchen liegt der Schlüssel.
 
 Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Farben von links nach rechts. Danach kannst du die Gegenstände zuordnen. Jeder Gegenstand kommt genau einmal vor.",solution:"Rot (Position 1) enthält den Schlüssel, Blau (Position 2) die Glocke, Grün (Position 3) das Geschenkband. Im goldenen Päckchen (Position 4) bleibt deshalb der Stern.",answerMode:"text",correctAnswer:"stern",choices:[],explanation:"Um ihre wahre Bedeutung zu erkennen, musst du lernen, die Sprache der Zeichen zu lesen."},
-4:{emoji:"☕",text:"Mit dir ist selbst der kälteste Wintertag warm.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+4:{emoji:"🎵",text:"Ein Weihnachtslied hat sich versteckt! Hör genau hin und finde heraus, wie das Lied heißt. Der Titel wird dir nicht verraten.\n\nDrücke auf Play und gib anschließend den Titel des Liedes ein.",hint:"Achte auf die Melodie und den Refrain. Du findest das Lied auch in unserer Weihnachtsplaylist.",solution:"Gesucht ist ‘Snowman’ von Sia.",answerMode:"text",correctAnswer:"snowman",choices:[],explanation:"Jedes Zeichen steht für eine bestimmte Ziffer."},
 5:{emoji:"🌟",text:"Du bist mein Lieblingsgedanke am Morgen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 6:{emoji:"🎅",text:"Einen wunderschönen Nikolaustag, mein Engel!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 7:{emoji:"❤️",text:"Ich bin so dankbar, dass es dich gibt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -691,7 +691,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 4 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -708,7 +708,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 4 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -812,15 +812,16 @@ async function startCloudForUser(user) {
           const builtIn = {
             1: {answerHash:'b9a5c718eeb70e0989e456c5a83ce70ab253d6f1a4afb31f1ac8762fa2d60a02'},
             2: {answerHash:'a7e57671a2ae61acfdd527e9d7c6b43aedb3bf48347e00659e876d452fa5dbc6'},
-            3: {answerHash:'242870a148442709821ee4748e29d5c7bed9626e8cb4fd5a1c39d4bd42c42237'}
+            3: {answerHash:'242870a148442709821ee4748e29d5c7bed9626e8cb4fd5a1c39d4bd42c42237'},
+            4: {answerHash:'4ac134964872c4b0e2027c2be20aa440fa4e699ba9c5b9f1929bdab52824e424'}
           };
-          [1,2,3].forEach(day => {
+          [1,2,3,4].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten für Türchen 2/3 dürfen
             // die aktuellen eingebauten Rätsel nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3) && publishedVersion < requiredVersion);
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 4 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -957,6 +958,22 @@ function showMessageModal(day) {
   document.getElementById('messageDay').textContent='Türchen '+day;
   const messageTextEl=document.getElementById('messageText');
   messageTextEl.textContent=p.text;
+  // Türchen 4: Spotify-Player für Snowman. Die Titelzeile wird visuell abgedeckt;
+  // der Player selbst bleibt ein offizieller Spotify-Embed.
+  const oldMusic=document.getElementById('day4MusicEmbed');
+  if (oldMusic) oldMusic.remove();
+  if (day===4) {
+    const music=document.createElement('div');
+    music.id='day4MusicEmbed';
+    music.className='mt-4 mb-3';
+    music.innerHTML=`<div class="text-sm text-amber-100 mb-2">🎧 Höre genau hin:</div>
+      <div style="position:relative;height:152px;overflow:hidden;border-radius:14px;background:#121212;">
+        <iframe title="Musikplayer" src="https://open.spotify.com/embed/track/7uoFMmxln0GPXQ0AcCBXRq?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border:0;border-radius:14px;"></iframe>
+        <div aria-hidden="true" style="position:absolute;left:64px;top:8px;width:calc(100% - 78px);height:48px;background:#121212;border-radius:5px;pointer-events:none;"></div>
+      </div>
+      <div class="text-xs text-amber-200 mt-2">Der Songtitel ist verdeckt. Falls Spotify eine Anmeldung verlangt, öffne den Player in Spotify.</div>`;
+    messageTextEl.insertAdjacentElement('afterend',music);
+  }
   messageTextEl.classList.toggle('whitespace-pre-wrap',day===2);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
