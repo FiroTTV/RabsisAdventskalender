@@ -677,6 +677,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
+    puzzleVersion: day === 2 ? 2 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -693,6 +694,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
+      puzzleVersion: day === 2 ? 2 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -717,13 +719,13 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Einmalige Aktualisierung von Türchen 1, falls dort noch der alte Standardtext steht.
-  // Bereits individuell bearbeitete Türchen werden ausdrücklich nicht überschrieben.
-  const firstDoorDoc = await db.collection('adminPuzzles').doc('1').get();
-  if (firstDoorDoc.exists && firstDoorDoc.data().text === 'Du bist der wunderbarste Mensch in meinem Leben.') {
-    const firstDoorPuzzle = makeDefaultData().puzzles[1];
-    appData.puzzles[1] = firstDoorPuzzle;
-    await writePuzzleToCloud(1, firstDoorPuzzle);
+  // Gezielte Migration für Türchen 2: ältere Firebase-Versionen hatten
+  // dort noch nicht das vollständige Morse-Rätsel. Nur Versionen < 2 werden ersetzt.
+  const secondDoorDoc = await db.collection('adminPuzzles').doc('2').get();
+  if (!secondDoorDoc.exists || Number(secondDoorDoc.data().puzzleVersion || 0) < 2) {
+    const secondDoorPuzzle = makeDefaultData().puzzles[2];
+    appData.puzzles[2] = secondDoorPuzzle;
+    await writePuzzleToCloud(2, secondDoorPuzzle);
   }
 }
 
@@ -796,7 +798,12 @@ async function startCloudForUser(user) {
             2: {answerHash:'a7e57671a2ae61acfdd527e9d7c6b43aedb3bf48347e00659e876d452fa5dbc6'}
           };
           [1,2].forEach(day => {
-            if (!publishedDays.has(day)) {
+            const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
+            const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
+            // Türchen 2: veraltete öffentliche Firebase-Daten dürfen das
+            // aktuelle Morse-Rätsel aus dieser Datei nicht mehr überschreiben.
+            const mustUseBuiltIn = !publishedDays.has(day) || (day === 2 && publishedVersion < 2);
+            if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
                 emoji:fallback.emoji, text:fallback.text, hint:fallback.hint,
