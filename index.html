@@ -838,6 +838,7 @@ async function startCloudForUser(user) {
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
+                else if (defaultMessages[day]?.explanation) solvedFragments[day] = defaultMessages[day].explanation;
               }
             }
           });
@@ -993,7 +994,7 @@ function renderCollectedFragments() {
   const count=document.getElementById('fragmentCount');
   if (!list || !count) return;
   const days=solvedDays.slice().sort((a,b)=>a-b);
-  const fragments=days.map(day=>({day,text:String(solvedFragments[day] || appData.puzzles[day]?.explanation || '').trim()})).filter(item=>item.text);
+  const fragments=days.map(day=>({day,text:String(solvedFragments[day] || appData.puzzles[day]?.explanation || defaultMessages[day]?.explanation || '').trim()})).filter(item=>item.text);
   count.textContent=fragments.length+' / 21 gesammelt';
   list.innerHTML='';
   if (!fragments.length) {
@@ -1052,7 +1053,7 @@ async function submitPuzzleAnswer() {
   else if (p.answerHash) correct=(await hashAnswer(input.value))===p.answerHash;
   if (!correct) {feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';feedback.className='text-sm font-bold mt-3 text-red-700';playSound('error');return;}
   if (!solvedDays.includes(day)) solvedDays.push(day);
-  const fragmentText = String(p.explanation || '').trim();
+  const fragmentText = String(p.explanation || defaultMessages[day]?.explanation || '').trim();
   if (fragmentText) solvedFragments[day] = fragmentText;
   // Persist the fragment immediately in local preview and in Firestore for players.
   saveProgress();
