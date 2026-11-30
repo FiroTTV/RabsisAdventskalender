@@ -242,7 +242,7 @@ const firebaseConfig = {
 
 const defaultMessages = {
 1:{emoji:"🔤",text:"Manchmal verstecken sich wichtige Botschaften direkt vor unseren Augen.\n\nBringe diese Buchstaben in die richtige Reihenfolge:\n\nE – I – Z – V – C – R – N – I – E – H – E",hint:"Vier Dinge, die dich auf eine besondere Reise begleiten werden.",solution:"Die Buchstaben ergeben: VIER ZEICHEN.",answerMode:"text",correctAnswer:"vier zeichen",choices:[],explanation:"Die Sprache der vier Zeichen"},
-2:{emoji:"📡",text:"Eine geheime Botschaft wartet auf dich. Sie wurde mit Morsezeichen verschlüsselt.\n\nÜbersetze die Punkte und Striche und finde heraus, was die Nachricht bedeutet.\n\n...- .. . .-.\n--.. . .. -.-. .... . -.\n-... . .-- .- -.-. .... . -.\n-.. . -.\n.-.. . - --.. - . -.\n... -.-. .... .- - --..\n.-.-.-\n-.. --- -.-. ....\n-.- . .. -. . ...\n...- --- -.\n.. .... -. . -.\n--.. . .. --. -\n... . .. -. . -.\n.-- . .-. -\n.- ..- ..-.\n-.. . -.\n. .-. ... - . -.\n-... .-.. .. -.-. -.-\n.-.-.-",hint:"Ein Punkt und ein Strich stehen jeweils für einen Buchstaben. Zwischen den Buchstaben ist ein Abstand; die Wörter sind durch eine neue Zeile getrennt.",solution:"Die entschlüsselte Botschaft lautet: VIER ZEICHEN BEWACHEN DEN LETZTEN SCHATZ. DOCH KEINES VON IHNEN ZEIGT SEINEN WERT AUF DEN ERSTEN BLICK.",answerMode:"text",correctAnswer:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick.",choices:[],explanation:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick."},
+2:{emoji:"📡",text:"Eine geheime Botschaft wartet auf dich. Sie wurde mit Morsezeichen verschlüsselt.\n\nÜbersetze die Punkte und Striche und finde heraus, was die Nachricht bedeutet.\n\n...- .. . .-.\n--.. . .. -.-. .... . -.\n-... . .-- .- -.-. .... . -.\n-.. . -.\n.-.. . - --.. - . -.\n... -.-. .... .- - --.. .-.-.-\n-.. --- -.-. ....\n-.- . .. -. . ...\n...- --- -.\n.. .... -. . -.\n--.. . .. --. -\n... . .. -. . -.\n.-- . .-. -\n.- ..- ..-.\n-.. . -.\n. .-. ... - . -.\n-... .-.. .. -.-. -.- .-.-.-",hint:"Ein Punkt und ein Strich stehen jeweils für einen Buchstaben. Zwischen den Buchstaben ist ein Abstand; die Wörter sind durch eine neue Zeile getrennt.",solution:"Die entschlüsselte Botschaft lautet: VIER ZEICHEN BEWACHEN DEN LETZTEN SCHATZ. DOCH KEINES VON IHNEN ZEIGT SEINEN WERT AUF DEN ERSTEN BLICK.",answerMode:"text",correctAnswer:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick.",choices:[],explanation:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick."},
 3:{emoji:"🥰",text:"Ich liebe es, wie du lachst.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 4:{emoji:"☕",text:"Mit dir ist selbst der kälteste Wintertag warm.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 5:{emoji:"🌟",text:"Du bist mein Lieblingsgedanke am Morgen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -770,9 +770,11 @@ async function startCloudForUser(user) {
         .onSnapshot(snapshot => {
           const next = makeDefaultData();
           for (let day=1; day<=24; day++) next.puzzles[day].released = false;
+          const publishedDays = new Set();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (day >= 1 && day <= 24) {
+              publishedDays.add(day);
               const data = doc.data();
               next.puzzles[day] = {
                 emoji: typeof data.emoji === 'string' ? data.emoji : '❤️',
@@ -784,6 +786,23 @@ async function startCloudForUser(user) {
                 answerHash: typeof data.answerHash === 'string' ? data.answerHash : '',
                 explanation: typeof data.explanation === 'string' ? data.explanation : '',
                 released: data.released === true
+              };
+            }
+          });
+          // Built-in fallback for the first two puzzles if they have not yet
+          // been published to Firestore. Answers are checked by SHA-256 hashes.
+          const builtIn = {
+            1: {answerHash:'b9a5c718eeb70e0989e456c5a83ce70ab253d6f1a4afb31f1ac8762fa2d60a02'},
+            2: {answerHash:'a7e57671a2ae61acfdd527e9d7c6b43aedb3bf48347e00659e876d452fa5dbc6'}
+          };
+          [1,2].forEach(day => {
+            if (!publishedDays.has(day)) {
+              const fallback = defaultMessages[day];
+              next.puzzles[day] = {
+                emoji:fallback.emoji, text:fallback.text, hint:fallback.hint,
+                solution:'', answerMode:'text', choices:[],
+                answerHash:builtIn[day].answerHash,
+                explanation:fallback.explanation, released:true
               };
             }
           });
@@ -1026,7 +1045,10 @@ async function submitPuzzleAnswer() {
   else if (p.answerHash) correct=(await hashAnswer(input.value))===p.answerHash;
   if (!correct) {feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';feedback.className='text-sm font-bold mt-3 text-red-700';playSound('error');return;}
   if (!solvedDays.includes(day)) solvedDays.push(day);
-  if (p.explanation && p.explanation.trim()) solvedFragments[day] = p.explanation.trim();
+  const fragmentText = String(p.explanation || '').trim();
+  if (fragmentText) solvedFragments[day] = fragmentText;
+  // Persist the fragment immediately in local preview and in Firestore for players.
+  saveProgress();
   feedback.textContent='Richtig! Wundervoll gemacht! ❤️';feedback.className='text-sm font-bold mt-3 text-green-800';
   document.getElementById('submitAnswerBtn').disabled=true;
   document.getElementById('submitAnswerBtn').textContent='Gelöst ✓';
@@ -1034,8 +1056,18 @@ async function submitPuzzleAnswer() {
   document.getElementById('playerSolutionWrap').classList.remove('hidden');
   renderProgress(); playSound('success');
   if (currentUser && !isAdmin && !previewMode) {
-    try { await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({solved:true,answer:input.value.trim(),fragment:p.explanation || '',solvedAt:firebase.firestore.FieldValue.serverTimestamp(),opened:true},{merge:true}); }
-    catch(e) { console.error('Lösung konnte nicht gespeichert werden:',e); feedback.textContent='Richtig gelöst, aber die Speicherung hat nicht funktioniert. Bitte Verbindung prüfen.'; }
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({
+        solved:true, answer:input.value.trim(), fragment:fragmentText,
+        solvedAt:firebase.firestore.FieldValue.serverTimestamp(), opened:true
+      },{merge:true});
+      solvedFragments[day] = fragmentText;
+      renderProgress();
+    } catch(e) {
+      console.error('Lösung konnte nicht gespeichert werden:',e);
+      feedback.textContent='Richtig gelöst, aber Firebase konnte es nicht speichern. Bitte erneut anmelden oder die Verbindung prüfen.';
+      feedback.className='text-sm font-bold mt-3 text-red-700';
+    }
   } else { saveProgress(); }
 }
 
