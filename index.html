@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rabsi's Adventskalender</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 100 100%22%3E%3Ccircle cx%3D%2250%22 cy%3D%2250%22 r%3D%2248%22 fill%3D%22%23fef3c7%22/%3E%3Cpath d%3D%22M50 12c-8 0-13 6-13 14 0 4 2 7 5 9l-8 8-12-3-7 9 10 8-4 14c-2 8 3 14 11 14h36c8 0 13-6 11-14l-4-14 10-8-7-9-12 3-8-8c3-2 5-5 5-9 0-8-5-14-13-14z%22 fill%3D%22%23924b25%22 stroke%3D%22%236b341b%22 stroke-width%3D%223%22 stroke-linejoin%3D%22round%22/%3E%3Cpath d%3D%22M39 37q11 7 22 0M27 57l10 4m26-4 10-4M39 76q11 7 22 0%22 fill%3D%22none%22 stroke%3D%22%23fff7df%22 stroke-width%3D%224%22 stroke-linecap%3D%22round%22/%3E%3Ccircle cx%3D%2243%22 cy%3D%2228%22 r%3D%223%22 fill%3D%22%23fff7df%22/%3E%3Ccircle cx%3D%2257%22 cy%3D%2228%22 r%3D%223%22 fill%3D%22%23fff7df%22/%3E%3Ccircle cx%3D%2250%22 cy%3D%2250%22 r%3D%224%22 fill%3D%22%23dc2626%22/%3E%3Ccircle cx%3D%2250%22 cy%3D%2263%22 r%3D%224%22 fill%3D%22%23dc2626%22/%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -147,6 +148,17 @@ input[type=range]{accent-color:#fbbf24}
 <div class="flex items-center justify-between gap-3"><h2 class="text-lg font-bold text-yellow-300">🧩 Dein Rätsel-Fortschritt</h2><strong id="solvedCount" class="text-yellow-100">0 / 24 gelöst</strong></div>
 <div class="w-full bg-black/40 rounded-full h-3 mt-3 overflow-hidden"><div id="solvedBar" class="bg-yellow-400 h-3 rounded-full" style="width:0%"></div></div>
 <p id="solvedList" class="text-sm text-amber-100 mt-2">Noch keine Rätsel gelöst. Du schaffst das! ❤️</p>
+</section>
+
+<section id="fragmentsPanel" class="w-full panel mb-6">
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <h2 class="text-lg font-bold text-yellow-300">📜 Deine gesammelten Textfragmente</h2>
+    <strong id="fragmentCount" class="text-yellow-100">0 / 21 gesammelt</strong>
+  </div>
+  <p class="text-sm text-amber-100 mt-2">Jedes gelöste Rätsel fügt hier einen Teil der geheimen Botschaft hinzu. Setze die Fragmente am Ende zusammen!</p>
+  <div id="fragmentList" class="mt-3 space-y-2">
+    <p class="text-sm text-amber-100 italic">Noch keine Textfragmente gesammelt. ❤️</p>
+  </div>
 </section>
 <div id="calendarGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4 w-full px-2"></div>
 
@@ -852,21 +864,23 @@ function renderCalendar() {
 }
 function handleDoorClick(day) {
   const p=appData.puzzles[day];
-  const ignoreDate=isAdmin && !previewMode && document.getElementById('testIgnoreDate').checked;
-  if (isAdmin && !previewMode) {
-    if (!p.released) {
-      const action=confirm('Dieses Türchen ist nicht freigegeben. Für den Admin-Test trotzdem öffnen?');
-      if (!action) {playSound('error');return;}
-    }
-    if (ignoreDate) {openDoor(day);return;}
+  // Die Admin-Vorschau darf auch zukünftige und noch nicht freigegebene Türchen öffnen.
+  const adminPreview = isAdmin && previewMode;
+  const ignoreDate = isAdmin && document.getElementById('testIgnoreDate').checked;
+
+  if (isAdmin && !previewMode && !p.released) {
+    const action=confirm('Dieses Türchen ist nicht freigegeben. Für den Admin-Test trotzdem öffnen?');
+    if (!action) {playSound('error');return;}
   }
-  if (!p.released) {
+  if (!p.released && !adminPreview && !ignoreDate) {
     document.getElementById('earlyText').textContent='Dieses Türchen ist noch nicht freigegeben. ❤️';
     showEarlyModal();playSound('error');return;
   }
+  if (adminPreview || ignoreDate) { openDoor(day); return; }
+
   const today=new Date();
   const unlockDate=new Date(CALENDAR_YEAR,11,day);
-  if (today>=unlockDate || ignoreDate) openDoor(day);
+  if (today>=unlockDate) openDoor(day);
   else {
     document.getElementById('earlyText').textContent='Noch nicht spicken! Dieses Türchen bleibt noch zu. 🥺';
     showEarlyModal();playSound('error');
@@ -924,7 +938,40 @@ function renderProgress() {
   if (!countEl) return;
   countEl.textContent=count+' / 24 gelöst';
   document.getElementById('solvedBar').style.width=(count/24*100)+'%';
-  document.getElementById('solvedList').textContent=count ? 'Gelöst: '+solvedDays.sort((a,b)=>a-b).join(', ') : 'Noch keine Rätsel gelöst. Du schaffst das! ❤️';
+  document.getElementById('solvedList').textContent=count ? 'Gelöst: '+solvedDays.slice().sort((a,b)=>a-b).join(', ') : 'Noch keine Rätsel gelöst. Du schaffst das! ❤️';
+  renderCollectedFragments();
+}
+
+// Das Textfragment wird im Admin-Editor pro Türchen unter
+// „Lösungserklärung“ (Feld explanation) hinterlegt und erst nach
+// erfolgreichem Lösen in dieser Sammlung angezeigt.
+function renderCollectedFragments() {
+  const list=document.getElementById('fragmentList');
+  const count=document.getElementById('fragmentCount');
+  if (!list || !count) return;
+  const days=solvedDays.slice().sort((a,b)=>a-b);
+  const fragments=days.map(day=>({day,text:(appData.puzzles[day]?.explanation || '').trim()})).filter(item=>item.text);
+  count.textContent=fragments.length+' / 21 gesammelt';
+  list.innerHTML='';
+  if (!fragments.length) {
+    const empty=document.createElement('p');
+    empty.className='text-sm text-amber-100 italic';
+    empty.textContent=days.length ? 'Deine gelösten Rätsel haben noch keine Textfragmente hinterlegt.' : 'Noch keine Textfragmente gesammelt. ❤️';
+    list.appendChild(empty);
+    return;
+  }
+  fragments.forEach((fragment,index)=>{
+    const card=document.createElement('div');
+    card.className='rounded-xl border border-yellow-500/40 bg-black/25 p-3';
+    const label=document.createElement('p');
+    label.className='text-xs font-bold text-yellow-300 mb-1';
+    label.textContent='Fragment '+(index+1)+' · Türchen '+fragment.day;
+    const body=document.createElement('p');
+    body.className='text-amber-50 leading-relaxed';
+    body.textContent=fragment.text;
+    card.append(label,body);
+    list.appendChild(card);
+  });
 }
 function setupAnswerUI(day,p) {
   activePuzzleDay=day;
