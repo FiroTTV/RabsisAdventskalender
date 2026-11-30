@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rabsi's Adventskalender</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fef3c7'/%3E%3Cg fill='%23924b25' stroke='%236b341b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='15' r='9'/%3E%3Cpath d='M23 27 Q17 25 14 31 L9 39 Q7 44 12 46 L20 41 L20 51 L15 58 Q13 62 18 63 L26 55 L32 60 L38 55 L46 63 Q51 62 49 58 L44 51 L44 41 L52 46 Q57 44 55 39 L50 31 Q47 25 41 27 Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff7df' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M25 14h.1 M39 14h.1 M26 34l-4 4 M38 34l4 4 M27 48q5 4 10 0'/%3E%3C/g%3E%3Ccircle cx='32' cy='40' r='2.5' fill='%23dc2626'/%3E%3Ccircle cx='32' cy='48' r='2.5' fill='%23dc2626'/%3E%3C/svg%3E">
-<link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fef3c7'/%3E%3Ctext x='32' y='47' font-size='44' text-anchor='middle'%3E📅%3C/text%3E%3C/svg%3E">
+<link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fef3c7'/%3E%3Ctext x='32' y='47' font-size='44' text-anchor='middle'%3E🍪%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -242,7 +242,7 @@ const firebaseConfig = {
 
 const defaultMessages = {
 1:{emoji:"🔤",text:"Manchmal verstecken sich wichtige Botschaften direkt vor unseren Augen.\n\nBringe diese Buchstaben in die richtige Reihenfolge:\n\nE – I – Z – V – C – R – N – I – E – H – E",hint:"Vier Dinge, die dich auf eine besondere Reise begleiten werden.",solution:"Die Buchstaben ergeben: VIER ZEICHEN.",answerMode:"text",correctAnswer:"vier zeichen",choices:[],explanation:"Die Sprache der vier Zeichen"},
-2:{emoji:"✨",text:"Dein Lächeln verzaubert jeden meiner Tage.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+2:{emoji:"📡",text:"Eine geheime Botschaft wartet auf dich. Sie wurde mit Morsezeichen verschlüsselt.\n\nÜbersetze die Punkte und Striche und finde heraus, was die Nachricht bedeutet.\n\n...- .. . .-.\n--.. . .. -.-. .... . -.\n-... . .-- .- -.-. .... . -.\n-.. . -.\n.-.. . - --.. - . -.\n... -.-. .... .- - --..\n.-.-.-\n-.. --- -.-. ....\n-.- . .. -. . ...\n...- --- -.\n.. .... -. . -.\n--.. . .. --. -\n... . .. -. . -.\n.-- . .-. -\n.- ..- ..-.\n-.. . -.\n. .-. ... - . -.\n-... .-.. .. -.-. -.-\n.-.-.-",hint:"Ein Punkt und ein Strich stehen jeweils für einen Buchstaben. Zwischen den Buchstaben ist ein Abstand; die Wörter sind durch eine neue Zeile getrennt.",solution:"Die entschlüsselte Botschaft lautet: VIER ZEICHEN BEWACHEN DEN LETZTEN SCHATZ. DOCH KEINES VON IHNEN ZEIGT SEINEN WERT AUF DEN ERSTEN BLICK.",answerMode:"text",correctAnswer:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick.",choices:[],explanation:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick."},
 3:{emoji:"🥰",text:"Ich liebe es, wie du lachst.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 4:{emoji:"☕",text:"Mit dir ist selbst der kälteste Wintertag warm.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 5:{emoji:"🌟",text:"Du bist mein Lieblingsgedanke am Morgen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -901,7 +901,12 @@ function openDoor(day) {
 function showMessageModal(day) {
   const p=appData.puzzles[day];
   document.getElementById('messageDay').textContent='Türchen '+day;
-  document.getElementById('messageText').textContent=p.text;
+  const messageTextEl=document.getElementById('messageText');
+  messageTextEl.textContent=p.text;
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2);
+  messageTextEl.classList.toggle('font-mono',day===2);
+  messageTextEl.classList.toggle('text-base',day===2);
+  messageTextEl.classList.toggle('not-italic',day===2);
   document.getElementById('messageEmoji').textContent=p.emoji;
   const hintWrap=document.getElementById('messageHintWrap');
   const hintControl=document.getElementById('messageHintControl');
