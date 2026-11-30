@@ -691,7 +691,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 4 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -708,7 +708,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 4 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -820,7 +820,7 @@ async function startCloudForUser(user) {
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten für Türchen 2/3 dürfen
             // die aktuellen eingebauten Rätsel nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 4 : 1;
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : 1;
             const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
@@ -958,22 +958,24 @@ function showMessageModal(day) {
   document.getElementById('messageDay').textContent='Türchen '+day;
   const messageTextEl=document.getElementById('messageText');
   messageTextEl.textContent=p.text;
-  // Türchen 4: Spotify-Player für Snowman. Die Titelzeile wird visuell abgedeckt;
-  // der Player selbst bleibt ein offizieller Spotify-Embed.
+  // Türchen 4: eigener Player mit rückwärts abgespieltem Ausschnitt des Songs.
   const oldMusic=document.getElementById('day4MusicEmbed');
   if (oldMusic) oldMusic.remove();
   if (day===4) {
     const music=document.createElement('div');
     music.id='day4MusicEmbed';
     music.className='mt-4 mb-3';
-    music.innerHTML=`<div class="text-sm text-amber-100 mb-2">🎧 Höre genau hin:</div>
-      <div style="position:relative;height:152px;overflow:hidden;border-radius:14px;background:#121212;">
-        <iframe title="Musikplayer" src="https://open.spotify.com/embed/track/7uoFMmxln0GPXQ0AcCBXRq?utm_source=generator&theme=0" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border:0;border-radius:14px;"></iframe>
-        <div aria-hidden="true" style="position:absolute;left:64px;top:8px;width:calc(100% - 78px);height:48px;background:#121212;border-radius:5px;pointer-events:none;"></div>
+    music.innerHTML=`<div class="text-sm text-amber-100 mb-2">🎧 Höre genau hin – der Song läuft rückwärts:</div>
+      <div class="rounded-xl p-3" style="background:rgba(0,0,0,.45);border:1px solid rgba(251,191,36,.35);">
+        <audio controls preload="metadata" style="width:100%;height:42px;">
+          <source src="snowman_reverse.mp3?v=1" type="audio/mpeg">
+          Dein Browser unterstützt die Audiowiedergabe leider nicht.
+        </audio>
       </div>
-      <div class="text-xs text-amber-200 mt-2">Der Songtitel ist verdeckt. Falls Spotify eine Anmeldung verlangt, öffne den Player in Spotify.</div>`;
+      <div class="text-xs text-amber-200 mt-2">Du kannst den Ausschnitt beliebig oft anhören. Wie heißt das Lied?</div>`;
     messageTextEl.insertAdjacentElement('afterend',music);
   }
+
   messageTextEl.classList.toggle('whitespace-pre-wrap',day===2);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
