@@ -317,6 +317,7 @@ let musicNoteIndex = 0;
 const winterMelody = [659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0,698,698,698,698,698,659,659,659,659,587,587,659,587,784,0,0];
 let openedDoors = [];
 let solvedDays = [];
+let solvedFragments = {};
 let finalCodeUnlocked = false;
 let activePuzzleDay = null;
 let progressKey = '';
@@ -357,21 +358,23 @@ function loadProgress() {
   if (currentUser && !isAdmin && !previewMode) {
     openedDoors = [];
     solvedDays = [];
+    solvedFragments = {};
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
     openedDoors = Array.isArray(saved) ? saved : (saved.opened || []);
     solvedDays = Array.isArray(saved.solved) ? saved.solved : [];
+    solvedFragments = saved.fragments && typeof saved.fragments === 'object' ? saved.fragments : {};
     finalCodeUnlocked = saved.finalCodeUnlocked === true;
   }
-  catch (_) { openedDoors = []; solvedDays = []; finalCodeUnlocked = false; }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, finalCodeUnlocked})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -395,6 +398,7 @@ async function clearCloudProgress() {
   if (!currentUser || isAdmin || previewMode) {
     openedDoors = [];
     solvedDays = [];
+    solvedFragments = {};
     finalCodeUnlocked = false;
     saveProgress();
     return;
@@ -406,6 +410,7 @@ async function clearCloudProgress() {
   await batch.commit();
   openedDoors = [];
   solvedDays = [];
+  solvedFragments = {};
   finalCodeUnlocked = false;
 }
 function getAudioContext() {
@@ -797,13 +802,17 @@ async function startCloudForUser(user) {
         .onSnapshot(snapshot => {
           openedDoors = [];
           solvedDays = [];
+          solvedFragments = {};
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
               if (doc.data().unlocked === true) finalCodeUnlocked = true;
             } else if (day >= 1 && day <= 24) {
               if (doc.data().opened === true) openedDoors.push(day);
-              if (doc.data().solved === true) solvedDays.push(day);
+              if (doc.data().solved === true) {
+                solvedDays.push(day);
+                if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
+              }
             }
           });
           openedDoors.sort((a, b) => a - b);
@@ -958,7 +967,7 @@ function renderCollectedFragments() {
   const count=document.getElementById('fragmentCount');
   if (!list || !count) return;
   const days=solvedDays.slice().sort((a,b)=>a-b);
-  const fragments=days.map(day=>({day,text:(appData.puzzles[day]?.explanation || '').trim()})).filter(item=>item.text);
+  const fragments=days.map(day=>({day,text:String(solvedFragments[day] || appData.puzzles[day]?.explanation || '').trim()})).filter(item=>item.text);
   count.textContent=fragments.length+' / 21 gesammelt';
   list.innerHTML='';
   if (!fragments.length) {
@@ -1017,6 +1026,7 @@ async function submitPuzzleAnswer() {
   else if (p.answerHash) correct=(await hashAnswer(input.value))===p.answerHash;
   if (!correct) {feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';feedback.className='text-sm font-bold mt-3 text-red-700';playSound('error');return;}
   if (!solvedDays.includes(day)) solvedDays.push(day);
+  if (p.explanation && p.explanation.trim()) solvedFragments[day] = p.explanation.trim();
   feedback.textContent='Richtig! Wundervoll gemacht! ❤️';feedback.className='text-sm font-bold mt-3 text-green-800';
   document.getElementById('submitAnswerBtn').disabled=true;
   document.getElementById('submitAnswerBtn').textContent='Gelöst ✓';
@@ -1024,7 +1034,7 @@ async function submitPuzzleAnswer() {
   document.getElementById('playerSolutionWrap').classList.remove('hidden');
   renderProgress(); playSound('success');
   if (currentUser && !isAdmin && !previewMode) {
-    try { await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({solved:true,answer:input.value.trim(),solvedAt:firebase.firestore.FieldValue.serverTimestamp(),opened:true},{merge:true}); }
+    try { await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({solved:true,answer:input.value.trim(),fragment:p.explanation || '',solvedAt:firebase.firestore.FieldValue.serverTimestamp(),opened:true},{merge:true}); }
     catch(e) { console.error('Lösung konnte nicht gespeichert werden:',e); feedback.textContent='Richtig gelöst, aber die Speicherung hat nicht funktioniert. Bitte Verbindung prüfen.'; }
   } else { saveProgress(); }
 }
