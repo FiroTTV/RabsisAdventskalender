@@ -180,7 +180,10 @@ input[type=range]{accent-color:#fbbf24}
 <div id="messageEmoji" class="text-7xl mb-6 mt-4">❤️</div>
 <h2 id="messageDay" class="title-font text-5xl text-red-800 mb-4">Tag X</h2>
 <p id="messageText" class="text-gray-800 text-xl font-medium italic leading-relaxed mb-4"></p>
-<div id="messageHintWrap" class="hidden mt-4 rounded-xl bg-amber-100 p-3 text-left">
+<div id="messageHintControl" class="hidden mt-4">
+<button id="showHintBtn" type="button" class="btn bg-amber-200 text-red-900 w-full" onclick="toggleMessageHint()">💡 Hinweis anzeigen</button>
+</div>
+<div id="messageHintWrap" class="hidden mt-3 rounded-xl bg-amber-100 p-3 text-left">
 <p class="font-bold text-red-900">💡 Hinweis</p><p id="messageHint" class="text-gray-800"></p>
 </div>
 <div id="answerArea" class="hidden mt-4 text-left">
@@ -224,7 +227,7 @@ const firebaseConfig = {
 };
 
 const defaultMessages = {
-1:{emoji:"💌",text:"Du bist der wunderbarste Mensch in meinem Leben.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+1:{emoji:"🔤",text:"Manchmal verstecken sich wichtige Botschaften direkt vor unseren Augen.\n\nBringe diese Buchstaben in die richtige Reihenfolge:\n\nE – I – Z – V – C – R – N – I – E – H – E",hint:"Vier Dinge, die dich auf eine besondere Reise begleiten werden.",solution:"Die Buchstaben ergeben: VIER ZEICHEN.",answerMode:"text",correctAnswer:"vier zeichen",choices:[],explanation:"Die Sprache der vier Zeichen"},
 2:{emoji:"✨",text:"Dein Lächeln verzaubert jeden meiner Tage.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 3:{emoji:"🥰",text:"Ich liebe es, wie du lachst.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 4:{emoji:"☕",text:"Mit dir ist selbst der kälteste Wintertag warm.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -253,7 +256,7 @@ const defaultMessages = {
 function makeDefaultData() {
   const puzzles = {};
   for (let day=1; day<=24; day++) {
-    puzzles[day] = {...defaultMessages[day], answerMode:"text", correctAnswer:"", choices:[], explanation:"", released:true};
+    puzzles[day] = {...defaultMessages[day], answerMode:defaultMessages[day].answerMode || "text", correctAnswer:defaultMessages[day].correctAnswer || "", choices:defaultMessages[day].choices || [], explanation:defaultMessages[day].explanation || "", released:true};
   }
   return {version:1, puzzles};
 }
@@ -692,6 +695,16 @@ async function initializeCloudForAdmin() {
     for (let day=1; day<=24; day++) {
       await writePuzzleToCloud(day, appData.puzzles[day]);
     }
+    return;
+  }
+
+  // Einmalige Aktualisierung von Türchen 1, falls dort noch der alte Standardtext steht.
+  // Bereits individuell bearbeitete Türchen werden ausdrücklich nicht überschrieben.
+  const firstDoorDoc = await db.collection('adminPuzzles').doc('1').get();
+  if (firstDoorDoc.exists && firstDoorDoc.data().text === 'Du bist der wunderbarste Mensch in meinem Leben.') {
+    const firstDoorPuzzle = makeDefaultData().puzzles[1];
+    appData.puzzles[1] = firstDoorPuzzle;
+    await writePuzzleToCloud(1, firstDoorPuzzle);
   }
 }
 
@@ -875,14 +888,26 @@ function showMessageModal(day) {
   document.getElementById('messageText').textContent=p.text;
   document.getElementById('messageEmoji').textContent=p.emoji;
   const hintWrap=document.getElementById('messageHintWrap');
-  hintWrap.classList.toggle('hidden',!p.hint.trim());
-  document.getElementById('messageHint').textContent=p.hint;
+  const hintControl=document.getElementById('messageHintControl');
+  const showHintBtn=document.getElementById('showHintBtn');
+  const hasHint=!!(p.hint && p.hint.trim());
+  hintControl.classList.toggle('hidden',!hasHint);
+  hintWrap.classList.add('hidden');
+  showHintBtn.textContent='💡 Hinweis anzeigen';
+  document.getElementById('messageHint').textContent=p.hint || '';
   const solutionWrap=document.getElementById('messageSolutionWrap');
   const showSolution=isAdmin && !previewMode && (p.solution || p.correctAnswer || '').trim();
   solutionWrap.classList.toggle('hidden',!showSolution);
   document.getElementById('messageSolution').textContent=[p.solution, p.correctAnswer ? 'Antwort: '+p.correctAnswer : '', p.explanation || ''].filter(Boolean).join('\n\n');
   setupAnswerUI(day,p);
   document.getElementById('messageModal').classList.remove('hidden');
+}
+
+function toggleMessageHint() {
+  const hintWrap=document.getElementById('messageHintWrap');
+  const showHintBtn=document.getElementById('showHintBtn');
+  const isHidden=hintWrap.classList.toggle('hidden');
+  showHintBtn.textContent=isHidden?'💡 Hinweis anzeigen':'Hinweis ausblenden';
 }
 
 function normalizeAnswer(value) {
