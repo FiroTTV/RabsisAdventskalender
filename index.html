@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -148,6 +149,22 @@ input[type=range]{accent-color:#fbbf24}
 <p id="solvedList" class="text-sm text-amber-100 mt-2">Noch keine Rätsel gelöst. Du schaffst das! ❤️</p>
 </section>
 <div id="calendarGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4 w-full px-2"></div>
+
+<section id="finalCodePanel" class="hidden w-full max-w-xl panel mt-8 text-center">
+  <div class="text-5xl mb-3">🔐</div>
+  <h2 class="title-font text-4xl text-yellow-300 mb-2">Das letzte Geheimnis</h2>
+  <p class="text-amber-100 mb-4">Du hast alle vier Zeichen entschlüsselt? Setze die Zahlen in die richtige Reihenfolge und gib hier deinen vierstelligen Code ein.</p>
+  <form id="finalCodeForm" class="flex flex-col sm:flex-row gap-2">
+    <input id="finalCodeInput" class="field text-center text-2xl tracking-[.5em] font-bold" type="text" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" aria-label="Vierstelligen Schatzcode eingeben" required>
+    <button id="finalCodeButton" class="btn bg-yellow-400 text-red-950 sm:whitespace-nowrap" type="submit">Code prüfen ❤️</button>
+  </form>
+  <p id="finalCodeFeedback" class="text-sm font-bold mt-4" role="status" aria-live="polite"></p>
+  <div id="finalCodeSuccess" class="hidden mt-4 rounded-xl bg-green-900/70 border border-green-400 p-4">
+    <p class="text-2xl mb-2">🎉❤️🎁</p>
+    <p class="font-bold text-yellow-200 text-lg">Du hast es geschafft, mein Schatz!</p>
+    <p class="text-amber-100 mt-2">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
+  </div>
+</section>
 </main>
 
 <div id="earlyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
@@ -187,6 +204,8 @@ input[type=range]{accent-color:#fbbf24}
 'use strict';
 
 const CALENDAR_YEAR = 2026;
+// Der vierstellige Endcode – kann später angepasst werden.
+const FINAL_CODE = '1204';
 const ADMIN_EMAIL = 'finn.rogozinskizwei@gmail.com'.toLowerCase();
 const PLAYER_EMAIL = 'stolzra08@gmail.com'.toLowerCase();
 const DOOR_LAYOUT = [17,4,22,9,12,1,15,8,24,5,19,2,11,7,21,14,3,20,6,18,10,23,13,16];
@@ -281,6 +300,7 @@ let musicNoteIndex = 0;
 const winterMelody = [659,659,659,0,659,659,659,0,659,784,523,587,659,0,0,0,698,698,698,698,698,659,659,659,659,587,587,659,587,784,0,0];
 let openedDoors = [];
 let solvedDays = [];
+let finalCodeUnlocked = false;
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -322,17 +342,19 @@ function loadProgress() {
     solvedDays = [];
     return;
   }
-  try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[]}');
+  try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
     openedDoors = Array.isArray(saved) ? saved : (saved.opened || []);
-    solvedDays = Array.isArray(saved.solved) ? saved.solved : []; }
-  catch (_) { openedDoors = []; solvedDays = []; }
+    solvedDays = Array.isArray(saved.solved) ? saved.solved : [];
+    finalCodeUnlocked = saved.finalCodeUnlocked === true;
+  }
+  catch (_) { openedDoors = []; solvedDays = []; finalCodeUnlocked = false; }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, finalCodeUnlocked})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -356,6 +378,7 @@ async function clearCloudProgress() {
   if (!currentUser || isAdmin || previewMode) {
     openedDoors = [];
     solvedDays = [];
+    finalCodeUnlocked = false;
     saveProgress();
     return;
   }
@@ -366,8 +389,8 @@ async function clearCloudProgress() {
   await batch.commit();
   openedDoors = [];
   solvedDays = [];
+  finalCodeUnlocked = false;
 }
-
 function getAudioContext() {
   if (!audioContext) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -482,7 +505,7 @@ function loadEditorFields() {
   document.getElementById('editAnswerMode').value=p.answerMode || 'text';
   document.getElementById('editCorrectAnswer').value=p.correctAnswer || '';
   document.getElementById('editChoices').value=(p.choices || []).join('\n');
-  document.getElementById('editExplanation').value=p.explanation || '';
+  document.getElementById('editExplanation').value=p.explanation || ''; 
   document.getElementById('editReleased').checked=p.released;
   setStatus('Türchen '+day+' geladen.');
 }
@@ -686,6 +709,7 @@ async function startCloudForUser(user) {
   document.getElementById('adminNotice').textContent = 'Verbinde mit Firebase …';
   try {
     if (isAdmin) {
+      // Lokale Sicherung nur nach erfolgreicher Admin-Anmeldung laden.
       appData = loadData();
       await initializeCloudForAdmin();
       cloudUnsubscribe = db.collection('adminPuzzles').onSnapshot(snapshot => {
@@ -707,6 +731,7 @@ async function startCloudForUser(user) {
         setStatus('Firebase konnte die Admin-Rätsel nicht laden: '+(error.message || error.code));
       });
     } else {
+      // Spielerkonto startet ohne lokale Admin-Entwürfe oder Lösungen.
       appData = makeDefaultData();
       cloudUnsubscribe = db.collection('publicPuzzles')
         .where('released', '==', true)
@@ -740,19 +765,23 @@ async function startCloudForUser(user) {
           document.getElementById('loginStatus').textContent = 'Kalenderdaten konnten nicht geladen werden. Bitte später erneut anmelden.';
         });
 
+      // Fortschritt live aus dem angemeldeten Spieler-Account laden.
       progressUnsubscribe = db.collection('users').doc(user.uid).collection('progress')
         .onSnapshot(snapshot => {
           openedDoors = [];
           solvedDays = [];
           snapshot.forEach(doc => {
             const day = Number(doc.id);
-            if (day >= 1 && day <= 24) {
+            if (doc.id === 'finalCode') {
+              if (doc.data().unlocked === true) finalCodeUnlocked = true;
+            } else if (day >= 1 && day <= 24) {
               if (doc.data().opened === true) openedDoors.push(day);
               if (doc.data().solved === true) solvedDays.push(day);
             }
           });
           openedDoors.sort((a, b) => a - b);
           solvedDays.sort((a, b) => a - b);
+          renderFinalCodePanel();
           renderCalendar();
         }, error => {
           console.error('Spielerfortschritt konnte nicht geladen werden:', error);
@@ -770,6 +799,7 @@ async function startCloudForUser(user) {
 }
 
 function renderCalendar() {
+  renderFinalCodePanel();
   const grid=document.getElementById('calendarGrid');
   grid.innerHTML='';
   renderProgress();
@@ -879,80 +909,101 @@ function setupAnswerUI(day,p) {
   const alreadySolved=solvedDays.includes(day);
   const isPlayer=!isAdmin || previewMode;
   area.classList.toggle('hidden',!isPlayer || !p.correctAnswer && !p.answerHash);
-  inputWrap.innerHTML='';
-  feedback.textContent='';
+  inputWrap.innerHTML=''; feedback.textContent='';
   document.getElementById('playerSolutionWrap').classList.toggle('hidden',!alreadySolved);
   document.getElementById('playerSolution').textContent=p.explanation || p.solution || 'Gut gemacht! Du hast das Rätsel gelöst.';
   document.getElementById('submitAnswerBtn').disabled=alreadySolved;
   document.getElementById('submitAnswerBtn').textContent=alreadySolved?'Bereits gelöst':'Antwort überprüfen';
   if (p.answerMode==='choice') {
-    const select=document.createElement('select');
-    select.id='puzzleAnswer';
-    select.className='field';
-    const placeholder=document.createElement('option');
-    placeholder.value='';
-    placeholder.textContent='Bitte auswählen';
-    select.appendChild(placeholder);
-    (p.choices||[]).forEach(choice=>{
-      const opt=document.createElement('option');
-      opt.value=choice;
-      opt.textContent=choice;
-      select.appendChild(opt);
-    });
+    const select=document.createElement('select'); select.id='puzzleAnswer'; select.className='field';
+    const placeholder=document.createElement('option'); placeholder.value=''; placeholder.textContent='Bitte auswählen'; select.appendChild(placeholder);
+    (p.choices||[]).forEach(choice=>{const opt=document.createElement('option');opt.value=choice;opt.textContent=choice;select.appendChild(opt);});
     inputWrap.appendChild(select);
   } else {
-    const input=document.createElement('input');
-    input.id='puzzleAnswer';
-    input.className='field';
-    input.type='text';
-    input.placeholder='Deine Antwort …';
-    input.autocomplete='off';
-    input.addEventListener('keydown',e=>{if(e.key==='Enter')submitPuzzleAnswer();});
-    inputWrap.appendChild(input);
+    const input=document.createElement('input'); input.id='puzzleAnswer'; input.className='field'; input.type='text'; input.placeholder='Deine Antwort …'; input.autocomplete='off';
+    input.addEventListener('keydown',e=>{if(e.key==='Enter')submitPuzzleAnswer();}); inputWrap.appendChild(input);
   }
   if (alreadySolved) area.classList.remove('hidden');
 }
 async function submitPuzzleAnswer() {
-  const day=activePuzzleDay;
-  if (!day) return;
+  const day=activePuzzleDay; if (!day) return;
   const p=appData.puzzles[day];
   const input=document.getElementById('puzzleAnswer');
   const feedback=document.getElementById('answerFeedback');
-  if (!input || !input.value.trim()) {
-    feedback.textContent='Bitte gib zuerst eine Antwort ein.';
-    feedback.className='text-sm font-bold mt-3 text-red-700';
-    return;
-  }
+  if (!input || !input.value.trim()) {feedback.textContent='Bitte gib zuerst eine Antwort ein.';feedback.className='text-sm font-bold mt-3 text-red-700';return;}
   const entered=normalizeAnswer(input.value);
   let correct=false;
   if (isAdmin) correct=entered===normalizeAnswer(p.correctAnswer);
   else if (p.answerHash) correct=(await hashAnswer(input.value))===p.answerHash;
-  if (!correct) {
-    feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';
-    feedback.className='text-sm font-bold mt-3 text-red-700';
-    playSound('error');
-    return;
-  }
+  if (!correct) {feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';feedback.className='text-sm font-bold mt-3 text-red-700';playSound('error');return;}
   if (!solvedDays.includes(day)) solvedDays.push(day);
-  feedback.textContent='Richtig! Wundervoll gemacht! ❤️';
-  feedback.className='text-sm font-bold mt-3 text-green-800';
+  feedback.textContent='Richtig! Wundervoll gemacht! ❤️';feedback.className='text-sm font-bold mt-3 text-green-800';
   document.getElementById('submitAnswerBtn').disabled=true;
   document.getElementById('submitAnswerBtn').textContent='Gelöst ✓';
   document.getElementById('playerSolution').textContent=p.explanation || p.solution || 'Gut gemacht! Du hast das Rätsel gelöst.';
   document.getElementById('playerSolutionWrap').classList.remove('hidden');
-  renderProgress();
+  renderProgress(); playSound('success');
+  if (currentUser && !isAdmin && !previewMode) {
+    try { await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({solved:true,answer:input.value.trim(),solvedAt:firebase.firestore.FieldValue.serverTimestamp(),opened:true},{merge:true}); }
+    catch(e) { console.error('Lösung konnte nicht gespeichert werden:',e); feedback.textContent='Richtig gelöst, aber die Speicherung hat nicht funktioniert. Bitte Verbindung prüfen.'; }
+  } else { saveProgress(); }
+}
+
+function renderFinalCodePanel() {
+  const panel = document.getElementById('finalCodePanel');
+  if (!panel) return;
+  const visibleForPlayer = !!currentUser && (!isAdmin || previewMode);
+  panel.classList.toggle('hidden', !visibleForPlayer);
+  const success = document.getElementById('finalCodeSuccess');
+  const input = document.getElementById('finalCodeInput');
+  const button = document.getElementById('finalCodeButton');
+  if (finalCodeUnlocked) {
+    success.classList.remove('hidden');
+    input.disabled = true;
+    button.disabled = true;
+    button.textContent = 'Code geknackt ✓';
+    document.getElementById('finalCodeFeedback').textContent = '';
+  } else {
+    success.classList.add('hidden');
+    input.disabled = false;
+    button.disabled = false;
+    button.textContent = 'Code prüfen ❤️';
+  }
+}
+
+async function submitFinalCode(event) {
+  if (event) event.preventDefault();
+  const input = document.getElementById('finalCodeInput');
+  const feedback = document.getElementById('finalCodeFeedback');
+  const entered = String(input.value || '').replace(/\D/g, '').slice(0, 4);
+  input.value = entered;
+  if (entered.length !== 4) {
+    feedback.textContent = 'Bitte gib genau vier Ziffern ein.';
+    feedback.className = 'text-sm font-bold mt-4 text-red-300';
+    playSound('error');
+    return;
+  }
+  if (entered !== FINAL_CODE) {
+    feedback.textContent = 'Das ist leider noch nicht der richtige Code. Schau dir deine entschlüsselten Zeichen noch einmal an. ❤️';
+    feedback.className = 'text-sm font-bold mt-4 text-red-300';
+    playSound('error');
+    input.select();
+    return;
+  }
+  finalCodeUnlocked = true;
+  feedback.textContent = '';
+  renderFinalCodePanel();
   playSound('success');
   if (currentUser && !isAdmin && !previewMode) {
     try {
-      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({
-        solved:true,
-        answer:input.value.trim(),
-        solvedAt:firebase.firestore.FieldValue.serverTimestamp(),
-        opened:true
-      },{merge:true});
-    } catch(e) {
-      console.error('Lösung konnte nicht gespeichert werden:',e);
-      feedback.textContent='Richtig gelöst, aber die Speicherung hat nicht funktioniert. Bitte Verbindung prüfen.';
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc('finalCode').set({
+        unlocked: true,
+        unlockedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+    } catch (e) {
+      console.error('Finalcode-Fortschritt konnte nicht gespeichert werden:', e);
+      feedback.textContent = 'Der Code war richtig, aber dein Erfolg konnte gerade nicht synchronisiert werden. Bitte versuche es noch einmal.';
+      feedback.className = 'text-sm font-bold mt-4 text-red-300';
     }
   } else {
     saveProgress();
@@ -1023,14 +1074,11 @@ async function signInWithGoogle() {
   const button=document.getElementById('googleLoginBtn');
   status.textContent='Google-Anmeldung wird geöffnet …';
   button.disabled=true;
-  try {
-    await auth.signInWithPopup(googleProvider);
-  } catch(e) {
+  try { await auth.signInWithPopup(googleProvider); }
+  catch(e) {
     console.error(e);
     status.textContent='Anmeldung fehlgeschlagen: '+(e.code||'unbekannt')+' – '+(e.message||'');
-  } finally {
-    button.disabled=false;
-  }
+  } finally {button.disabled=false;}
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
@@ -1041,8 +1089,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.addEventListener('click',unlockAudio,{once:true});
   document.getElementById('googleLoginBtn').addEventListener('click',signInWithGoogle);
   document.getElementById('logoutBtn').addEventListener('click',()=>auth.signOut());
+  document.getElementById('finalCodeForm').addEventListener('submit',submitFinalCode);
+  document.getElementById('finalCodeInput').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);});
   initEditor();
-  auth.onAuthStateChanged(user=>{updateAuthUI(user).catch(e=>console.error(e));});
+  auth.onAuthStateChanged(user => { updateAuthUI(user).catch(e => console.error(e)); });
 });
 </script>
 </body>
