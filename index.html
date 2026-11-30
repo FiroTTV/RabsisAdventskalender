@@ -243,7 +243,21 @@ const firebaseConfig = {
 const defaultMessages = {
 1:{emoji:"🔤",text:"Manchmal verstecken sich wichtige Botschaften direkt vor unseren Augen.\n\nBringe diese Buchstaben in die richtige Reihenfolge:\n\nE – I – Z – V – C – R – N – I – E – H – E",hint:"Vier Dinge, die dich auf eine besondere Reise begleiten werden.",solution:"Die Buchstaben ergeben: VIER ZEICHEN.",answerMode:"text",correctAnswer:"vier zeichen",choices:[],explanation:"Die Sprache der vier Zeichen"},
 2:{emoji:"📡",text:"Eine geheime Botschaft wartet auf dich. Sie wurde mit Morsezeichen verschlüsselt.\n\nÜbersetze die Punkte und Striche und finde heraus, was die Nachricht bedeutet.\n\n...- .. . .-.\n--.. . .. -.-. .... . -.\n-... . .-- .- -.-. .... . -.\n-.. . -.\n.-.. . - --.. - . -.\n... -.-. .... .- - --.. .-.-.-\n-.. --- -.-. ....\n-.- . .. -. . ...\n...- --- -.\n.. .... -. . -.\n--.. . .. --. -\n... . .. -. . -.\n.-- . .-. -\n.- ..- ..-.\n-.. . -.\n. .-. ... - . -.\n-... .-.. .. -.-. -.- .-.-.-",hint:"Ein Punkt und ein Strich stehen jeweils für einen Buchstaben. Zwischen den Buchstaben ist ein Abstand; die Wörter sind durch eine neue Zeile getrennt.",solution:"Die entschlüsselte Botschaft lautet: VIER ZEICHEN BEWACHEN DEN LETZTEN SCHATZ. DOCH KEINES VON IHNEN ZEIGT SEINEN WERT AUF DEN ERSTEN BLICK.",answerMode:"text",correctAnswer:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick.",choices:[],explanation:"Vier Zeichen bewachen den letzten Schatz. Doch keines von ihnen zeigt seinen Wert auf den ersten Blick."},
-3:{emoji:"🥰",text:"Ich liebe es, wie du lachst.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+3:{emoji:"🎁",text:`Unter dem Weihnachtsbaum stehen vier Päckchen nebeneinander. Jedes hat eine andere Farbe und enthält einen anderen Gegenstand.
+
+Farben: Rot, Blau, Grün und Gold.
+Gegenstände: Stern, Glocke, Schlüssel und Geschenkband.
+
+Finde mithilfe der Hinweise heraus, welcher Gegenstand im goldenen Päckchen liegt.
+
+1. Das rote Päckchen steht ganz links.
+2. Das blaue Päckchen steht direkt rechts neben dem roten.
+3. Das grüne Päckchen steht direkt links neben dem goldenen.
+4. Im blauen Päckchen liegt die Glocke.
+5. Im grünen Päckchen liegt das Geschenkband.
+6. Im roten Päckchen liegt der Schlüssel.
+
+Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Farben von links nach rechts. Danach kannst du die Gegenstände zuordnen. Jeder Gegenstand kommt genau einmal vor.",solution:"Rot (Position 1) enthält den Schlüssel, Blau (Position 2) die Glocke, Grün (Position 3) das Geschenkband. Im goldenen Päckchen (Position 4) bleibt deshalb der Stern.",answerMode:"text",correctAnswer:"stern",choices:[],explanation:"Um ihre wahre Bedeutung zu erkennen, musst du lernen, die Sprache der Zeichen zu lesen."},
 4:{emoji:"☕",text:"Mit dir ist selbst der kälteste Wintertag warm.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 5:{emoji:"🌟",text:"Du bist mein Lieblingsgedanke am Morgen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 6:{emoji:"🎅",text:"Einen wunderschönen Nikolaustag, mein Engel!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -677,7 +691,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -694,7 +708,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -719,13 +733,15 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migration für Türchen 2: ältere Firebase-Versionen hatten
-  // dort noch nicht das vollständige Morse-Rätsel. Nur Versionen < 2 werden ersetzt.
-  const secondDoorDoc = await db.collection('adminPuzzles').doc('2').get();
-  if (!secondDoorDoc.exists || Number(secondDoorDoc.data().puzzleVersion || 0) < 2) {
-    const secondDoorPuzzle = makeDefaultData().puzzles[2];
-    appData.puzzles[2] = secondDoorPuzzle;
-    await writePuzzleToCloud(2, secondDoorPuzzle);
+  // Gezielte Migrationen: Nur Türchen 2 und 3 werden bei veralteter
+  // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
+  for (const [day, version] of [[2,2],[3,3]]) {
+    const existing = await db.collection('adminPuzzles').doc(String(day)).get();
+    if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
+      const updatedPuzzle = makeDefaultData().puzzles[day];
+      appData.puzzles[day] = updatedPuzzle;
+      await writePuzzleToCloud(day, updatedPuzzle);
+    }
   }
 }
 
@@ -795,14 +811,16 @@ async function startCloudForUser(user) {
           // been published to Firestore. Answers are checked by SHA-256 hashes.
           const builtIn = {
             1: {answerHash:'b9a5c718eeb70e0989e456c5a83ce70ab253d6f1a4afb31f1ac8762fa2d60a02'},
-            2: {answerHash:'a7e57671a2ae61acfdd527e9d7c6b43aedb3bf48347e00659e876d452fa5dbc6'}
+            2: {answerHash:'a7e57671a2ae61acfdd527e9d7c6b43aedb3bf48347e00659e876d452fa5dbc6'},
+            3: {answerHash:'242870a148442709821ee4748e29d5c7bed9626e8cb4fd5a1c39d4bd42c42237'}
           };
-          [1,2].forEach(day => {
+          [1,2,3].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
-            // Türchen 2: veraltete öffentliche Firebase-Daten dürfen das
-            // aktuelle Morse-Rätsel aus dieser Datei nicht mehr überschreiben.
-            const mustUseBuiltIn = !publishedDays.has(day) || (day === 2 && publishedVersion < 2);
+            // Veraltete öffentliche Firebase-Daten für Türchen 2/3 dürfen
+            // die aktuellen eingebauten Rätsel nicht überschreiben.
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
