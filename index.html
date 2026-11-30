@@ -25,6 +25,7 @@ body{font-family:'Nunito',sans-serif;background-color:#064e3b;background-image:r
 .door-24 .door-front{background:linear-gradient(135deg,#fbbf24,#d97706);color:#7f1d1d;border-color:#fef3c7}
 .door-24 .door-front::before{border-color:rgba(127,29,29,.5)}
 .modal-enter{animation:popIn .4s cubic-bezier(.175,.885,.32,1.275) forwards}
+body.modal-open{overflow:hidden}
 @keyframes popIn{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
 input[type=range]{accent-color:#fbbf24}
 .field{width:100%;border:1px solid #a16207;border-radius:.6rem;background:#fffbeb;color:#292524;padding:.65rem}
@@ -186,9 +187,9 @@ input[type=range]{accent-color:#fbbf24}
 <button onclick="closeEarlyModal()" class="btn bg-yellow-400 text-red-900 w-full">Okay, ich warte brav 🥺</button>
 </div></div>
 
-<div id="messageModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-<div class="bg-amber-50 border-4 border-yellow-500 rounded-3xl p-8 max-w-md w-full text-center shadow-2xl modal-enter relative">
-<button onclick="closeMessageModal()" class="absolute top-3 right-4 text-gray-500 text-2xl">×</button>
+<div id="messageModal" class="hidden fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto overscroll-contain" onclick="if(event.target===this) closeMessageModal()">
+<div class="bg-amber-50 border-4 border-yellow-500 rounded-3xl p-5 sm:p-8 max-w-md w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain text-center shadow-2xl modal-enter relative my-auto">
+<button type="button" onclick="closeMessageModal()" aria-label="Türchen schließen" title="Schließen" class="absolute top-2 right-3 z-10 rounded-full w-9 h-9 flex items-center justify-center bg-amber-100 hover:bg-amber-200 text-red-900 text-3xl leading-none">×</button>
 <div id="messageEmoji" class="text-7xl mb-6 mt-4">❤️</div>
 <h2 id="messageDay" class="title-font text-5xl text-red-800 mb-4">Tag X</h2>
 <p id="messageText" class="text-gray-800 text-xl font-medium italic leading-relaxed mb-4"></p>
@@ -915,6 +916,7 @@ function showMessageModal(day) {
   document.getElementById('messageSolution').textContent=[p.solution, p.correctAnswer ? 'Antwort: '+p.correctAnswer : '', p.explanation || ''].filter(Boolean).join('\n\n');
   setupAnswerUI(day,p);
   document.getElementById('messageModal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
 }
 
 function toggleMessageHint() {
@@ -1082,7 +1084,13 @@ async function submitFinalCode(event) {
   }
 }
 
-function closeMessageModal(){document.getElementById('messageModal').classList.add('hidden');}
+function closeMessageModal(){
+  document.getElementById('messageModal').classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && !document.getElementById('messageModal').classList.contains('hidden')) closeMessageModal();
+});
 function showEarlyModal(){document.getElementById('earlyModal').classList.remove('hidden');}
 function closeEarlyModal(){document.getElementById('earlyModal').classList.add('hidden');}
 async function resetCurrentProgress() {
