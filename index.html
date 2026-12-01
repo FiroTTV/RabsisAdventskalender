@@ -1,39 +1,171 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c2620">
 <title>Rabsi's Adventskalender</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fef3c7'/%3E%3Cg fill='%23924b25' stroke='%236b341b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='32' cy='15' r='9'/%3E%3Cpath d='M23 27 Q17 25 14 31 L9 39 Q7 44 12 46 L20 41 L20 51 L15 58 Q13 62 18 63 L26 55 L32 60 L38 55 L46 63 Q51 62 49 58 L44 51 L44 41 L52 46 Q57 44 55 39 L50 31 Q47 25 41 27 Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff7df' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M25 14h.1 M39 14h.1 M26 34l-4 4 M38 34l4 4 M27 48q5 4 10 0'/%3E%3C/g%3E%3Ccircle cx='32' cy='40' r='2.5' fill='%23dc2626'/%3E%3Ccircle cx='32' cy='48' r='2.5' fill='%23dc2626'/%3E%3C/svg%3E">
 <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23fef3c7'/%3E%3Ctext x='32' y='47' font-size='44' text-anchor='middle'%3E🍪%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
-<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+// Gelb- und Amber-Töne werden auf sanftes Champagner/Creme umgemappt,
+// damit auch dynamisch erzeugte Klassen nicht grell wirken.
+tailwind.config = {
+  theme: { extend: { colors: {
+    yellow: {100:'#f7efdc',200:'#efe2c4',300:'#e3cfa3',400:'#d4b67f',500:'#bf9d63',600:'#a5834c',700:'#86683b'},
+    amber:  {50:'#fbf6ea',100:'#efe6d2',200:'#e3d4b4',300:'#d4bf94',400:'#c4a874',500:'#b08f5a',600:'#8f7144',700:'#6f5734'}
+  } } }
+};
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <style>
-body{font-family:'Nunito',sans-serif;background-color:#064e3b;background-image:radial-gradient(circle at top,#064e3b,#022c22);color:#fef3c7;min-height:100vh;overflow-x:hidden;margin:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --pine-900:#081a17; --pine-800:#0c2620; --pine-700:#143a2e; --pine-600:#1d4a3a; --pine-500:#2a5e4a;
+  --cranberry:#8c2b38; --cranberry-dark:#5e1a25; --cranberry-light:#b5485a;
+  --midnight:#22344a;
+  --gold:#d6bc8a; --gold-soft:#e8d7b0; --gold-deep:#a8864f;
+  --cream:#fbf6ea; --cream-2:#f1e7d3; --ink:#3a2b25;
+  --text:#efe6d2; --muted:#c3b9a2;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Nunito',sans-serif;
+  background-color:var(--pine-900);
+  background-image:
+    radial-gradient(1100px 560px at 50% -12%, rgba(214,188,138,.13), transparent 62%),
+    radial-gradient(800px 640px at 0% 105%, rgba(140,43,56,.20), transparent 60%),
+    radial-gradient(800px 640px at 100% 100%, rgba(42,94,74,.38), transparent 60%),
+    linear-gradient(180deg, var(--pine-800) 0%, var(--pine-900) 55%, #061210 100%);
+  background-attachment:fixed;
+  color:var(--text);
+  min-height:100vh; overflow-x:hidden; margin:0;
+  -webkit-tap-highlight-color:transparent;
+}
+/* feiner Sternenhimmel */
+body::before{
+  content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1px 1px at 28% 8%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1.5px 1.5px at 46% 22%, rgba(255,240,210,.6), transparent 60%),
+    radial-gradient(1px 1px at 63% 12%, rgba(255,255,255,.5), transparent 60%),
+    radial-gradient(1px 1px at 78% 26%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 90% 9%, rgba(255,240,210,.55), transparent 60%),
+    radial-gradient(1px 1px at 8% 42%, rgba(255,255,255,.35), transparent 60%),
+    radial-gradient(1px 1px at 94% 48%, rgba(255,255,255,.35), transparent 60%);
+}
+::selection{background:rgba(214,188,138,.35);color:#fff}
 .title-font{font-family:'Dancing Script',cursive}
-.snow-container{position:fixed;inset:0;pointer-events:none;z-index:0}
-.snowflake{position:absolute;top:-10px;color:rgba(255,255,255,.8);font-size:1.5em;user-select:none;animation:fall linear infinite}
-@keyframes fall{0%{transform:translateY(-10vh) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(360deg);opacity:0}}
+.title-glow{color:#ead9b3;text-shadow:0 0 22px rgba(214,188,138,.22),0 2px 0 rgba(0,0,0,.35)}
+.text-gold{color:var(--gold-soft)}
+.text-cream{color:var(--text)}
+.text-muted{color:var(--muted)}
+
+/* Schnee */
+.snow-container{position:fixed;inset:0;pointer-events:none;z-index:1}
+.snowflake{position:absolute;top:-10px;color:rgba(255,255,255,.75);font-size:1.2em;user-select:none;animation:fall linear infinite;text-shadow:0 0 6px rgba(255,255,255,.35)}
+@keyframes fall{0%{transform:translateY(-10vh) translateX(0) rotate(0);opacity:.9}50%{transform:translateY(50vh) translateX(18px) rotate(180deg)}100%{transform:translateY(110vh) translateX(-6px) rotate(360deg);opacity:0}}
+
+/* Lichterkette */
+.garland{width:100%;max-width:620px;margin:0 auto .75rem;display:block}
+.garland .wire{fill:none;stroke:rgba(214,188,138,.35);stroke-width:1.5}
+.garland .cap{fill:#5b4a35}
+.garland .bulb{animation:twinkle 3.2s ease-in-out infinite}
+.garland .b-red{fill:#e46b78;filter:drop-shadow(0 0 5px rgba(228,107,120,.75))}
+.garland .b-gold{fill:#f1d699;filter:drop-shadow(0 0 5px rgba(241,214,153,.75))}
+.garland .b-green{fill:#86d2a4;filter:drop-shadow(0 0 5px rgba(134,210,164,.7))}
+.garland .b-blue{fill:#a6d4ea;filter:drop-shadow(0 0 5px rgba(166,212,234,.7))}
+.garland g:nth-of-type(2n) .bulb{animation-delay:-.8s}
+.garland g:nth-of-type(3n) .bulb{animation-delay:-1.6s}
+.garland g:nth-of-type(5n) .bulb{animation-delay:-2.4s}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
+
+/* Türchen */
 .door-container{perspective:1000px;z-index:10}
-.door{width:100%;aspect-ratio:1;position:relative;transition:transform .8s cubic-bezier(.34,1.56,.64,1);transform-style:preserve-3d;cursor:pointer}
+.door{width:100%;aspect-ratio:1;position:relative;transition:transform .8s cubic-bezier(.34,1.56,.64,1);transform-style:preserve-3d;cursor:pointer;border-radius:1rem}
+.door-container:hover .door:not(.open){transform:translateY(-4px)}
 .door.open{transform:rotateY(180deg)}
-.door-front,.door-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:.75rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 6px rgba(0,0,0,.3)}
-.door-front{background:linear-gradient(135deg,#7f1d1d,#991b1b);border:2px solid #fbbf24;color:#fbbf24;font-size:2rem;font-weight:bold;transition:filter .3s}
-.door:hover .door-front{filter:brightness(1.1)}
-.door-front::before{content:'';position:absolute;width:80%;height:80%;border:1px dashed rgba(251,191,36,.5);border-radius:.5rem}
-.door-back{background-color:#fef3c7;color:#7f1d1d;transform:rotateY(180deg);padding:.5rem;text-align:center;font-size:.875rem;border:2px solid #fbbf24;flex-direction:column;gap:.5rem}
-.door-24 .door-front{background:linear-gradient(135deg,#fbbf24,#d97706);color:#7f1d1d;border-color:#fef3c7}
-.door-24 .door-front::before{border-color:rgba(127,29,29,.5)}
+.door:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+.door-front,.door-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1rem;display:flex;align-items:center;justify-content:center}
+.door-front{
+  background:linear-gradient(145deg,#8c2b38,#5e1a25);
+  border:1px solid rgba(232,215,176,.28);
+  color:var(--gold-soft);
+  font-family:'Playfair Display',serif; font-style:italic; font-weight:600;
+  font-size:clamp(1.6rem,4.5vw,2.2rem);
+  text-shadow:0 2px 6px rgba(0,0,0,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), inset 0 -14px 24px rgba(0,0,0,.25), 0 8px 18px rgba(0,0,0,.35);
+  transition:filter .3s, box-shadow .3s;
+}
+.door-container:hover .door-front{filter:brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.1), inset 0 -14px 24px rgba(0,0,0,.25), 0 12px 24px rgba(0,0,0,.4), 0 0 0 1px rgba(232,215,176,.15)}
+.door-front::before{content:'';position:absolute;inset:9%;border:1px dashed rgba(232,215,176,.22);border-radius:.6rem}
+.door-front::after{content:'✦';position:absolute;top:13%;right:15%;font-size:.65rem;font-style:normal;color:var(--gold);opacity:.55}
+.tone-0 .door-front{background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.09),transparent 55%),linear-gradient(145deg,#8c2b38,#5a1823)}
+.tone-1 .door-front{background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.08),transparent 55%),linear-gradient(145deg,#2a5e4a,#123528)}
+.tone-2 .door-front{background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.08),transparent 55%),linear-gradient(145deg,#2c4159,#18263a)}
+.tone-2 .door-front::after{content:'❄'}
+.door-24 .door-front{background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.45),transparent 55%),linear-gradient(145deg,#f3e7cc,#d4bb8a);color:#7a2230;text-shadow:none;border-color:rgba(122,34,48,.3)}
+.door-24 .door-front::before{border-color:rgba(122,34,48,.28)}
+.door-24 .door-front::after{content:'★';color:#8c2b38;opacity:.8;font-size:.8rem}
+.door-back{background:var(--cream);color:var(--cranberry-dark);transform:rotateY(180deg);padding:.5rem;text-align:center;font-size:.875rem;border:1px solid rgba(168,134,79,.45);flex-direction:column;gap:.5rem;box-shadow:inset 0 0 0 4px rgba(241,231,211,.9), 0 6px 14px rgba(0,0,0,.3)}
+
+/* Modals */
 .modal-enter{animation:popIn .4s cubic-bezier(.175,.885,.32,1.275) forwards}
 body.modal-open{overflow:hidden}
-@keyframes popIn{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
-input[type=range]{accent-color:#fbbf24}
-.field{width:100%;border:1px solid #a16207;border-radius:.6rem;background:#fffbeb;color:#292524;padding:.65rem}
-.btn{border:1px solid #fbbf24;border-radius:.65rem;padding:.65rem .9rem;font-weight:700}
+@keyframes popIn{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.modal-paper{
+  background-color:var(--cream);
+  background-image:linear-gradient(90deg,#8c2b38 0 33%,#2a5e4a 33% 66%,#c9a86a 66% 100%);
+  background-size:100% 5px; background-repeat:no-repeat; background-position:top;
+  border:1px solid rgba(168,134,79,.45);
+  box-shadow:0 30px 60px rgba(0,0,0,.45);
+  color:var(--ink);
+}
+.modal-dark{background:linear-gradient(160deg,#6b1f2b,#3f1119);border:1px solid rgba(232,215,176,.3);box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.modal-close{background:#f1e7d3;color:#6b1d27}
+.modal-close:hover{background:#e7dabf}
+.box-hint{background:#f3ead6;border:1px solid rgba(168,134,79,.25)}
+.box-success{background:#e5efe8;border:1px solid rgba(42,94,74,.25)}
+.box-admin{background:#f6e3e3;border:1px solid rgba(140,43,56,.22)}
+
+/* Formulare & Buttons */
+input[type=range]{accent-color:var(--gold)}
+input[type=checkbox]{accent-color:var(--cranberry)}
+.field{width:100%;border:1px solid rgba(168,134,79,.45);border-radius:.7rem;background:var(--cream);color:#2b211d;padding:.65rem;transition:box-shadow .2s,border-color .2s}
+.field:focus{outline:none;border-color:var(--gold-deep);box-shadow:0 0 0 3px rgba(214,188,138,.35)}
+.btn{border:1px solid rgba(214,188,138,.3);border-radius:.75rem;padding:.6rem .95rem;font-weight:700;color:var(--text);background:rgba(255,255,255,.05);transition:background .2s,border-color .2s,transform .15s,filter .2s}
+.btn:hover:not(:disabled){background:rgba(255,255,255,.1);border-color:rgba(214,188,138,.5)}
+.btn:active:not(:disabled){transform:translateY(1px)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
-.small-label{display:block;font-size:.85rem;font-weight:700;margin-bottom:.3rem;color:#fde68a}
-.panel{background:rgba(0,0,0,.82);border:1px solid rgba(251,191,36,.5);border-radius:1rem;padding:1rem}
+.btn-red{background:linear-gradient(180deg,#9a3242,#74212f);border-color:rgba(232,215,176,.25);color:#fbf3e3}
+.btn-green{background:linear-gradient(180deg,#2f6a53,#1d4a3a);border-color:rgba(232,215,176,.22);color:#f4eddc}
+.btn-gold{background:linear-gradient(180deg,#e9d8b0,#cdb27d);border-color:rgba(255,255,255,.35);color:#3a1e1a}
+.btn-plum{background:linear-gradient(180deg,#4f3d5e,#372a44);border-color:rgba(232,215,176,.22);color:#f1e8d6}
+.btn-danger{background:transparent;border-color:rgba(181,72,90,.55);color:#f0b9c1}
+.btn-red:hover:not(:disabled),.btn-green:hover:not(:disabled),.btn-gold:hover:not(:disabled),.btn-plum:hover:not(:disabled){filter:brightness(1.08)}
+.btn-danger:hover:not(:disabled){background:rgba(181,72,90,.15);border-color:rgba(181,72,90,.8)}
+.btn-glass{background:rgba(8,26,23,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.btn-paper{background:#f1e7d3;border-color:rgba(140,43,56,.2);color:#6b1d27}
+.btn-paper:hover:not(:disabled){background:#e9dcc2;border-color:rgba(140,43,56,.35)}
+.small-label{display:block;font-size:.85rem;font-weight:700;margin-bottom:.3rem;color:var(--gold-soft)}
+
+/* Panels */
+.panel{background:rgba(10,34,28,.72);border:1px solid rgba(214,188,138,.2);border-radius:1.25rem;padding:1.1rem 1.25rem;box-shadow:0 12px 30px rgba(0,0,0,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.panel-title{color:var(--gold-soft);font-weight:700}
+.divider{border:0;height:1px;background:linear-gradient(90deg,transparent,rgba(214,188,138,.35),transparent)}
+.progress-track{background:rgba(255,255,255,.08)}
+.progress-fill{background:linear-gradient(90deg,#8c2b38,#c9a56a);transition:width .6s ease}
+.fragment-card{border:1px solid rgba(214,188,138,.22);background:rgba(255,255,255,.04);border-radius:.85rem;padding:.75rem .9rem}
+.fragment-label{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);margin-bottom:.25rem}
+.fragment-body{color:var(--text);line-height:1.6;font-family:'Playfair Display',serif;font-style:italic}
+.ornament{color:var(--gold);opacity:.6;letter-spacing:.6em;font-size:.8rem}
+
+@media (prefers-reduced-motion: reduce){
+  .snowflake,.garland .bulb{animation:none}
+  .door{transition:none}
+}
 </style>
 </head>
 <body class="relative flex flex-col items-center p-4">
@@ -41,45 +173,63 @@ input[type=range]{accent-color:#fbbf24}
 <!-- Musik und Soundeffekte werden lokal mit der Web Audio API erzeugt. -->
 
 <div class="fixed top-3 right-3 z-40 flex gap-2">
-<button onclick="toggleSettings()" class="btn bg-black/60 text-yellow-300">⚙️ Menü</button>
-<button id="logoutBtn" type="button" class="hidden btn bg-black/60 text-yellow-200">Abmelden</button>
+<button onclick="toggleSettings()" class="btn btn-glass">⚙️ Menü</button>
+<button id="logoutBtn" type="button" class="hidden btn btn-glass">Abmelden</button>
 </div>
 
-<div id="settingsPanel" class="hidden fixed top-16 right-3 z-40 panel flex-col gap-3 text-sm min-w-[240px]">
-<div class="flex justify-between items-center"><strong class="text-yellow-300 text-lg">Einstellungen</strong><button onclick="toggleSettings()">✕</button></div>
-<button id="musicToggleBtn" onclick="toggleMusic()" class="btn bg-green-800 text-yellow-300">▶️ Musik abspielen</button>
+<div id="settingsPanel" class="hidden fixed top-16 right-3 z-40 panel flex-col gap-3 text-sm min-w-[250px]">
+<div class="flex justify-between items-center"><strong class="panel-title text-lg">Einstellungen</strong><button onclick="toggleSettings()" class="text-muted hover:text-white" aria-label="Einstellungen schließen">✕</button></div>
+<button id="musicToggleBtn" onclick="toggleMusic()" class="btn btn-green">▶️ Musik abspielen</button>
 <div><label for="musicVol" class="small-label">Musik <span id="musicVolLabel">30%</span></label><input type="range" id="musicVol" min="0" max="1" step=".05" value=".3" class="w-full"></div>
 <div><label for="sfxVol" class="small-label">Effekte <span id="sfxVolLabel">80%</span></label><input type="range" id="sfxVol" min="0" max="1" step=".05" value=".8" class="w-full"></div>
-<button onclick="resetCurrentProgress()" class="btn bg-red-900 text-yellow-200">Fortschritt zurücksetzen</button>
+<button onclick="resetCurrentProgress()" class="btn btn-danger">Fortschritt zurücksetzen</button>
 </div>
 
 <div class="snow-container" id="snowContainer"></div>
 
-<section id="loginSection" class="z-20 w-full max-w-md bg-black/40 backdrop-blur-md border border-yellow-500/30 p-8 rounded-3xl shadow-2xl text-center mt-20">
-<h1 class="title-font text-5xl text-yellow-400 mb-6">Rabsi's Kalender</h1>
-<p class="mb-6 text-gray-200">Ein kleiner Weihnachtszauber ist nur für uns beide bestimmt. Melde dich bitte mit deinem Google-Konto an. ❤️</p>
-<button id="googleLoginBtn" class="w-full bg-gradient-to-r from-red-800 to-red-700 text-yellow-300 font-bold py-3 px-6 rounded-xl border border-yellow-400">Mit Google anmelden</button>
-<p id="loginStatus" role="status" aria-live="polite" class="text-yellow-100 text-sm mt-4"></p>
+<section id="loginSection" class="relative z-20 w-full max-w-md panel !p-8 !rounded-3xl text-center mt-20">
+<div class="text-5xl mb-3">🎄</div>
+<h1 class="title-font title-glow text-5xl mb-2">Rabsi's Kalender</h1>
+<p class="ornament mb-5">✦ ❄ ✦</p>
+<p class="mb-6 text-cream leading-relaxed">Ein kleiner Weihnachtszauber ist nur für uns beide bestimmt. Melde dich bitte mit deinem Google-Konto an. ❤️</p>
+<button id="googleLoginBtn" class="btn btn-red w-full !py-3">Mit Google anmelden</button>
+<p id="loginStatus" role="status" aria-live="polite" class="text-muted text-sm mt-4"></p>
 </section>
 
-<main id="calendarSection" class="hidden z-20 w-full max-w-5xl flex-col items-center py-10">
-<h1 class="title-font text-5xl md:text-7xl text-yellow-400 mb-2 text-center">Rabsi's Adventskalender</h1>
-<p id="subtitle" class="text-yellow-100 mb-6 text-center text-lg italic">Jeden Tag ein kleines Rätsel für dich ❤️</p>
+<main id="calendarSection" class="hidden relative z-20 w-full max-w-5xl flex-col items-center py-10">
+<svg class="garland" viewBox="0 0 600 40" aria-hidden="true">
+  <path class="wire" d="M0 6 Q300 62 600 6"/>
+  <g><rect class="cap" x="22" y="7" width="6" height="4" rx="1"/><ellipse class="bulb b-red" cx="25" cy="17" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="72" y="11" width="6" height="4" rx="1"/><ellipse class="bulb b-gold" cx="75" cy="21" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="122" y="14" width="6" height="4" rx="1"/><ellipse class="bulb b-green" cx="125" cy="24" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="172" y="16.5" width="6" height="4" rx="1"/><ellipse class="bulb b-blue" cx="175" cy="26.5" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="222" y="18" width="6" height="4" rx="1"/><ellipse class="bulb b-red" cx="225" cy="28" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="272" y="19" width="6" height="4" rx="1"/><ellipse class="bulb b-gold" cx="275" cy="29" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="322" y="19" width="6" height="4" rx="1"/><ellipse class="bulb b-green" cx="325" cy="29" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="372" y="18" width="6" height="4" rx="1"/><ellipse class="bulb b-blue" cx="375" cy="28" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="422" y="16.5" width="6" height="4" rx="1"/><ellipse class="bulb b-red" cx="425" cy="26.5" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="472" y="14" width="6" height="4" rx="1"/><ellipse class="bulb b-gold" cx="475" cy="24" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="522" y="11" width="6" height="4" rx="1"/><ellipse class="bulb b-green" cx="525" cy="21" rx="4.5" ry="6.5"/></g>
+  <g><rect class="cap" x="572" y="7" width="6" height="4" rx="1"/><ellipse class="bulb b-blue" cx="575" cy="17" rx="4.5" ry="6.5"/></g>
+</svg>
+<h1 class="title-font title-glow text-5xl md:text-7xl mb-2 text-center">Rabsi's Adventskalender</h1>
+<p class="ornament mb-3 text-center">✦ ❄ ✦</p>
+<p id="subtitle" class="text-muted mb-8 text-center text-lg italic">Jeden Tag ein kleines Rätsel für dich ❤️</p>
 
 <section id="adminToolbar" class="hidden w-full panel mb-6">
 <div class="flex flex-wrap items-center justify-between gap-3">
-<div><h2 class="text-xl font-bold text-yellow-300">🛠️ Adminbereich</h2><p class="text-sm text-amber-100">Bearbeitung, Vorschau und Cloud-Speicherung</p></div>
+<div><h2 class="text-xl panel-title">🛠️ Adminbereich</h2><p class="text-sm text-muted">Bearbeitung, Vorschau und Cloud-Speicherung</p></div>
 <div class="flex flex-wrap gap-2">
-<button class="btn bg-amber-500 text-red-950" onclick="toggleEditor()">✏️ Rätsel bearbeiten</button>
-<button class="btn bg-purple-800" onclick="togglePreview()" id="previewBtn">👀 Rabsi-Vorschau starten</button>
+<button class="btn btn-gold" onclick="toggleEditor()">✏️ Rätsel bearbeiten</button>
+<button class="btn btn-plum" onclick="togglePreview()" id="previewBtn">👀 Rabsi-Vorschau starten</button>
 </div>
 </div>
-<p id="adminNotice" class="text-xs text-amber-200 mt-3">Verbinde mit Firebase …</p>
+<p id="adminNotice" class="text-xs text-muted mt-3">Verbinde mit Firebase …</p>
 </section>
 
 <section id="editorPanel" class="hidden w-full panel mb-6">
-<h2 class="text-2xl text-yellow-300 font-bold mb-2">Rätsel-Editor</h2>
-<p class="text-sm text-amber-100 mb-4">Änderungen werden zentral in Firebase gespeichert. Entwürfe und Lösungen sind durch die Firestore-Regeln auf dein Admin-Konto beschränkt.</p>
+<h2 class="text-2xl panel-title mb-2">Rätsel-Editor</h2>
+<p class="text-sm text-muted mb-4">Änderungen werden zentral in Firebase gespeichert. Entwürfe und Lösungen sind durch die Firestore-Regeln auf dein Admin-Konto beschränkt.</p>
 <div class="grid md:grid-cols-2 gap-4">
 <div>
 <label class="small-label" for="editDay">Türchen auswählen</label>
@@ -119,98 +269,98 @@ input[type=range]{accent-color:#fbbf24}
 </div>
 <div class="flex items-center gap-2">
 <input type="checkbox" id="editReleased" class="w-5 h-5">
-<label for="editReleased" class="font-bold">Türchen freigegeben</label>
+<label for="editReleased" class="font-bold text-cream">Türchen freigegeben</label>
 </div>
 <div class="flex items-center gap-2">
 <input type="checkbox" id="testIgnoreDate" class="w-5 h-5">
-<label for="testIgnoreDate" class="font-bold">Testmodus: Datumssperre ignorieren</label>
+<label for="testIgnoreDate" class="font-bold text-cream">Testmodus: Datumssperre ignorieren</label>
 </div>
 </div>
 <div class="flex flex-wrap gap-2 mt-5">
-<button class="btn bg-green-800" onclick="savePuzzle()">💾 Änderungen speichern</button>
-<button class="btn bg-slate-700" onclick="loadEditorFields()">Änderungen verwerfen</button>
-<button class="btn bg-red-900" onclick="resetPuzzleData()">Standardtexte wiederherstellen</button>
+<button class="btn btn-green" onclick="savePuzzle()">💾 Änderungen speichern</button>
+<button class="btn" onclick="loadEditorFields()">Änderungen verwerfen</button>
+<button class="btn btn-danger" onclick="resetPuzzleData()">Standardtexte wiederherstellen</button>
 </div>
-<hr class="border-yellow-700/60 my-5">
-<h3 class="font-bold text-yellow-300 mb-2">Sicherung und Export</h3>
+<hr class="divider my-5">
+<h3 class="panel-title mb-2">Sicherung und Export</h3>
 <div class="flex flex-wrap gap-2">
-<button class="btn bg-blue-800" onclick="exportData()">⬇️ JSON exportieren</button>
-<label class="btn bg-indigo-800 cursor-pointer">⬆️ JSON importieren<input type="file" id="importFile" accept=".json,application/json" class="hidden"></label>
+<button class="btn" onclick="exportData()">⬇️ JSON exportieren</button>
+<label class="btn cursor-pointer">⬆️ JSON importieren<input type="file" id="importFile" accept=".json,application/json" class="hidden"></label>
 </div>
-<p id="editorStatus" role="status" aria-live="polite" class="text-sm mt-3 text-amber-100"></p>
+<p id="editorStatus" role="status" aria-live="polite" class="text-sm mt-3 text-muted"></p>
 </section>
 
 <section id="previewBanner" class="hidden w-full panel mb-4 text-center">
-<p class="font-bold text-yellow-300">👀 Rabsi-Vorschau aktiv</p>
-<p class="text-sm">Du siehst die Spieleransicht. Nutze „Zurück zum Admin“, um weiter zu bearbeiten.</p>
-<button class="btn bg-purple-800 mt-3" onclick="togglePreview()">Zurück zum Admin</button>
+<p class="panel-title">👀 Rabsi-Vorschau aktiv</p>
+<p class="text-sm text-muted">Du siehst die Spieleransicht. Nutze „Zurück zum Admin“, um weiter zu bearbeiten.</p>
+<button class="btn btn-plum mt-3" onclick="togglePreview()">Zurück zum Admin</button>
 </section>
 
 <section id="progressPanel" class="w-full panel mb-5">
-<div class="flex items-center justify-between gap-3"><h2 class="text-lg font-bold text-yellow-300">🧩 Dein Rätsel-Fortschritt</h2><strong id="solvedCount" class="text-yellow-100">0 / 24 gelöst</strong></div>
-<div class="w-full bg-black/40 rounded-full h-3 mt-3 overflow-hidden"><div id="solvedBar" class="bg-yellow-400 h-3 rounded-full" style="width:0%"></div></div>
-<p id="solvedList" class="text-sm text-amber-100 mt-2">Noch keine Rätsel gelöst. Du schaffst das! ❤️</p>
+<div class="flex items-center justify-between gap-3"><h2 class="text-lg panel-title">🧩 Dein Rätsel-Fortschritt</h2><strong id="solvedCount" class="text-cream">0 / 24 gelöst</strong></div>
+<div class="w-full progress-track rounded-full h-2.5 mt-3 overflow-hidden"><div id="solvedBar" class="progress-fill h-2.5 rounded-full" style="width:0%"></div></div>
+<p id="solvedList" class="text-sm text-muted mt-2">Noch keine Rätsel gelöst. Du schaffst das! ❤️</p>
 </section>
 
-<section id="fragmentsPanel" class="w-full panel mb-6">
+<section id="fragmentsPanel" class="w-full panel mb-8">
   <div class="flex items-center justify-between gap-3 flex-wrap">
-    <h2 class="text-lg font-bold text-yellow-300">📜 Deine gesammelten Textfragmente</h2>
-    <strong id="fragmentCount" class="text-yellow-100">0 / 21 gesammelt</strong>
+    <h2 class="text-lg panel-title">📜 Deine gesammelten Textfragmente</h2>
+    <strong id="fragmentCount" class="text-cream">0 / 21 gesammelt</strong>
   </div>
-  <p class="text-sm text-amber-100 mt-2">Jedes gelöste Rätsel fügt hier einen Teil der geheimen Botschaft hinzu. Setze die Fragmente am Ende zusammen!</p>
+  <p class="text-sm text-muted mt-2">Jedes gelöste Rätsel fügt hier einen Teil der geheimen Botschaft hinzu. Setze die Fragmente am Ende zusammen!</p>
   <div id="fragmentList" class="mt-3 space-y-2">
-    <p class="text-sm text-amber-100 italic">Noch keine Textfragmente gesammelt. ❤️</p>
+    <p class="text-sm text-muted italic">Noch keine Textfragmente gesammelt. ❤️</p>
   </div>
 </section>
 <div id="calendarGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4 w-full px-2"></div>
 
-<section id="finalCodePanel" class="hidden w-full max-w-xl panel mt-8 text-center">
+<section id="finalCodePanel" class="hidden w-full max-w-xl panel !p-6 mt-10 text-center">
   <div class="text-5xl mb-3">🔐</div>
-  <h2 class="title-font text-4xl text-yellow-300 mb-2">Das letzte Geheimnis</h2>
-  <p class="text-amber-100 mb-4">Du hast alle vier Zeichen entschlüsselt? Setze die Zahlen in die richtige Reihenfolge und gib hier deinen vierstelligen Code ein.</p>
+  <h2 class="title-font title-glow text-4xl mb-2">Das letzte Geheimnis</h2>
+  <p class="text-muted mb-5">Du hast alle vier Zeichen entschlüsselt? Setze die Zahlen in die richtige Reihenfolge und gib hier deinen vierstelligen Code ein.</p>
   <form id="finalCodeForm" class="flex flex-col sm:flex-row gap-2">
     <input id="finalCodeInput" class="field text-center text-2xl tracking-[.5em] font-bold" type="text" inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]{4}" placeholder="••••" aria-label="Vierstelligen Schatzcode eingeben" required>
-    <button id="finalCodeButton" class="btn bg-yellow-400 text-red-950 sm:whitespace-nowrap" type="submit">Code prüfen ❤️</button>
+    <button id="finalCodeButton" class="btn btn-red sm:whitespace-nowrap" type="submit">Code prüfen ❤️</button>
   </form>
   <p id="finalCodeFeedback" class="text-sm font-bold mt-4" role="status" aria-live="polite"></p>
-  <div id="finalCodeSuccess" class="hidden mt-4 rounded-xl bg-green-900/70 border border-green-400 p-4">
+  <div id="finalCodeSuccess" class="hidden mt-4 rounded-xl p-4" style="background:rgba(42,94,74,.45);border:1px solid rgba(134,210,164,.35)">
     <p class="text-2xl mb-2">🎉❤️🎁</p>
-    <p class="font-bold text-yellow-200 text-lg">Du hast es geschafft, mein Schatz!</p>
-    <p class="text-amber-100 mt-2">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
+    <p class="font-bold text-gold text-lg">Du hast es geschafft, mein Schatz!</p>
+    <p class="text-cream mt-2">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
   </div>
 </section>
 </main>
 
 <div id="earlyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-<div class="bg-red-900 border-2 border-yellow-400 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl modal-enter">
-<div class="text-6xl mb-4">🙈</div><h2 class="title-font text-4xl text-yellow-400 mb-4">Halt, Stop!</h2>
-<p id="earlyText" class="text-white mb-6 text-lg">Noch nicht spicken! Dieses Türchen bleibt noch zu.</p>
-<button onclick="closeEarlyModal()" class="btn bg-yellow-400 text-red-900 w-full">Okay, ich warte brav 🥺</button>
+<div class="modal-dark rounded-3xl p-7 max-w-sm w-full text-center modal-enter">
+<div class="text-6xl mb-4">🙈</div><h2 class="title-font text-4xl text-gold mb-4">Halt, Stop!</h2>
+<p id="earlyText" class="text-cream mb-6 text-lg">Noch nicht spicken! Dieses Türchen bleibt noch zu.</p>
+<button onclick="closeEarlyModal()" class="btn btn-gold w-full">Okay, ich warte brav 🥺</button>
 </div></div>
 
-<div id="messageModal" class="hidden fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto overscroll-contain" onclick="if(event.target===this) closeMessageModal()">
-<div class="bg-amber-50 border-4 border-yellow-500 rounded-3xl p-5 sm:p-8 max-w-md w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain text-center shadow-2xl modal-enter relative my-auto">
-<button type="button" onclick="closeMessageModal()" aria-label="Türchen schließen" title="Schließen" class="absolute top-2 right-3 z-10 rounded-full w-9 h-9 flex items-center justify-center bg-amber-100 hover:bg-amber-200 text-red-900 text-3xl leading-none">×</button>
-<div id="messageEmoji" class="text-7xl mb-6 mt-4">❤️</div>
-<h2 id="messageDay" class="title-font text-5xl text-red-800 mb-4">Tag X</h2>
-<p id="messageText" class="text-gray-800 text-xl font-medium italic leading-relaxed mb-4"></p>
+<div id="messageModal" class="hidden fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-black/65 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto overscroll-contain" onclick="if(event.target===this) closeMessageModal()">
+<div class="modal-paper rounded-3xl p-5 sm:p-8 max-w-md w-full max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain text-center modal-enter relative my-auto">
+<button type="button" onclick="closeMessageModal()" aria-label="Türchen schließen" title="Schließen" class="modal-close absolute top-3 right-3 z-10 rounded-full w-9 h-9 flex items-center justify-center text-2xl leading-none">×</button>
+<div id="messageEmoji" class="text-7xl mb-5 mt-4">❤️</div>
+<h2 id="messageDay" class="title-font text-5xl mb-4" style="color:#8c2b38">Tag X</h2>
+<p id="messageText" class="text-xl font-medium italic leading-relaxed mb-4" style="color:#3a2b25"></p>
 <div id="messageHintControl" class="hidden mt-4">
-<button id="showHintBtn" type="button" class="btn bg-amber-200 text-red-900 w-full" onclick="toggleMessageHint()">💡 Hinweis anzeigen</button>
+<button id="showHintBtn" type="button" class="btn btn-paper w-full" onclick="toggleMessageHint()">💡 Hinweis anzeigen</button>
 </div>
-<div id="messageHintWrap" class="hidden mt-3 rounded-xl bg-amber-100 p-3 text-left">
-<p class="font-bold text-red-900">💡 Hinweis</p><p id="messageHint" class="text-gray-800"></p>
+<div id="messageHintWrap" class="hidden mt-3 rounded-xl box-hint p-3 text-left">
+<p class="font-bold" style="color:#6b1d27">💡 Hinweis</p><p id="messageHint" style="color:#3a2b25"></p>
 </div>
 <div id="answerArea" class="hidden mt-4 text-left">
-<label id="answerLabel" class="block font-bold text-red-900 mb-2" for="puzzleAnswer">Deine Antwort</label>
+<label id="answerLabel" class="block font-bold mb-2" style="color:#6b1d27" for="puzzleAnswer">Deine Antwort</label>
 <div id="answerInputWrap"></div>
-<button id="submitAnswerBtn" type="button" class="btn bg-green-800 text-yellow-100 w-full mt-3" onclick="submitPuzzleAnswer()">Antwort überprüfen</button>
+<button id="submitAnswerBtn" type="button" class="btn btn-green w-full mt-3" onclick="submitPuzzleAnswer()">Antwort überprüfen</button>
 <p id="answerFeedback" role="status" aria-live="polite" class="text-sm font-bold mt-3"></p>
 </div>
-<div id="playerSolutionWrap" class="hidden mt-3 rounded-xl bg-green-100 p-3 text-left">
-<p class="font-bold text-green-900">🎉 Geschafft! Die Lösung</p><p id="playerSolution" class="text-gray-800"></p>
+<div id="playerSolutionWrap" class="hidden mt-3 rounded-xl box-success p-3 text-left">
+<p class="font-bold" style="color:#1d4a3a">🎉 Geschafft! Die Lösung</p><p id="playerSolution" style="color:#3a2b25"></p>
 </div>
-<div id="messageSolutionWrap" class="hidden mt-3 rounded-xl bg-red-100 p-3 text-left">
-<p class="font-bold text-red-900">🔐 Lösung (Admin)</p><p id="messageSolution" class="text-gray-800"></p>
+<div id="messageSolutionWrap" class="hidden mt-3 rounded-xl box-admin p-3 text-left">
+<p class="font-bold" style="color:#6b1d27">🔐 Lösung (Admin)</p><p id="messageSolution" class="whitespace-pre-line" style="color:#3a2b25"></p>
 </div>
 </div></div>
 
@@ -891,7 +1041,7 @@ function renderCalendar() {
     const wrapper=document.createElement('div');
     wrapper.className='door-container';
     const door=document.createElement('div');
-    door.className='door'+(isOpened?' open ':' ')+(day===24?'door-24':'');
+    door.className='door tone-'+(day%3)+(isOpened?' open ':' ')+(day===24?'door-24':'');
     door.id='door-'+day;
     door.setAttribute('role','button');
     door.setAttribute('tabindex','0');
@@ -965,14 +1115,14 @@ function showMessageModal(day) {
     const music=document.createElement('div');
     music.id='day4MusicEmbed';
     music.className='mt-4 mb-3';
-    music.innerHTML=`<div class="text-sm text-amber-100 mb-2">🎧 Höre genau hin – der Song läuft rückwärts:</div>
-      <div class="rounded-xl p-3" style="background:rgba(0,0,0,.45);border:1px solid rgba(251,191,36,.35);">
+    music.innerHTML=`<div class="text-sm mb-2" style="color:#6b4f3a">🎧 Höre genau hin – der Song läuft rückwärts:</div>
+      <div class="rounded-xl p-3" style="background:#f1e7d3;border:1px solid rgba(168,134,79,.35);">
         <audio controls preload="metadata" style="width:100%;height:42px;">
           <source src="snowman_reverse.mp3?v=1" type="audio/mpeg">
           Dein Browser unterstützt die Audiowiedergabe leider nicht.
         </audio>
       </div>
-      <div class="text-xs text-amber-200 mt-2">Du kannst den Ausschnitt beliebig oft anhören. Wie heißt das Lied?</div>`;
+      <div class="text-xs mt-2" style="color:#7a6450">Du kannst den Ausschnitt beliebig oft anhören. Wie heißt das Lied?</div>`;
     messageTextEl.insertAdjacentElement('afterend',music);
   }
 
@@ -1036,19 +1186,19 @@ function renderCollectedFragments() {
   list.innerHTML='';
   if (!fragments.length) {
     const empty=document.createElement('p');
-    empty.className='text-sm text-amber-100 italic';
+    empty.className='text-sm text-muted italic';
     empty.textContent=days.length ? 'Deine gelösten Rätsel haben noch keine Textfragmente hinterlegt.' : 'Noch keine Textfragmente gesammelt. ❤️';
     list.appendChild(empty);
     return;
   }
   fragments.forEach((fragment,index)=>{
     const card=document.createElement('div');
-    card.className='rounded-xl border border-yellow-500/40 bg-black/25 p-3';
+    card.className='fragment-card';
     const label=document.createElement('p');
-    label.className='text-xs font-bold text-yellow-300 mb-1';
+    label.className='fragment-label';
     label.textContent='Fragment '+(index+1)+' · Türchen '+fragment.day;
     const body=document.createElement('p');
-    body.className='text-amber-50 leading-relaxed';
+    body.className='fragment-body';
     body.textContent=fragment.text;
     card.append(label,body);
     list.appendChild(card);
@@ -1146,13 +1296,13 @@ async function submitFinalCode(event) {
   input.value = entered;
   if (entered.length !== 4) {
     feedback.textContent = 'Bitte gib genau vier Ziffern ein.';
-    feedback.className = 'text-sm font-bold mt-4 text-red-300';
+    feedback.className = 'text-sm font-bold mt-4 text-rose-300';
     playSound('error');
     return;
   }
   if (entered !== FINAL_CODE) {
     feedback.textContent = 'Das ist leider noch nicht der richtige Code. Schau dir deine entschlüsselten Zeichen noch einmal an. ❤️';
-    feedback.className = 'text-sm font-bold mt-4 text-red-300';
+    feedback.className = 'text-sm font-bold mt-4 text-rose-300';
     playSound('error');
     input.select();
     return;
@@ -1170,7 +1320,7 @@ async function submitFinalCode(event) {
     } catch (e) {
       console.error('Finalcode-Fortschritt konnte nicht gespeichert werden:', e);
       feedback.textContent = 'Der Code war richtig, aber dein Erfolg konnte gerade nicht synchronisiert werden. Bitte versuche es noch einmal.';
-      feedback.className = 'text-sm font-bold mt-4 text-red-300';
+      feedback.className = 'text-sm font-bold mt-4 text-rose-300';
     }
   } else {
     saveProgress();
