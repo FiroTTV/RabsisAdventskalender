@@ -79,6 +79,11 @@ body::before{
 .falling-star:hover{filter:drop-shadow(0 0 12px #ffd27a);transform:scale(1.2)}
 @keyframes fall{0%{transform:translateY(-10vh) translateX(0) rotate(0);opacity:1}50%{transform:translateY(50vh) translateX(20px) rotate(180deg)}100%{transform:translateY(110vh) translateX(-8px) rotate(360deg);opacity:0}}
 @keyframes starFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}5%{opacity:1}45%{transform:translate3d(24px,48vh,0) rotate(160deg)}90%{opacity:1}100%{transform:translate3d(-12px,112vh,0) rotate(360deg);opacity:0}}
+.qr-fragment-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(3,18,13,.82);backdrop-filter:blur(7px)}
+.qr-fragment-window{position:relative;width:min(92vw,560px);max-height:90vh;overflow-y:auto;border-radius:1.5rem;padding:1.5rem;background:#fffaf0;color:#3a2420;box-shadow:0 24px 80px rgba(0,0,0,.55);border:3px solid #d8b878}
+.qr-fragment-window img{display:block;width:min(100%,440px);max-height:58vh;object-fit:contain;margin:1rem auto;background:#fff;border:1px solid #d8c8a9;image-rendering:pixelated}
+.qr-fragment-close{position:absolute;top:.65rem;right:.75rem;width:2.4rem;height:2.4rem;border-radius:50%;font-size:1.4rem;background:#eee3cf;color:#5a4030}
+
 
 /* Lichterkette */
 .garland{width:100%;max-width:640px;margin:0 auto .75rem;display:block;overflow:visible}
@@ -233,6 +238,18 @@ input[type=checkbox]{accent-color:#1fa463}
 </div>
 
 <div class="snow-container" id="snowContainer"><button id="thirdQrFragmentButton" type="button" onclick="revealThirdQrFragment()" class="falling-star hidden" aria-label="Herabfallenden Stern anklicken – QR-Fragment 3 entdecken" title="Ein besonderer Stern">⭐</button></div>
+<div id="thirdQrFragmentModal" class="qr-fragment-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="thirdQrModalTitle" onclick="if(event.target===this) closeThirdQrFragmentModal()">
+  <div class="qr-fragment-window modal-enter">
+    <button type="button" class="qr-fragment-close" onclick="closeThirdQrFragmentModal()" aria-label="Fenster schließen">×</button>
+    <div class="text-center">
+      <div class="text-4xl mb-2">⭐</div>
+      <h2 id="thirdQrModalTitle" class="text-2xl font-bold" style="color:#6b1d27">QR-Fragment 3 von 4</h2>
+      <p class="mt-2 text-sm" style="color:#705b48">Du hast den goldenen Stern gefunden! Hier ist dein drittes QR-Code-Teil.</p>
+      <img src="'+'${DAY5_QR_FRAGMENT_3_DATA}'+'" alt="Drittes Viertel des QR-Codes">
+      <a href="'+'${DAY5_QR_FRAGMENT_3_DATA}'+'" download="QR-Fragment-3-unten-links.png" class="inline-block rounded-xl px-5 py-3 font-bold" style="background:#6b1d27;color:#fff;text-decoration:none">⬇️ Fragment 3 herunterladen</a>
+    </div>
+  </div>
+</div>
 
 <section id="loginSection" class="relative z-20 w-full max-w-md panel !p-8 !rounded-3xl text-center mt-20">
 <div class="text-5xl mb-3">🎄</div>
@@ -373,6 +390,7 @@ input[type=checkbox]{accent-color:#1fa463}
 </div>
 
 <div id="thirdQrFragmentArea" class="w-full flex flex-col items-end mt-1 px-2">
+  <button id="reopenThirdQrFragmentButton" type="button" onclick="openThirdQrFragmentModal()" class="hidden rounded-full px-3 py-2 text-xs panel-title" style="border:1px solid rgba(244,223,176,.3)">⭐ QR-Fragment 3 erneut anzeigen</button>
   <div id="thirdQrFragmentCard" class="hidden w-full max-w-sm panel mt-2 text-center">
     <div class="text-3xl mb-2">⭐</div>
     <h3 class="panel-title text-lg">QR-Fragment 3 von 4</h3>
@@ -727,6 +745,8 @@ function toggleSettings() {
   panel.classList.toggle('hidden');
   panel.classList.toggle('flex');
 }
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeThirdQrFragmentModal(); });
+
 function createSnowflakes() {
   const container = document.getElementById('snowContainer');
   const chars = ['❄','❅','❆'];
@@ -1166,28 +1186,39 @@ function updateHiddenQrFragmentAccess() {
 }
 function updateThirdQrFragmentAccess() {
   const button = document.getElementById('thirdQrFragmentButton');
-  const card = document.getElementById('thirdQrFragmentCard');
+  const reopenButton = document.getElementById('reopenThirdQrFragmentButton');
   if (!button) return;
-  // Der Stern fällt erst dann zwischen den Schneeflocken, wenn Türchen 5 geöffnet wurde.
-  // Nach dem Anklicken bleibt das Fragment sichtbar und der Stern verschwindet.
+  // Der Stern fällt erst nach dem Öffnen von Türchen 5 zusammen mit den Schneeflocken.
   const doorFiveOpened = openedDoors.includes(5);
   button.classList.toggle('hidden', !doorFiveOpened || qr3Found);
-  if (qr3Found && card) card.classList.remove('hidden');
+  if (reopenButton) reopenButton.classList.toggle('hidden', !doorFiveOpened || !qr3Found);
   if (doorFiveOpened && !qr3Found) {
     button.style.setProperty('--star-left', (8 + Math.random() * 84) + 'vw');
   }
 }
+function openThirdQrFragmentModal() {
+  const modal = document.getElementById('thirdQrFragmentModal');
+  if (!modal || !qr3Found) return;
+  const image = modal.querySelector('img');
+  const download = modal.querySelector('a[download]');
+  if (image) image.src = DAY5_QR_FRAGMENT_3_DATA;
+  if (download) download.href = DAY5_QR_FRAGMENT_3_DATA;
+  modal.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+}
+function closeThirdQrFragmentModal() {
+  const modal = document.getElementById('thirdQrFragmentModal');
+  if (modal) modal.classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
 async function revealThirdQrFragment() {
   if (!openedDoors.includes(5) || qr3Found) return;
-  const button = document.getElementById('thirdQrFragmentButton');
-  const card = document.getElementById('thirdQrFragmentCard');
   qr3Found = true;
+  const button = document.getElementById('thirdQrFragmentButton');
   if (button) button.classList.add('hidden');
-  if (card) {
-    card.classList.remove('hidden');
-    card.scrollIntoView({behavior:'smooth', block:'center'});
-  }
+  updateThirdQrFragmentAccess();
   saveProgress();
+  openThirdQrFragmentModal();
   if (currentUser && !isAdmin && !previewMode) {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc('5')
