@@ -523,7 +523,7 @@ Finde mithilfe der Hinweise heraus, welcher Gegenstand im goldenen Päckchen lie
 Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Farben von links nach rechts. Danach kannst du die Gegenstände zuordnen. Jeder Gegenstand kommt genau einmal vor.",solution:"Rot (Position 1) enthält den Schlüssel, Blau (Position 2) die Glocke, Grün (Position 3) das Geschenkband. Im goldenen Päckchen (Position 4) bleibt deshalb der Stern.",answerMode:"text",correctAnswer:"stern",choices:[],explanation:"Um ihre wahre Bedeutung zu erkennen, musst du lernen, die Sprache der Zeichen zu lesen."},
 4:{emoji:"🎵",text:"Ein Weihnachtslied hat sich versteckt! Hör genau hin und finde heraus, wie das Lied heißt. Der Titel wird dir nicht verraten.\n\nDrücke auf Play und gib anschließend den Titel des Liedes ein.",hint:"Achte auf die Melodie und den Refrain. Du findest das Lied auch in unserer Weihnachtsplaylist.",solution:"Gesucht ist ‘Snowman’ von Sia.",answerMode:"text",correctAnswer:"snowman",choices:[],explanation:"Jedes Zeichen steht für eine bestimmte Ziffer."},
 5:{emoji:"🌟",text:"Eine geheime Nachricht wartet auf dich. Doch du musst sie dir erst zusammensetzen.\n\nSammle die vier Fragmente des QR-Codes. Das erste bekommst du direkt hier. Scanne den fertigen Code und lausche aufmerksam der Übertragung. Die Nachricht ist nicht gesprochen – sie wird dir mit Tönen übermittelt. Entschlüssele sie und gib die englische Botschaft hier ein.",hint:"Höre genau auf die Länge der Töne: kurze Töne sind Punkte, lange Töne sind Striche. Achte außerdem auf die Pausen – sie trennen Buchstaben und Wörter voneinander. Schreibe die Morsezeichen am besten mit und übersetze sie anschließend Buchstabe für Buchstabe.",solution:"Die Morse-Nachricht lautet: FOLLOW THE STAR.",answerMode:"text",correctAnswer:"FOLLOW THE STAR",choices:[],explanation:"Beginne mit dem Stern: Er steht für die Orientierung, die dir den Weg weist."},
-6:{emoji:"🎅",text:"Einen wunderschönen Nikolaustag, mein Engel!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+6:{emoji:"🎅",text:"Einen schönen Nikolaustag! ❤️\n\nHeute gibt es ausnahmsweise kein Rätsel und keine geheime Botschaft, die du entschlüsseln musst.\n\nHeute steht einfach eine kleine Überraschung für dich im Mittelpunkt.\n\nDer Nikolaustag ist schließlich dafür da, anderen eine Freude zu machen. Deshalb habe ich mir etwas für dich überlegt und hoffe, dass ich dir damit ein Lächeln ins Gesicht zaubern kann.\n\nGenieß den Tag und lass dich ein bisschen überraschen!\n\nIch wünsche dir einen wunderschönen Nikolaustag! ❤️",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 7:{emoji:"❤️",text:"Ich bin so dankbar, dass es dich gibt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 8:{emoji:"🎶",text:"Deine Stimme ist mein Lieblingsgeräusch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 9:{emoji:"🌹",text:"Du bist wunderschön, von innen und von außen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -1099,7 +1099,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 2 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1116,7 +1116,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 2 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1222,15 +1222,16 @@ async function startCloudForUser(user) {
             2: {answerHash:'a7e57671a2ae61acfdd527e9d7c6b43aedb3bf48347e00659e876d452fa5dbc6'},
             3: {answerHash:'242870a148442709821ee4748e29d5c7bed9626e8cb4fd5a1c39d4bd42c42237'},
             4: {answerHash:'4ac134964872c4b0e2027c2be20aa440fa4e699ba9c5b9f1929bdab52824e424'},
-            5: {answerHash:'070dd5554c460a52e6f37d6483ce21a2bebe1a1994e812f112c0e3f3a7a11216'}
+            5: {answerHash:'070dd5554c460a52e6f37d6483ce21a2bebe1a1994e812f112c0e3f3a7a11216'},
+            6: {answerHash:''}
           };
-          [1,2,3,4,5].forEach(day => {
+          [1,2,3,4,5,6].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
-            // Veraltete öffentliche Firebase-Daten für Türchen 2/3 dürfen
-            // die aktuellen eingebauten Rätsel nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4) && publishedVersion < requiredVersion);
+            // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
+            // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 2 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1627,7 +1628,7 @@ function showMessageModal(day) {
     }
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
