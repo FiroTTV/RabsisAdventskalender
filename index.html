@@ -524,7 +524,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 4:{emoji:"🎵",text:"Ein Weihnachtslied hat sich versteckt! Hör genau hin und finde heraus, wie das Lied heißt. Der Titel wird dir nicht verraten.\n\nDrücke auf Play und gib anschließend den Titel des Liedes ein.",hint:"Achte auf die Melodie und den Refrain. Du findest das Lied auch in unserer Weihnachtsplaylist.",solution:"Gesucht ist ‘Snowman’ von Sia.",answerMode:"text",correctAnswer:"snowman",choices:[],explanation:"Jedes Zeichen steht für eine bestimmte Ziffer."},
 5:{emoji:"🌟",text:"Eine geheime Nachricht wartet auf dich. Doch du musst sie dir erst zusammensetzen.\n\nSammle die vier Fragmente des QR-Codes. Das erste bekommst du direkt hier. Scanne den fertigen Code und lausche aufmerksam der Übertragung. Die Nachricht ist nicht gesprochen – sie wird dir mit Tönen übermittelt. Entschlüssele sie und gib die englische Botschaft hier ein.",hint:"Höre genau auf die Länge der Töne: kurze Töne sind Punkte, lange Töne sind Striche. Achte außerdem auf die Pausen – sie trennen Buchstaben und Wörter voneinander. Schreibe die Morsezeichen am besten mit und übersetze sie anschließend Buchstabe für Buchstabe.",solution:"Die Morse-Nachricht lautet: FOLLOW THE STAR.",answerMode:"text",correctAnswer:"FOLLOW THE STAR",choices:[],explanation:"Beginne mit dem Stern: Er steht für die Orientierung, die dir den Weg weist."},
 6:{emoji:"🎅",text:"Einen schönen Nikolaustag! ❤️\n\nHeute gibt es ausnahmsweise kein Rätsel und keine geheime Botschaft, die du entschlüsseln musst.\n\nHeute steht einfach eine kleine Überraschung für dich im Mittelpunkt.\n\nDer Nikolaustag ist schließlich dafür da, anderen eine Freude zu machen. Deshalb habe ich mir etwas für dich überlegt und hoffe, dass ich dir damit ein Lächeln ins Gesicht zaubern kann.\n\nGenieß den Tag und lass dich ein bisschen überraschen!\n\nIch wünsche dir einen wunderschönen Nikolaustag! ❤️",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
-7:{emoji:"❤️",text:"Ich bin so dankbar, dass es dich gibt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+// Türchen 7: interaktives Rätsel „Die vier verlorenen Sternbilder“ (Spiel weiter unten, STAR_GAME_DAY).
+7:{emoji:"🧭",text:"Die vier verlorenen Sternbilder ✨\n\nIn dieser Nacht stimmt etwas mit dem Himmel nicht. Eine alte Sternenkarte und ein Fernglas sollen dir helfen, das Verlorene wiederzufinden.",hint:"Zuerst die Karte: Vergleiche die Koordinaten der Orte mit den Hinweisen – in welche Richtung wird die erste Zahl größer, in welche die zweite? Danach am Himmel: Die Zahlen in den Vorlagen zeigen dir die Reihenfolge der Sterne. Tippe ein Sternbild in der Leiste an, um es zu suchen.",solution:"Kompass: Norden nach oben, Osten nach rechts (erste Koordinate wächst nach Osten, zweite nach Norden). Danach alle 4 × 7 Sterne in der Reihenfolge der Vorlagen finden.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Er trägt den Wert der Himmelsrichtungen des Kompasses."},
 8:{emoji:"🎶",text:"Deine Stimme ist mein Lieblingsgeräusch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 9:{emoji:"🌹",text:"Du bist wunderschön, von innen und von außen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 // Türchen 10: Mini-Spiel „Geschenke-Jagd“. Das Textfragment (explanation) wird
@@ -599,6 +600,8 @@ let solvedDays = [];
 let solvedFragments = {};
 let finalCodeUnlocked = false;
 let qr3Found = false;
+// Spielstand Türchen 7 (Kompass + gefundene Sterne je Sternbild)
+let day7Progress = {compass:false, found:{fox:0, swan:0, crown:0, key:0}};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -639,6 +642,7 @@ function loadProgress() {
     openedDoors = [];
     solvedDays = [];
     solvedFragments = {};
+    day7Progress = defaultDay7Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -647,15 +651,16 @@ function loadProgress() {
     solvedFragments = saved.fragments && typeof saved.fragments === 'object' ? saved.fragments : {};
     finalCodeUnlocked = saved.finalCodeUnlocked === true;
     qr3Found = saved.qr3Found === true;
+    day7Progress = sanitizeDay7(saved.day7);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -682,6 +687,7 @@ async function clearCloudProgress() {
     solvedFragments = {};
     finalCodeUnlocked = false;
     qr3Found = false;
+    day7Progress = defaultDay7Progress();
     saveProgress();
     return;
   }
@@ -695,6 +701,7 @@ async function clearCloudProgress() {
   solvedFragments = {};
   finalCodeUnlocked = false;
   qr3Found = false;
+  day7Progress = defaultDay7Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -811,6 +818,11 @@ const SFX = {
   bonus:     v => [1047,1319,1568,2093].forEach((f,i) => playTone(f, .18, v*.07, 'sine', i*.05)),
   hit:       v => { playNoise(.25, v*.18, 900, 120, 0, .8); playTone(110, .25, v*.18, 'square'); },
   gameOver:  v => [392,330,262,196].forEach((f,i) => playTone(f, .3, v*.1, 'triangle', i*.16)),
+  starPick:  v => { const f = [880,988,1109,1319,1480,1661,1760][(starGame ? starGame.pickIdx : 0) % 7]; bell(f, v*.08, 0, .8); playNoise(.35, v*.03, 4000, 9000, 0, 5); },
+  starWrong: v => { playTone(196, .25, v*.07, 'sine'); playTone(175, .32, v*.05, 'triangle', .06); },
+  constellationDone: v => { [784,988,1175,1568,1976].forEach((f,i) => bell(f, v*.07, i*.09, 1.2)); playNoise(1.2, v*.035, 2000, 8000, 0, 3); },
+  compassDone: v => { [523,659,784,1047].forEach((f,i) => bell(f, v*.08, i*.13, 1.3)); playNoise(.9, v*.03, 1500, 6000, .2, 3); },
+  finale:    v => { [262,330,392,523,659].forEach(f => playTone(f, 3, v*.045, 'sine')); [1047,1319,1568,2093,2637].forEach((f,i) => bell(f, v*.06, .5+i*.2, 1.8)); },
   save:      v => { playTone(659, .1, v*.1, 'triangle'); playTone(988, .2, v*.1, 'triangle', .09); playTone(1319, .25, v*.07, 'sine', .18); },
   finalCode: v => {
     const melody=[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.05],[784,1.2],[1047,1.45]];
@@ -821,6 +833,7 @@ const SFX = {
 // minGap: Mindestabstand in ms für Sounds, die sehr oft ausgelöst werden können.
 function playSound(name, minGap=0) {
   if (!audioUnlocked) return;
+  if (starGame && starGame.muted) return; // Ton im Sternbild-Rätsel ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1105,7 +1118,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 10 ? 3 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 10 ? 3 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1122,7 +1135,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 10 ? 3 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 10 ? 3 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1147,9 +1160,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Nur Türchen 2, 3, 6 und 10 werden bei veralteter
+  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7 und 10 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[10,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[10,3]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1230,15 +1243,16 @@ async function startCloudForUser(user) {
             4: {answerHash:'4ac134964872c4b0e2027c2be20aa440fa4e699ba9c5b9f1929bdab52824e424'},
             5: {answerHash:'070dd5554c460a52e6f37d6483ce21a2bebe1a1994e812f112c0e3f3a7a11216'},
             6: {answerHash:''},
+            7: {answerHash:''},
             10: {answerHash:''}
           };
-          [1,2,3,4,5,6,10].forEach(day => {
+          [1,2,3,4,5,6,7,10].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 10 ? 3 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 10) && publishedVersion < requiredVersion);
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 10 ? 3 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 10) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1269,6 +1283,7 @@ async function startCloudForUser(user) {
           // werden neu ermittelt, damit zurückgesetzte Türchen korrekt verschwinden.
           qr3Found = false;
           finalCodeUnlocked = false;
+          day7Progress = defaultDay7Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1276,6 +1291,7 @@ async function startCloudForUser(user) {
             } else if (day >= 1 && day <= 24) {
               if (doc.data().opened === true) openedDoors.push(day);
               if (day === 5 && doc.data().qr3Found === true) qr3Found = true;
+              if (day === 7 && doc.data().day7) day7Progress = sanitizeDay7(doc.data().day7);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1381,11 +1397,13 @@ function populateResetDoorSelect() {
 async function resetSingleDoor(day) {
   day = Number(day);
   if (!(day >= 1 && day <= 24)) return false;
-  const extra = day === 5 ? '\n\nAchtung: Dabei werden auch die gefundenen QR-Fragmente (Stern und Fragment 4) wieder versteckt.' : '';
+  const extra = day === 5 ? '\n\nAchtung: Dabei werden auch die gefundenen QR-Fragmente (Stern und Fragment 4) wieder versteckt.'
+    : day === 7 ? '\n\nAchtung: Auch die Kompass-Ausrichtung und alle gefundenen Sterne werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
   const hadQr3 = qr3Found;
+  const oldDay7 = day7Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1395,6 +1413,7 @@ async function resetSingleDoor(day) {
     document.getElementById('secondQrFragmentCard')?.classList.add('hidden');
     closeThirdQrFragmentModal(true);
   }
+  if (day === 7) day7Progress = defaultDay7Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1407,6 +1426,7 @@ async function resetSingleDoor(day) {
     if (wasSolved && !solvedDays.includes(day)) solvedDays.push(day);
     if (oldFragment) solvedFragments[day] = oldFragment;
     if (day === 5) qr3Found = hadQr3;
+    if (day === 7) day7Progress = oldDay7;
     renderCalendar();
     throw e;
   }
@@ -1635,6 +1655,17 @@ function showMessageModal(day) {
     }
   }
 
+  // Türchen 7: Sternbild-Rätsel (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopStarGame();
+  const oldStarCard=document.getElementById('day7Game');
+  if (oldStarCard) oldStarCard.remove();
+  if (day===STAR_GAME_DAY) {
+    const starSection=document.createElement('section');
+    starSection.id='day7Game';
+    starSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',starSection);
+    buildStarGameCard(starSection, day);
+  }
   // Türchen 10: Mini-Spiel einbauen.
   stopCatchGame();
   const oldGame=document.getElementById('day10Game');
@@ -1647,7 +1678,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===10);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===10);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -1972,7 +2003,7 @@ function openCatchGame(day) {
     if (!g.running) return;
     e.preventDefault();
     g.targetX = pointerToX(e);
-    stage.setPointerCapture?.(e.pointerId);
+    try { stage.setPointerCapture(e.pointerId); } catch (_) {}
   });
   stage.addEventListener('pointermove', e => {
     if (!g.running) return;
@@ -2008,6 +2039,939 @@ function openCatchGame(day) {
   updateHud();
   resize();
   requestAnimationFrame(() => { resize(); startWithCountdown(); });
+}
+
+// =====================================================================
+// Türchen 7: „Die vier verlorenen Sternbilder“ (läuft im Vollbild)
+// Phase A: Kompass anhand der Koordinaten ausrichten
+// Phase B: Vorlagen der vier Sternbilder einprägen
+// Phase C: Mit dem Fernglas die Sterne in der richtigen Reihenfolge finden
+// Phase D: Abschlusssequenz + Textfragment
+// Der Spielstand (Kompass, Fortschritt je Sternbild) wird in Firebase unter
+// users/{uid}/progress/7 → Feld „day7“ gespeichert (Admin/Vorschau: lokal).
+// =====================================================================
+const STAR_GAME_DAY = 7;
+const SG_KEYS = ['fox','swan','crown','key'];
+const SG_NAMES = {fox:'Sternenfuchs', swan:'Nachtschwan', crown:'Eiskrone', key:'Himmelsschlüssel'};
+const SG_GENITIVE = {fox:'des Sternenfuchses', swan:'des Nachtschwans', crown:'der Eiskrone', key:'des Himmelsschlüssels'};
+const SG_NOMINATIVE = {fox:'Der Sternenfuchs', swan:'Der Nachtschwan', crown:'Die Eiskrone', key:'Der Himmelsschlüssel'};
+const SG_FRAGMENT = 'Er trägt den Wert der Himmelsrichtungen des Kompasses.';
+const SG_INTRO = 'Die Sterne haben ihre Plätze verlassen. Die alte Sternenkarte zeigt dir noch, wo sie einst standen, doch ihre Orientierung ist verloren gegangen. Vier Orte wurden auf der Karte markiert. Ihre Koordinaten verraten dir, wie die Karte ausgerichtet werden muss. Finde die richtige Richtung. Erst dann kannst du die Sterne wiederfinden.';
+const SG_FINAL_TEXT = 'Vier Sternbilder hast du gefunden. Vier Geschichten hast du am Himmel entdeckt. Doch manchmal liegt die wichtigste Antwort nicht in den Sternen selbst, sondern in dem, was sie uns zeigen. Deine Suche ist noch nicht zu Ende. Aber ein weiteres Stück der Wahrheit gehört nun dir.';
+const SG_PLACES = [
+  {name:'Frostbrunnen', x:3, y:2},
+  {name:'Sternwarte',   x:3, y:8},
+  {name:'Mondsee',      x:8, y:8},
+  {name:'Tannenhütte',  x:1, y:5}
+];
+const SG_COMPASS_START = 90;   // Startverdrehung des Kompasses in Grad
+const SG_COMPASS_TOL = 4;      // erlaubte Abweichung in Grad
+const SG_WORLD_SIZE = 1000;    // Himmel = 1000 × 1000 Welteinheiten
+
+// Feste Sternpositionen (Welt 1000×1000) – [x, y, Helligkeit]. Reihenfolge = Suchreihenfolge.
+const SG_WORLD = {"fox":[[103,130,0.97],[117,178,1.14],[147,137,0.84],[186,194,1.15],[298,201,0.81],[356,155,1.16],[409,181,1.05]],"swan":[[714,110,1.11],[731,152,0.96],[745,194,0.9],[748,230,0.98],[598,175,1.33],[748,303,0.8],[897,175,1.08]],"crown":[[150,754,0.99],[169,658,0.85],[217,713,1.04],[260,610,1.33],[304,713,1.21],[352,658,0.97],[371,754,1.06]],"key":[[819,604,1.0],[780,564,0.75],[742,604,1.11],[780,644,0.84],[780,822,1.22],[823,815,1.15],[823,776,0.97]]};
+const SG_DECOYS = [[327,125,1.12],[175,104,1.3],[250,192,0.79],[387,118,0.93],[718,44,0.83],[810,157,0.77],[616,209,1.24],[775,124,0.9],[284,548,1.3],[188,781,1.28],[328,768,1.24],[102,758,1.2],[698,595,1.14],[762,695,1.06],[818,909,1.26],[817,659,1.12],[512,186,0.9],[419,686,0.89],[700,492,1.17],[280,366,0.8],[299,900,1.13],[877,399,0.98],[587,305,1.24],[503,796,1.27],[798,338,1.06],[106,957,0.96],[573,802,1.09],[585,659,0.94],[503,609,0.92],[381,913,0.82],[896,567,1.05],[948,931,1.01],[498,260,0.8],[218,480,1.03],[128,275,0.97]];
+const SG_TEMPLATES = {"fox":{"pts":[[20,0],[32,42],[58,6],[92,56],[190,62],[240,22],[286,44]],"extra":[]},"swan":{"pts":[[118,0],[134,40],[148,80],[150,114],[8,62],[150,184],[292,62]],"extra":[[6,3]]},"crown":{"pts":[[0,120],[16,40],[56,86],[92,0],[128,86],[168,40],[184,120]],"extra":[[0,6]]},"key":{"pts":[[76,40],[41,4],[6,40],[41,76],[41,238],[80,232],[80,196]],"extra":[[3,0]]}};
+
+let starGame = null;
+
+function defaultDay7Progress() { return {compass:false, found:{fox:0, swan:0, crown:0, key:0}}; }
+function sanitizeDay7(d) {
+  const p = defaultDay7Progress();
+  if (d && typeof d === 'object') {
+    p.compass = d.compass === true;
+    if (d.found && typeof d.found === 'object') SG_KEYS.forEach(k => {
+      const n = Number(d.found[k]);
+      p.found[k] = Number.isFinite(n) ? Math.max(0, Math.min(7, Math.floor(n))) : 0;
+    });
+  }
+  return p;
+}
+function day7AllFound() { return SG_KEYS.every(k => day7Progress.found[k] >= 7); }
+async function saveDay7Progress() {
+  const data = {compass: !!day7Progress.compass, found: {...day7Progress.found}};
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(STAR_GAME_DAY))
+        .set({opened:true, day7:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    } catch (e) {
+      console.error('Spielstand von Türchen 7 konnte nicht gespeichert werden:', e);
+      if (starGame) starGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
+    }
+  } else {
+    saveProgress();
+  }
+}
+
+function sgEdges(key) {
+  const t = SG_TEMPLATES[key];
+  const edges = [];
+  for (let i = 0; i < t.pts.length - 1; i++) edges.push([i, i+1, false]);
+  (t.extra || []).forEach(([a,b]) => edges.push([a, b, true]));
+  return edges;
+}
+function sgEdgeLit(a, b, extra, found) { return extra ? found >= 7 : Math.max(a, b) < found; }
+
+// Vorlage eines Sternbilds als SVG (mit Nummern; gefundene Sterne golden)
+function sgTemplateSvg(key, found) {
+  const t = SG_TEMPLATES[key];
+  const xs = t.pts.map(p => p[0]), ys = t.pts.map(p => p[1]);
+  const pad = 24;
+  const minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
+  const w = Math.max(...xs) - Math.min(...xs) + pad*2, h = Math.max(...ys) - Math.min(...ys) + pad*2;
+  let s = `<svg viewBox="${minX} ${minY} ${w} ${h}" aria-hidden="true">`;
+  sgEdges(key).forEach(([a,b,extra]) => {
+    const lit = sgEdgeLit(a, b, extra, found);
+    const A = t.pts[a], B = t.pts[b];
+    s += `<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${lit ? '#ecd08f' : 'rgba(236,208,143,.6)'}" stroke-width="${lit ? 3.6 : 2.4}" stroke-linecap="round"${lit ? '' : ' stroke-dasharray="5 6"'}/>`;
+  });
+  t.pts.forEach((p, i) => {
+    const done = i < found, next = i === found && found < 7;
+    if (next) s += `<circle cx="${p[0]}" cy="${p[1]}" r="14" fill="none" stroke="#ecd08f" stroke-width="2.4" class="sg-pulse"/>`;
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="${done ? 8 : 6.5}" fill="${done ? '#ffd77a' : '#f4f1ff'}"/>`;
+    s += `<text x="${p[0] + 11}" y="${p[1] - 9}" font-size="18" font-weight="800" font-family="Nunito,sans-serif" fill="${done ? '#ffd77a' : '#d9c79d'}">${i+1}</text>`;
+  });
+  return s + '</svg>';
+}
+
+function ensureStarGameStyles() {
+  if (document.getElementById('sgStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'sgStyles';
+  st.textContent = `
+#sgLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 0%,#14284d 0%,#081226 55%,#03070f 100%);color:#f3ead8;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#sgLayer button{font-family:inherit;cursor:pointer}
+.sg-head{display:flex;align-items:center;gap:.6rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(5,12,28,.88);border-bottom:1px solid rgba(232,196,120,.25);flex:0 0 auto}
+.sg-title{font-family:'Playfair Display',serif;font-style:italic;color:#ecd08f;font-size:clamp(1rem,2.4vmin,1.45rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-iconbtn{width:2.4rem;height:2.4rem;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(232,196,120,.35);color:#f3ead8;font-size:1.1rem;line-height:1;flex:0 0 auto}
+.sg-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
+.sg-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:1rem}
+.sg-center{min-height:100%;display:flex;align-items:center;justify-content:center}
+.sg-card{background:rgba(10,22,46,.85);border:1px solid rgba(232,196,120,.38);border-radius:1.2rem;padding:1.3rem 1.4rem;box-shadow:0 18px 50px rgba(0,0,0,.45);max-width:36rem;width:100%;text-align:center}
+.sg-text{font-family:'Playfair Display',serif;font-style:italic;line-height:1.7;font-size:clamp(1.02rem,2.3vmin,1.3rem);color:#f3ead8}
+.sg-btn{display:inline-block;margin-top:1.1rem;padding:.75rem 1.5rem;border-radius:999px;background:linear-gradient(180deg,#f1d08a,#c9953f);color:#2a1a08;font-weight:800;border:1px solid rgba(255,240,200,.7);box-shadow:0 6px 18px rgba(201,149,63,.35);font-size:1rem}
+.sg-btn.secondary{background:rgba(255,255,255,.08);color:#f3ead8;border-color:rgba(232,196,120,.45);box-shadow:none}
+.sg-fade{animation:sgFade .7s ease both}
+.sg-fadeout{animation:sgFadeOut .7s ease both}
+@keyframes sgFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sgFadeOut{to{opacity:0;transform:scale(.98)}}
+.sg-a{display:grid;gap:1rem;align-items:start;justify-items:center;align-content:center;grid-template-columns:1fr;max-width:1150px;margin:0 auto;min-height:100%}
+@media (min-aspect-ratio:5/4){.sg-a{grid-template-columns:auto auto;align-items:center}.sg-a .sg-legend{grid-column:1 / span 2}}
+@media (min-aspect-ratio:5/4) and (min-width:1050px){.sg-a{grid-template-columns:auto auto minmax(16rem,21rem)}.sg-a .sg-legend{grid-column:auto}}
+.sg-compassbox{display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.sg-compass{width:min(64vw,36vh,330px);height:auto;touch-action:none;cursor:grab;display:block;outline:none}
+.sg-compass:focus-visible{filter:drop-shadow(0 0 6px #ecd08f)}
+.sg-compass.dragging{cursor:grabbing}
+.sg-compass.glow{animation:sgGlow 1.6s ease-in-out infinite;cursor:default}
+@keyframes sgGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,210,120,.55))}50%{filter:drop-shadow(0 0 26px rgba(255,210,120,1))}}
+.sg-map{width:min(88vw,44vh,450px);height:auto;display:block}
+.sg-map .sg-label{opacity:0;transition:opacity 1s ease}
+.sg-map.solved .sg-label{opacity:1}
+.sg-route{stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 2.2s ease}
+.sg-map.solved .sg-route{stroke-dashoffset:0}
+.sg-legend{width:100%;max-width:34rem;font-size:.93rem;line-height:1.5;text-align:left;background:rgba(10,22,46,.7);border:1px solid rgba(232,196,120,.3);border-radius:1rem;padding:.8rem 1rem}
+.sg-legend h3{color:#ecd08f;font-weight:800;font-size:.95rem;margin:0 0 .3rem}
+.sg-legend table{border-collapse:collapse;width:100%;margin-bottom:.6rem}
+.sg-legend td{padding:.18rem .3rem;border-bottom:1px solid rgba(232,196,120,.15)}
+.sg-legend td:last-child{text-align:right;font-weight:800;color:#ffe2a6;white-space:nowrap}
+.sg-legend ol{margin:0;padding-left:1.2rem}
+.sg-legend li{margin:.15rem 0}
+.sg-feedback{min-height:1.5em;font-size:.92rem;color:#f5c2b2;text-align:center;transition:opacity .5s}
+.sg-ok{color:#ffe2a6}
+.sg-tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin-top:1.1rem}
+@media (min-width:860px){.sg-tgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sg-tcard{background:rgba(255,255,255,.04);border:1px solid rgba(232,196,120,.3);border-radius:1rem;padding:.6rem;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.sg-tcard svg{width:100%;height:auto;max-height:24vh}
+.sg-tname{font-weight:800;color:#ecd08f;font-size:.95rem;margin-top:.3rem}
+.sg-pulse{animation:sgPulse 1.3s ease-in-out infinite}
+@keyframes sgPulse{0%,100%{opacity:.2}50%{opacity:1}}
+.sg-c{position:absolute;inset:0;display:flex;flex-direction:column}
+@media (min-aspect-ratio:5/4){.sg-c{flex-direction:row}}
+.sg-panel{flex:0 0 auto;display:flex;flex-direction:column;gap:.35rem;padding:.45rem .5rem;background:rgba(5,12,28,.65);border-bottom:1px solid rgba(232,196,120,.2)}
+@media (min-aspect-ratio:5/4){.sg-panel{width:clamp(12rem,21vw,17rem);border-bottom:0;border-right:1px solid rgba(232,196,120,.2);overflow-y:auto;padding:.7rem}}
+.sg-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem}
+@media (min-aspect-ratio:5/4){.sg-cards{grid-template-columns:1fr;gap:.55rem}}
+.sg-pcard{position:relative;background:rgba(255,255,255,.04);border:1px solid rgba(232,196,120,.25);border-radius:.8rem;padding:.3rem .25rem .25rem;text-align:center;color:#f3ead8;transition:border-color .2s,background .2s,box-shadow .2s;min-width:0}
+.sg-pcard.active{border-color:#ecd08f;background:rgba(236,208,143,.13);box-shadow:0 0 0 2px rgba(236,208,143,.35)}
+.sg-pcard.done{border-color:#7fe0a8;background:rgba(127,224,168,.12)}
+.sg-pcard svg{width:100%;height:auto;max-height:10.5vh;display:block;margin:0 auto}
+.sg-panel.collapsed .sg-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (min-aspect-ratio:5/4){.sg-pcard svg{max-height:14vh}}
+.sg-pname{font-size:.7rem;font-weight:800;color:#ecd08f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-aspect-ratio:5/4){.sg-pname{font-size:.85rem}}
+.sg-pcount{font-size:.8rem;font-weight:800}
+.sg-pcard.done .sg-pcount{color:#9ff0c0}
+.sg-panel.collapsed .sg-pcard svg{display:none}
+.sg-toggle{align-self:center;font-size:.75rem;color:#d9c79d;background:none;border:0;padding:.05rem .5rem}
+@media (min-aspect-ratio:5/4){.sg-toggle{display:none}}
+.sg-ptitle{display:none;font-size:.8rem;color:#d9c79d;line-height:1.4}
+@media (min-aspect-ratio:5/4){.sg-ptitle{display:block}}
+.sg-skywrap{position:relative;flex:1 1 auto;min-height:0;min-width:0;overflow:hidden}
+.sg-sky{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+.sg-sky.dragging{cursor:grabbing}
+.sg-hint{position:absolute;left:50%;bottom:.6rem;transform:translateX(-50%);font-size:.75rem;color:rgba(243,234,216,.8);background:rgba(5,12,28,.7);padding:.28rem .8rem;border-radius:999px;pointer-events:none;white-space:nowrap;max-width:95%;overflow:hidden;text-overflow:ellipsis}
+.sg-toast{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);background:rgba(10,22,46,.94);border:1px solid rgba(232,196,120,.5);color:#f3ead8;padding:.45rem .95rem;border-radius:999px;font-size:.88rem;pointer-events:none;opacity:0;transition:opacity .3s;max-width:92%;text-align:center}
+.sg-toast.show{opacity:1}
+.sg-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(3,7,15,.55);overflow-y:auto}
+.sg-fragment{margin-top:1.1rem;padding:.95rem 1.1rem;border-radius:1rem;background:linear-gradient(180deg,rgba(236,208,143,.2),rgba(236,208,143,.06));border:1px solid rgba(236,208,143,.65);color:#ffe9b8;font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.05rem,2.6vmin,1.4rem)}
+.sg-fragment small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#d9c79d;margin-bottom:.3rem}
+.sg-skip{position:absolute;right:.8rem;bottom:.7rem;font-size:.8rem;color:#d9c79d;background:rgba(5,12,28,.7);border:1px solid rgba(232,196,120,.35);border-radius:999px;padding:.3rem .8rem}
+`;
+  document.head.appendChild(st);
+}
+
+// Startkarte im Türchen-Fenster
+function buildStarGameCard(section, day) {
+  const solved = solvedDays.includes(day);
+  const total = SG_KEYS.reduce((n,k) => n + day7Progress.found[k], 0);
+  let status, btn;
+  if (solved || day7AllFound()) { status = '✓ Alle vier Sternbilder gefunden.'; btn = 'Abschluss nochmal ansehen ✨'; }
+  else if (day7Progress.compass) { status = `Kompass ausgerichtet ✓ · ${total} / 28 Sterne gefunden`; btn = 'Weiter suchen 🔭'; }
+  else { status = ''; btn = 'Rätsel starten ✨'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,#14284d,#081226 70%);border:3px solid #c9a45a;color:#f3ead8;box-shadow:0 6px 16px rgba(0,0,0,.25)">
+      <div style="font-size:2.6rem;line-height:1">🧭✨</div>
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:#ecd08f;margin-top:.3rem">Die vier verlorenen Sternbilder</p>
+      <p class="text-sm mt-2 leading-relaxed">Richte die alte Sternenkarte aus und finde mit dem Fernglas vier verlorene Sternbilder am Nachthimmel.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#9fe6bd">${status}</p>` : ''}
+      <button type="button" id="sgStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#cfd8e8">Das Rätsel öffnet sich im Vollbild. Dein Fortschritt wird automatisch gespeichert.</p>
+    </div>`;
+  section.querySelector('#sgStartBtn').addEventListener('click', () => openStarGame(day));
+}
+
+function stopStarGame() {
+  if (!starGame) return;
+  const g = starGame;
+  g.alive = false;
+  cancelAnimationFrame(g.raf);
+  g.timers.forEach(t => clearTimeout(t));
+  clearInterval(g.chimeTimer);
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  window.removeEventListener('resize', g.onResize);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.ro) g.ro.disconnect();
+  g.stopAmbience();
+  if (g.layer) g.layer.remove();
+  starGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  // Startkarte im Türchen aktualisieren (Fortschritt)
+  const section = document.getElementById('day7Game');
+  if (section && activePuzzleDay === STAR_GAME_DAY) buildStarGameCard(section, STAR_GAME_DAY);
+}
+function closeStarGame() {
+  if (!starGame) return;
+  stopStarGame();
+  playSound('modalClose');
+}
+
+function openStarGame(day) {
+  stopStarGame();
+  if (typeof stopCatchGame === 'function') stopCatchGame();
+  ensureStarGameStyles();
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const layer = document.createElement('div');
+  layer.id = 'sgLayer';
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-modal', 'true');
+  layer.setAttribute('aria-label', 'Die vier verlorenen Sternbilder');
+  layer.innerHTML = `
+    <div class="sg-head">
+      <span class="sg-title">✨ Die vier verlorenen Sternbilder</span>
+      <button type="button" class="sg-iconbtn" id="sgMuteBtn" aria-label="Ton aus" title="Ton an/aus">🔊</button>
+      <button type="button" class="sg-iconbtn" id="sgCloseBtn" aria-label="Rätsel schließen" title="Schließen">✕</button>
+    </div>
+    <div class="sg-body" id="sgBody"></div>`;
+  document.body.appendChild(layer);
+  const body = layer.querySelector('#sgBody');
+
+  const g = {
+    layer, body, day, alive:true, raf:0, timers:[], chimeTimer:0, muted:false,
+    phase:'', coarse, pickIdx:0, ro:null,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
+    toast:() => {}, stopAmbience:() => {}
+  };
+  starGame = g;
+
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  // ---------- Hintergrundklang (leiser Wind + vereinzelte Glöckchen) ----------
+  (function startAmbience() {
+    if (!audioUnlocked) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = getNoiseBuffer(ctx);
+      src.loop = true;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = .7;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.0001;
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = .07;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 180;
+      lfo.connect(lfoGain); lfoGain.connect(lp.frequency);
+      src.connect(lp); lp.connect(gain); gain.connect(ctx.destination);
+      src.start(); lfo.start();
+      const target = () => (g.muted ? 0.0001 : Math.max(0.0001, Number(sfxVol.value) * 0.05));
+      gain.gain.setTargetAtTime(target(), ctx.currentTime, 1.2);
+      g.updateAmbience = () => gain.gain.setTargetAtTime(target(), ctx.currentTime, .3);
+      g.stopAmbience = () => {
+        try {
+          gain.gain.setTargetAtTime(0.0001, ctx.currentTime, .2);
+          src.stop(ctx.currentTime + .8); lfo.stop(ctx.currentTime + .8);
+        } catch (_) {}
+      };
+      const notes = [1047, 1175, 1319, 1568, 1760, 2093];
+      g.chimeTimer = setInterval(() => {
+        if (g.muted || Math.random() < .35) return;
+        const v = Number(sfxVol.value);
+        if (v > 0) bell(notes[Math.floor(Math.random()*notes.length)], v * .02, 0, 1.6);
+      }, 4200);
+    } catch (e) { console.warn('Hintergrundklang nicht verfügbar', e); }
+  })();
+
+  layer.querySelector('#sgMuteBtn').addEventListener('click', e => {
+    g.muted = !g.muted;
+    e.currentTarget.textContent = g.muted ? '🔇' : '🔊';
+    e.currentTarget.setAttribute('aria-label', g.muted ? 'Ton an' : 'Ton aus');
+    if (g.updateAmbience) g.updateAmbience();
+  });
+  layer.querySelector('#sgCloseBtn').addEventListener('click', closeStarGame);
+
+  g.onKeyDown = e => {
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeStarGame(); return; }
+    if (g.handleKey) g.handleKey(e);
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  let wasFullscreen = false;
+  g.onFsChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl === layer) wasFullscreen = true;
+    else if (wasFullscreen && starGame === g) closeStarGame();
+  };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+  g.onResize = () => { if (g.resize) requestAnimationFrame(g.resize); };
+  window.addEventListener('resize', g.onResize);
+
+  // ---------- Phasen-Steuerung ----------
+  function setPhase(name) {
+    g.phase = name;
+    g.handleKey = null;
+    g.resize = null;
+    cancelAnimationFrame(g.raf);
+    if (g.ro) { g.ro.disconnect(); g.ro = null; }
+    body.innerHTML = '';
+  }
+
+  // Phase 0: Einführung
+  function showIntro() {
+    setPhase('intro');
+    body.innerHTML = `<div class="sg-scroll"><div class="sg-center"><div class="sg-card sg-fade">
+      <div style="font-size:2.4rem">🗺️</div>
+      <p class="sg-text" style="margin-top:.5rem">${SG_INTRO}</p>
+      <button type="button" class="sg-btn" id="sgIntroGo">Zur Sternenkarte</button>
+    </div></div></div>`;
+    body.querySelector('#sgIntroGo').addEventListener('click', showCompass);
+  }
+
+  // Phase A: Kompass ausrichten
+  function compassSvg() {
+    let ticks = '';
+    for (let a = 0; a < 360; a += 10) {
+      const long = a % 90 === 0, mid = a % 30 === 0;
+      const r1 = long ? 95 : mid ? 97 : 99, r2 = 104;
+      const rad = (a - 90) * Math.PI / 180;
+      ticks += `<line x1="${(Math.cos(rad)*r1).toFixed(1)}" y1="${(Math.sin(rad)*r1).toFixed(1)}" x2="${(Math.cos(rad)*r2).toFixed(1)}" y2="${(Math.sin(rad)*r2).toFixed(1)}" stroke="#4a3210" stroke-width="${long ? 2.2 : 1.2}"/>`;
+    }
+    const point = (angle, len, w, light, dark) => {
+      const rad = (angle - 90) * Math.PI / 180, nx = Math.cos(rad), ny = Math.sin(rad);
+      const px = -ny, py = nx;
+      const tip = `${(nx*len).toFixed(1)},${(ny*len).toFixed(1)}`;
+      const l = `${(px*w).toFixed(1)},${(py*w).toFixed(1)}`, r = `${(-px*w).toFixed(1)},${(-py*w).toFixed(1)}`;
+      return `<polygon points="0,0 ${tip} ${l}" fill="${light}"/><polygon points="0,0 ${tip} ${r}" fill="${dark}"/>`;
+    };
+    let rose = '';
+    [45,135,225,315].forEach(a => rose += point(a, 40, 8, '#d9c08a', '#8a6a33'));
+    rose += point(90, 66, 11, '#f3e3b5', '#a8843f') + point(180, 66, 11, '#f3e3b5', '#a8843f') + point(270, 66, 11, '#f3e3b5', '#a8843f');
+    rose += point(0, 70, 12, '#e0564a', '#8e2418');
+    const letter = (txt, angle, color) => {
+      const rad = (angle - 90) * Math.PI / 180;
+      return `<text x="${(Math.cos(rad)*80).toFixed(1)}" y="${(Math.sin(rad)*80).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="Playfair Display, serif" font-weight="700" font-size="${txt==='N' ? 17 : 14}" fill="${color}" transform="rotate(${angle} ${(Math.cos(rad)*80).toFixed(1)} ${(Math.sin(rad)*80).toFixed(1)})">${txt}</text>`;
+    };
+    return `<svg class="sg-compass" id="sgCompass" viewBox="-112 -112 224 224" tabindex="0" role="slider" aria-label="Kompass drehen" aria-valuemin="0" aria-valuemax="359">
+      <defs>
+        <radialGradient id="sgBrass" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fbe7b0"/><stop offset=".45" stop-color="#d4a24e"/><stop offset="1" stop-color="#6e4a18"/></radialGradient>
+        <radialGradient id="sgFace" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#22345a"/><stop offset="1" stop-color="#0a1328"/></radialGradient>
+      </defs>
+      <circle r="108" fill="url(#sgBrass)" stroke="#4a3210" stroke-width="2"/>
+      <circle r="93" fill="url(#sgFace)" stroke="#f1d48f" stroke-width="1.6"/>
+      ${ticks}
+      <g id="sgRose" transform="rotate(${SG_COMPASS_START})">
+        <circle r="88" fill="none" stroke="rgba(241,212,143,.35)" stroke-width="1"/>
+        <circle r="56" fill="none" stroke="rgba(241,212,143,.25)" stroke-width="1" stroke-dasharray="2 4"/>
+        ${rose}
+        ${letter('N', 0, '#ff8f7f')}${letter('O', 90, '#f1d48f')}${letter('S', 180, '#f1d48f')}${letter('W', 270, '#f1d48f')}
+        <circle r="8" fill="url(#sgBrass)" stroke="#4a3210" stroke-width="1.2"/>
+        <circle r="2.6" fill="#4a3210"/>
+      </g>
+      <circle r="93" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/>
+      <path d="M -60 -66 A 90 90 0 0 1 40 -80" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="5" stroke-linecap="round"/>
+    </svg>`;
+  }
+  function mapSvg() {
+    const P = p => [5 + p.x * 10, 105 - p.y * 10];
+    let grid = '';
+    for (let i = 0; i <= 10; i++) {
+      const c = 5 + i * 10;
+      grid += `<line x1="${c}" y1="5" x2="${c}" y2="105" stroke="rgba(236,208,143,.16)" stroke-width=".4"/><line x1="5" y1="${c}" x2="105" y2="${c}" stroke="rgba(236,208,143,.16)" stroke-width=".4"/>`;
+    }
+    const deco = [[12,14],[27,9],[46,18],[63,11],[95,16],[101,40],[20,96],[53,98],[71,90],[97,72],[9,30],[58,48],[44,62],[77,58],[66,77],[22,70]];
+    const decoStars = deco.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="${i%3===0 ? .9 : .55}" fill="#fff" opacity="${.35 + (i%4)*.12}"/>`).join('');
+    const order = [0, 3, 1, 2, 0]; // Frostbrunnen → Tannenhütte → Sternwarte → Mondsee → Frostbrunnen
+    const route = order.map(i => P(SG_PLACES[i]).join(',')).join(' ');
+    const marks = SG_PLACES.map(p => {
+      const [x,y] = P(p);
+      return `<g><circle cx="${x}" cy="${y}" r="5.2" fill="none" stroke="#ecd08f" stroke-width=".8" opacity=".8"/><circle cx="${x}" cy="${y}" r="2.4" fill="#ffd77a"/>
+        <text class="sg-label" x="${x}" y="${y - 7.5}" text-anchor="middle" font-size="4.6" font-family="Nunito,sans-serif" font-weight="800" fill="#ffe9b8">${p.name}</text></g>`;
+    }).join('');
+    return `<svg class="sg-map" id="sgMap" viewBox="-7 -7 124 124" aria-label="Alte Sternenkarte mit vier markierten Orten">
+      <defs><radialGradient id="sgParch" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#16294d"/><stop offset="1" stop-color="#0a1428"/></radialGradient></defs>
+      <rect x="-7" y="-7" width="124" height="124" rx="6" fill="url(#sgParch)" stroke="#c9a45a" stroke-width="1.4"/>
+      <rect x="-3" y="-3" width="116" height="116" rx="4" fill="none" stroke="rgba(201,164,90,.5)" stroke-width=".5" stroke-dasharray="1.5 1.5"/>
+      ${grid}${decoStars}
+      <polyline class="sg-route" points="${route}" fill="none" stroke="#ecd08f" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" pathLength="400"/>
+      ${marks}
+    </svg>`;
+  }
+  function showCompass() {
+    setPhase('compass');
+    body.innerHTML = `<div class="sg-scroll"><div class="sg-a sg-fade">
+      <div class="sg-compassbox">
+        ${compassSvg()}
+        <div class="sg-feedback" id="sgFeedback" aria-live="polite">Drehe den Kompass mit Finger oder Maus.</div>
+      </div>
+      <div>${mapSvg()}</div>
+      <div class="sg-legend">
+        <h3>📍 Markierte Orte</h3>
+        <table>${SG_PLACES.map(p => `<tr><td>${p.name}</td><td>(${p.x} / ${p.y})</td></tr>`).join('')}</table>
+        <h3>📜 Hinweise</h3>
+        <ol>
+          <li>Die Sternwarte liegt nördlich des Frostbrunnens.</li>
+          <li>Der Mondsee liegt östlich der Sternwarte.</li>
+          <li>Die Tannenhütte liegt nordwestlich des Frostbrunnens.</li>
+        </ol>
+      </div>
+    </div></div>`;
+    const svg = body.querySelector('#sgCompass');
+    const rose = body.querySelector('#sgRose');
+    const map = body.querySelector('#sgMap');
+    const fb = body.querySelector('#sgFeedback');
+    let rot = SG_COMPASS_START, drag = null, lastTickStep = Math.round(rot / 15), solved = false, fbTimer = 0, keyTimer = 0;
+    const norm = a => { a %= 360; if (a > 180) a -= 360; if (a <= -180) a += 360; return a; };
+    const apply = () => { rose.setAttribute('transform', `rotate(${rot.toFixed(2)})`); svg.setAttribute('aria-valuenow', String(Math.round((rot % 360 + 360) % 360))); };
+    const angleAt = e => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)) * 180 / Math.PI; };
+    const tickSound = () => { const step = Math.round(rot / 15); if (step !== lastTickStep) { lastTickStep = step; playSound('tick', 45); } };
+    function feedback(text, ok=false) {
+      clearTimeout(fbTimer);
+      fb.textContent = text; fb.classList.toggle('sg-ok', ok); fb.style.opacity = '1';
+      if (!ok) fbTimer = setTimeout(() => { fb.style.opacity = '.0'; }, 2600);
+    }
+    function check(movedEnough) {
+      if (solved) return;
+      if (Math.abs(norm(rot)) <= SG_COMPASS_TOL) success();
+      else if (movedEnough) { feedback('Die Sterne bleiben noch verborgen … Prüfe die Koordinaten und Hinweise.'); playSound('starWrong'); }
+    }
+    function success() {
+      solved = true;
+      const from = norm(rot), start = performance.now();
+      const anim = now => {
+        const p = Math.min(1, (now - start) / 600), e = 1 - Math.pow(1 - p, 3);
+        rot = from * (1 - e); apply();
+        if (p < 1 && g.alive) requestAnimationFrame(anim);
+      };
+      requestAnimationFrame(anim);
+      svg.classList.remove('dragging'); svg.classList.add('glow');
+      map.classList.add('solved');
+      feedback('✨ Richtig! Norden liegt oben, Osten rechts – die Karte ist ausgerichtet.', true);
+      playSound('compassDone');
+      day7Progress.compass = true;
+      saveDay7Progress();
+      g.later(() => {
+        const wrap = body.querySelector('.sg-a');
+        if (wrap) wrap.classList.add('sg-fadeout');
+        g.later(showTemplates, 700);
+      }, 3200);
+    }
+    svg.addEventListener('pointerdown', e => {
+      if (solved) return;
+      e.preventDefault();
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      drag = {start: angleAt(e), rot0: rot, moved: 0};
+      svg.classList.add('dragging');
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!drag || solved) return;
+      const delta = norm(angleAt(e) - drag.start);
+      rot = drag.rot0 + delta;
+      drag.moved = Math.max(drag.moved, Math.abs(delta));
+      apply(); tickSound();
+    });
+    const end = () => {
+      if (!drag) return;
+      const moved = drag.moved > 2;
+      drag = null; svg.classList.remove('dragging');
+      check(moved);
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', end);
+    g.handleKey = e => {
+      if (solved) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        rot += e.key === 'ArrowLeft' ? -2 : 2; apply(); tickSound();
+        clearTimeout(keyTimer); keyTimer = setTimeout(() => check(true), 700);
+      }
+    };
+    apply();
+  }
+
+  // Phase B: Vorlagen einprägen
+  function showTemplates() {
+    setPhase('templates');
+    body.innerHTML = `<div class="sg-scroll"><div class="sg-center"><div class="sg-card sg-fade" style="max-width:62rem">
+      <div style="font-size:2.2rem">🔭</div>
+      <p class="sg-text" style="margin-top:.4rem">Die Karte ist wieder richtig ausgerichtet – jetzt kannst du die Sterne wiederfinden. Vier Sternbilder haben sich am Nachthimmel versteckt. Präge dir ihre Formen gut ein: Jedes besteht aus genau sieben Sternen. Die Zahlen verraten dir, in welcher Reihenfolge du ihre Sterne finden musst.</p>
+      <div class="sg-tgrid">${SG_KEYS.map(k => `<div class="sg-tcard">${sgTemplateSvg(k, 0)}<div class="sg-tname">${SG_NAMES[k]}</div></div>`).join('')}</div>
+      <p class="text-sm" style="margin-top:.9rem;color:#d9c79d">Keine Sorge: Die Vorlagen bleiben während der Suche sichtbar.</p>
+      <button type="button" class="sg-btn" id="sgSkyGo">Zum Nachthimmel 🔭</button>
+    </div></div></div>`;
+    body.querySelector('#sgSkyGo').addEventListener('click', () => showSky(false));
+  }
+
+  // Phase C: Nachthimmel mit Fernglas
+  function showSky(finaleOnly) {
+    setPhase('sky');
+    body.innerHTML = `<div class="sg-c sg-fade">
+      <div class="sg-panel" id="sgPanel">
+        <div class="sg-ptitle">Tippe ein Sternbild an, um es zu suchen. Die leuchtende Zahl ist der nächste Stern.</div>
+        <div class="sg-cards" id="sgCards"></div>
+        <button type="button" class="sg-toggle" id="sgToggle">Vorlagen ausblenden ▴</button>
+      </div>
+      <div class="sg-skywrap" id="sgSkyWrap">
+        <canvas class="sg-sky" id="sgSky" aria-label="Nachthimmel – ziehe das Fernglas über den Himmel"></canvas>
+        <div class="sg-hint" id="sgHint">${coarse ? 'Ziehen: Fernglas bewegen · Tippen: Stern wählen' : 'Ziehen oder Pfeiltasten: Fernglas bewegen · Klicken: Stern wählen'}</div>
+        <div class="sg-toast" id="sgToast" aria-live="polite"></div>
+      </div>
+    </div>`;
+    const panel = body.querySelector('#sgPanel');
+    const cards = body.querySelector('#sgCards');
+    const wrap = body.querySelector('#sgSkyWrap');
+    const canvas = body.querySelector('#sgSky');
+    const ctx = canvas.getContext('2d');
+    const toastEl = body.querySelector('#sgToast');
+    const hintEl = body.querySelector('#sgHint');
+    let toastTimer = 0;
+    g.toast = text => {
+      toastEl.textContent = text; toastEl.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    };
+    body.querySelector('#sgToggle').addEventListener('click', e => {
+      panel.classList.toggle('collapsed');
+      e.currentTarget.textContent = panel.classList.contains('collapsed') ? 'Vorlagen einblenden ▾' : 'Vorlagen ausblenden ▴';
+      requestAnimationFrame(resize);
+    });
+
+    // Sterne aufbauen
+    const stars = [];
+    SG_KEYS.forEach(k => SG_WORLD[k].forEach(([x,y,m], i) => stars.push({x, y, m, k, i, ph:(x*13 + y*7) % 6.283})));
+    SG_DECOYS.forEach(([x,y,m]) => stars.push({x, y, m, k:null, i:-1, ph:(x*13 + y*7) % 6.283}));
+    let seed = 77;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const dust = Array.from({length:260}, () => ({x:rnd()*SG_WORLD_SIZE, y:rnd()*SG_WORLD_SIZE, r:.3 + rnd()*.7, a:.12 + rnd()*.35}));
+
+    const st = {
+      W:0, H:0, S:1, ox:0, oy:0, LR:60, LO:64,
+      bx: SG_WORLD_SIZE/2, by: SG_WORLD_SIZE/2,
+      active: SG_KEYS.find(k => day7Progress.found[k] < 7) || 'fox',
+      fx: [], glow:{}, drag:null, glide:null, finale:null, t0:performance.now()
+    };
+    g.st = st; // Zustand des Himmels (nur zum Testen/Debuggen auslesbar)
+
+    function renderCards() {
+      cards.innerHTML = SG_KEYS.map(k => {
+        const n = day7Progress.found[k], done = n >= 7;
+        return `<button type="button" class="sg-pcard${done ? ' done' : ''}${k === st.active && !done ? ' active' : ''}" data-k="${k}" aria-pressed="${k === st.active}">
+          ${sgTemplateSvg(k, n)}
+          <div class="sg-pname">${SG_NAMES[k]}</div>
+          <div class="sg-pcount">${done ? '✓ 7/7' : n + '/7'}</div>
+        </button>`;
+      }).join('');
+      cards.querySelectorAll('.sg-pcard').forEach(btn => btn.addEventListener('click', () => {
+        const k = btn.dataset.k;
+        if (day7Progress.found[k] >= 7) { g.toast(`${SG_NOMINATIVE[k]} ist schon vollständig ✓`); return; }
+        st.active = k;
+        renderCards();
+        g.toast(`Gesucht: Stern ${day7Progress.found[k] + 1} ${SG_GENITIVE[k]}`);
+      }));
+    }
+
+    function clampBino() {
+      const mx = (st.LO + st.LR) / st.S, my = st.LR / st.S;
+      st.bx = Math.max(mx, Math.min(SG_WORLD_SIZE - mx, st.bx));
+      st.by = Math.max(my, Math.min(SG_WORLD_SIZE - my, st.by));
+    }
+    function resize() {
+      const W = wrap.clientWidth, H = wrap.clientHeight;
+      if (!W || !H) return;
+      st.W = W; st.H = H;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      st.S = Math.min(W, H) * .96 / SG_WORLD_SIZE;
+      st.ox = (W - SG_WORLD_SIZE * st.S) / 2;
+      st.oy = (H - SG_WORLD_SIZE * st.S) / 2;
+      st.LR = Math.max(38, Math.min(96, Math.min(W, H) * .12));
+      st.LO = st.LR * 1.06;
+      clampBino();
+    }
+    g.resize = resize;
+    if (window.ResizeObserver) { g.ro = new ResizeObserver(() => resize()); g.ro.observe(wrap); }
+
+    const sx = x => st.ox + x * st.S, sy = y => st.oy + y * st.S;
+    const lensCenters = () => [[sx(st.bx) - st.LO, sy(st.by)], [sx(st.bx) + st.LO, sy(st.by)]];
+    const inLens = (px, py) => lensCenters().some(([cx, cy]) => (px-cx)*(px-cx) + (py-cy)*(py-cy) <= st.LR*st.LR);
+    const isFound = s => s.k && s.i < day7Progress.found[s.k];
+
+    function drawBackground(t) {
+      const {W, H} = st;
+      const bg = ctx.createRadialGradient(W*.5, H*.15, 0, W*.5, H*.5, Math.max(W, H)*.8);
+      bg.addColorStop(0, '#12254a'); bg.addColorStop(.6, '#081429'); bg.addColorStop(1, '#03070f');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+      // zarte Nebelschleier
+      [[.28, .32, .38, 'rgba(110,130,220,.07)'], [.72, .68, .42, 'rgba(150,110,200,.06)'], [.6, .2, .25, 'rgba(90,160,200,.05)']].forEach(([fx, fy, fr, col]) => {
+        const neb = ctx.createRadialGradient(sx(fx*SG_WORLD_SIZE), sy(fy*SG_WORLD_SIZE), 0, sx(fx*SG_WORLD_SIZE), sy(fy*SG_WORLD_SIZE), fr*SG_WORLD_SIZE*st.S);
+        neb.addColorStop(0, col); neb.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = neb; ctx.fillRect(0, 0, W, H);
+      });
+      ctx.fillStyle = '#fff';
+      dust.forEach(d => { ctx.globalAlpha = d.a; ctx.beginPath(); ctx.arc(sx(d.x), sy(d.y), d.r, 0, Math.PI*2); ctx.fill(); });
+      ctx.globalAlpha = 1;
+    }
+    function baseR(s) { return s.m * (1.05 + 1.5 * st.S); }
+    function drawStar(s, t, enlarged, alphaMul = 1) {
+      const x = sx(s.x), y = sy(s.y);
+      const tw = .78 + .22 * Math.sin(t * 1.7 + s.ph);
+      const found = isFound(s);
+      let r = baseR(s) * (found ? 1.35 : 1);
+      if (enlarged) r *= 2.5;
+      ctx.save();
+      if (found || enlarged) { ctx.shadowColor = found ? 'rgba(255,215,120,.95)' : 'rgba(200,220,255,.9)'; ctx.shadowBlur = enlarged ? 14 : 8; }
+      ctx.globalAlpha = (enlarged ? 1 : tw) * alphaMul;
+      ctx.fillStyle = found ? '#ffd77a' : (s.m > 1.15 ? '#fff6dc' : '#eef2ff');
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill();
+      if (enlarged) { // kleines Funkeln
+        ctx.globalAlpha = .55 * tw; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x - r*2.2, y); ctx.lineTo(x + r*2.2, y); ctx.moveTo(x, y - r*2.2); ctx.lineTo(x, y + r*2.2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    function drawLines(t) {
+      SG_KEYS.forEach(k => {
+        const n = day7Progress.found[k];
+        if (n < 2) return;
+        const pts = SG_WORLD[k];
+        const complete = n >= 7;
+        const pulse = st.glow[k] && st.glow[k] > t ? (st.glow[k] - t) : 0;
+        ctx.save();
+        ctx.strokeStyle = complete ? 'rgba(255,220,140,.85)' : 'rgba(255,215,120,.7)';
+        ctx.lineWidth = complete ? 2 : 1.5;
+        ctx.shadowColor = 'rgba(255,210,120,.9)'; ctx.shadowBlur = complete ? 8 + pulse * 18 : 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        sgEdges(k).forEach(([a, b, extra]) => {
+          if (!sgEdgeLit(a, b, extra, n)) return;
+          ctx.moveTo(sx(pts[a][0]), sy(pts[a][1])); ctx.lineTo(sx(pts[b][0]), sy(pts[b][1]));
+        });
+        ctx.stroke();
+        if (complete) {
+          const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(255,226,166,.85)';
+          ctx.font = `italic ${Math.round(Math.max(11, 26 * st.S))}px "Playfair Display", serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText(SG_NAMES[k], sx((Math.min(...xs) + Math.max(...xs)) / 2), sy(Math.max(...ys)) + Math.max(16, 34 * st.S));
+        }
+        ctx.restore();
+      });
+    }
+    function drawBinoculars(t) {
+      const [[lx, ly], [rx, ry]] = lensCenters();
+      const R = st.LR;
+      // Umgebung leicht abdunkeln, Linsen bleiben frei
+      ctx.save();
+      // moveTo vor jedem Kreis verhindert eine Verbindungslinie (sonst entsteht ein heller Keil)
+      ctx.beginPath(); ctx.rect(0, 0, st.W, st.H);
+      ctx.moveTo(lx + R, ly); ctx.arc(lx, ly, R, 0, Math.PI*2);
+      ctx.moveTo(rx + R, ry); ctx.arc(rx, ry, R, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.fill('evenodd');
+      ctx.restore();
+      // Inhalt der Linsen: vergrößerte Sterne
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(lx + R, ly); ctx.arc(lx, ly, R, 0, Math.PI*2); ctx.moveTo(rx + R, ry); ctx.arc(rx, ry, R, 0, Math.PI*2); ctx.clip();
+      ctx.fillStyle = 'rgba(40,70,130,.18)'; ctx.fillRect(lx - R, ly - R, rx - lx + 2*R, 2*R);
+      drawLines(t);
+      stars.forEach(s => { if (inLens(sx(s.x), sy(s.y))) drawStar(s, t, true); });
+      // Glasreflex
+      [[lx, ly], [rx, ry]].forEach(([cx, cy]) => {
+        const gl = ctx.createRadialGradient(cx - R*.35, cy - R*.4, 0, cx - R*.35, cy - R*.4, R*.9);
+        gl.addColorStop(0, 'rgba(255,255,255,.10)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gl; ctx.fillRect(cx - R, cy - R, 2*R, 2*R);
+      });
+      ctx.restore();
+      // Steg und goldene Fassung
+      ctx.save();
+      const bw = Math.max(10, R * .34), bh = R * .5;
+      const grad = ctx.createLinearGradient(0, ly - bh/2, 0, ly + bh/2);
+      grad.addColorStop(0, '#f6dc9a'); grad.addColorStop(.5, '#b9862f'); grad.addColorStop(1, '#6e4a18');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect((lx + rx)/2 - bw/2, ly - bh/2, bw, bh, 4) : ctx.rect((lx + rx)/2 - bw/2, ly - bh/2, bw, bh); ctx.fill();
+      [[lx, ly], [rx, ry]].forEach(([cx, cy]) => {
+        ctx.lineWidth = Math.max(4, R * .09);
+        const rg = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        rg.addColorStop(0, '#fbe7b0'); rg.addColorStop(.5, '#c99a45'); rg.addColorStop(1, '#6e4a18');
+        ctx.strokeStyle = rg;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,240,200,.55)';
+        ctx.beginPath(); ctx.arc(cx, cy, R - ctx.lineWidth - 3, 0, Math.PI*2); ctx.stroke();
+      });
+      ctx.restore();
+    }
+    function drawFx(now) {
+      st.fx = st.fx.filter(f => now - f.t < 700);
+      st.fx.forEach(f => {
+        const p = (now - f.t) / 700;
+        ctx.save();
+        ctx.globalAlpha = 1 - p;
+        ctx.strokeStyle = f.ok ? '#ffd77a' : '#ff8f7f';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx(f.x), sy(f.y), 6 + p * (f.ok ? 34 : 18), 0, Math.PI*2); ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    function frame(now) {
+      if (!g.alive || g.phase !== 'sky') return;
+      const t = (now - st.t0) / 1000;
+      if (st.glide) { // sanftes Gleiten nach Tipp neben das Fernglas
+        const p = Math.min(1, (now - st.glide.t) / 380), e = 1 - Math.pow(1 - p, 3);
+        st.bx = st.glide.fx + (st.glide.tx - st.glide.fx) * e;
+        st.by = st.glide.fy + (st.glide.ty - st.glide.fy) * e;
+        clampBino();
+        if (p >= 1) st.glide = null;
+      }
+      if (st.finale) drawFinale(now);
+      else {
+        drawBackground(t);
+        drawLines(t);
+        stars.forEach(s => drawStar(s, t, false));
+        drawBinoculars(t);
+        drawFx(now);
+      }
+      g.raf = requestAnimationFrame(frame);
+    }
+
+    // ---------- Eingabe ----------
+    function toWorldDelta(dx, dy) { return [dx / st.S, dy / st.S]; }
+    canvas.addEventListener('pointerdown', e => {
+      if (st.finale) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      const r = canvas.getBoundingClientRect();
+      st.drag = {id:e.pointerId, x:e.clientX, y:e.clientY, px:e.clientX - r.left, py:e.clientY - r.top, bx:st.bx, by:st.by, moved:false};
+      st.glide = null;
+    });
+    canvas.addEventListener('pointermove', e => {
+      const d = st.drag;
+      if (!d || d.id !== e.pointerId || st.finale) return;
+      const dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.moved && dx*dx + dy*dy > 64) { d.moved = true; canvas.classList.add('dragging'); }
+      if (d.moved) {
+        const [wx, wy] = toWorldDelta(dx, dy);
+        st.bx = d.bx + wx; st.by = d.by + wy; clampBino();
+      }
+    });
+    const up = e => {
+      const d = st.drag;
+      if (!d || d.id !== e.pointerId) return;
+      st.drag = null; canvas.classList.remove('dragging');
+      if (!d.moved && e.type === 'pointerup') handleTap(d.px, d.py);
+    };
+    canvas.addEventListener('pointerup', up);
+    canvas.addEventListener('pointercancel', up);
+    g.handleKey = e => {
+      if (st.finale) return;
+      const step = 22;
+      const map = {ArrowLeft:[-step,0], ArrowRight:[step,0], ArrowUp:[0,-step], ArrowDown:[0,step]};
+      if (map[e.key]) { e.preventDefault(); st.bx += map[e.key][0]; st.by += map[e.key][1]; clampBino(); }
+    };
+
+    function handleTap(px, py) {
+      if (!inLens(px, py)) {
+        // Tipp außerhalb der Linsen: Fernglas dorthin gleiten lassen
+        const [lc, rc] = lensCenters();
+        const dl = Math.hypot(px - lc[0], py - lc[1]), dr = Math.hypot(px - rc[0], py - rc[1]);
+        const offset = (dl <= dr ? 1 : -1) * st.LO / st.S;
+        st.glide = {t:performance.now(), fx:st.bx, fy:st.by, tx:(px - st.ox) / st.S + offset, ty:(py - st.oy) / st.S};
+        return;
+      }
+      // nächsten sichtbaren Stern in der Linse suchen
+      let best = null, bestD = Infinity;
+      stars.forEach(s => {
+        const x = sx(s.x), y = sy(s.y);
+        if (!inLens(x, y)) return;
+        const d = Math.hypot(px - x, py - y);
+        const hit = Math.max(coarse ? 22 : 16, baseR(s) * 2.5 + 8);
+        if (d <= hit && d < bestD) { best = s; bestD = d; }
+      });
+      if (!best) return;
+      const k = st.active, need = day7Progress.found[k];
+      if (isFound(best)) { g.toast('Diesen Stern hast du schon eingesammelt ✓'); playSound('tick'); return; }
+      if (best.k === k && best.i === need) {
+        day7Progress.found[k] = need + 1;
+        g.pickIdx = need;
+        st.fx.push({x:best.x, y:best.y, t:performance.now(), ok:true});
+        playSound('starPick');
+        if (day7Progress.found[k] >= 7) {
+          st.glow[k] = (performance.now() - st.t0) / 1000 + 1.6;
+          playSound('constellationDone');
+          g.toast(`✨ ${SG_NOMINATIVE[k]} ist wieder vollständig!`);
+          const next = SG_KEYS.find(x => day7Progress.found[x] < 7);
+          if (next) st.active = next;
+        } else {
+          g.toast(`Stern ${need + 1} ${SG_GENITIVE[k]} gefunden!`);
+        }
+        renderCards();
+        saveDay7Progress();
+        if (day7AllFound()) g.later(startFinale, 1600);
+      } else {
+        st.fx.push({x:best.x, y:best.y, t:performance.now(), ok:false});
+        playSound('starWrong');
+        g.toast(`Nicht ganz – gesucht ist Stern ${need + 1} ${SG_GENITIVE[k]}.`);
+      }
+    }
+
+    // ---------- Phase D: Abschluss ----------
+    function startFinale() {
+      if (st.finale) return;
+      st.finale = {t:performance.now(), sounds:{}, overlay:false};
+      hintEl.style.display = 'none';
+      const skip = document.createElement('button');
+      skip.type = 'button'; skip.className = 'sg-skip'; skip.textContent = 'Überspringen ›';
+      skip.addEventListener('click', () => { st.finale.t = performance.now() - 12600; skip.remove(); });
+      wrap.appendChild(skip);
+      st.finale.skipBtn = skip;
+    }
+    const SEG = 2.6, SEG0 = .8, ALL_START = SEG0 + SG_KEYS.length * SEG, END = ALL_START + 1.8;
+    function drawFinale(now) {
+      const f = st.finale, t = (now - f.t) / 1000, tt = (now - st.t0) / 1000;
+      const {W, H} = st;
+      drawBackground(tt);
+      const dim = Math.max(.25, 1 - t / SEG0 * .7);
+      stars.forEach(s => drawStar(s, tt, false, dim));
+      ctx.fillStyle = `rgba(2,5,12,${Math.min(.55, t / SEG0 * .55)})`; ctx.fillRect(0, 0, W, H);
+      // einzelne Sternbilder groß nacheinander
+      SG_KEYS.forEach((k, idx) => {
+        const s0 = SEG0 + idx * SEG;
+        if (t < s0 || t > s0 + SEG) return;
+        if (!f.sounds[k]) { f.sounds[k] = true; playSound('constellationDone'); }
+        const p = Math.min(1, (t - s0) / 1.5);
+        const fade = Math.min(1, (s0 + SEG - t) / .45);
+        const tp = SG_TEMPLATES[k].pts;
+        const xs = tp.map(q => q[0]), ys = tp.map(q => q[1]);
+        const bw = Math.max(...xs) - Math.min(...xs), bh = Math.max(...ys) - Math.min(...ys);
+        const sc = Math.min(W * .7 / bw, H * .55 / bh);
+        const cx = W/2 - (Math.min(...xs) + bw/2) * sc, cy = H/2 - 20 - (Math.min(...ys) + bh/2) * sc;
+        const P = q => [cx + q[0] * sc, cy + q[1] * sc];
+        ctx.save();
+        ctx.globalAlpha = fade;
+        const edges = sgEdges(k);
+        const prog = p * edges.length;
+        ctx.strokeStyle = '#ffe2a6'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(255,210,120,1)'; ctx.shadowBlur = 16;
+        edges.forEach(([a, b], i) => {
+          if (prog <= i) return;
+          const part = Math.min(1, prog - i);
+          const A = P(tp[a]), B = P(tp[b]);
+          ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(A[0] + (B[0]-A[0]) * part, A[1] + (B[1]-A[1]) * part); ctx.stroke();
+        });
+        tp.forEach((q, i) => {
+          const a = Math.max(0, Math.min(1, (p * 7 - i) * 1.5));
+          if (!a) return;
+          const [x, y] = P(q);
+          ctx.globalAlpha = fade * a;
+          ctx.fillStyle = '#fff3cf'; ctx.shadowBlur = 20;
+          ctx.beginPath(); ctx.arc(x, y, 4 + 2 * Math.sin(tt * 3 + i), 0, Math.PI*2); ctx.fill();
+        });
+        ctx.globalAlpha = fade * Math.max(0, Math.min(1, (t - s0 - .8) / .6));
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ecd08f'; ctx.textAlign = 'center';
+        ctx.font = `italic ${Math.round(Math.max(22, Math.min(W, H) * .06))}px "Playfair Display", serif`;
+        ctx.fillText(SG_NAMES[k], W/2, Math.min(H - 24, cy + (Math.min(...ys) + bh) * sc + Math.max(44, Math.min(W, H) * .09)));
+        ctx.restore();
+      });
+      // alle vier gemeinsam an ihren Plätzen
+      if (t >= ALL_START) {
+        if (!f.sounds.all) { f.sounds.all = true; playSound('finale'); }
+        const a = Math.min(1, (t - ALL_START) / .8);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = '#ffe2a6'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(255,210,120,1)'; ctx.shadowBlur = 10 + 6 * Math.sin(tt * 2.2);
+        SG_KEYS.forEach(k => {
+          const pts = SG_WORLD[k];
+          ctx.beginPath();
+          sgEdges(k).forEach(([p1, p2]) => { ctx.moveTo(sx(pts[p1][0]), sy(pts[p1][1])); ctx.lineTo(sx(pts[p2][0]), sy(pts[p2][1])); });
+          ctx.stroke();
+          ctx.fillStyle = '#fff3cf';
+          pts.forEach(([x, y], i) => { ctx.beginPath(); ctx.arc(sx(x), sy(y), 2.5 + 1.5 * Math.sin(tt * 3 + i), 0, Math.PI*2); ctx.fill(); });
+        });
+        ctx.restore();
+      }
+      if (t >= END && !f.overlay) { f.overlay = true; showFinalOverlay(); }
+    }
+    function showFinalOverlay() {
+      if (st.finale.skipBtn) st.finale.skipBtn.remove();
+      const firstTime = !solvedDays.includes(g.day);
+      const ov = document.createElement('div');
+      ov.className = 'sg-overlay';
+      ov.innerHTML = `<div class="sg-card sg-fade">
+        <div style="font-size:2.2rem">🌌</div>
+        <p class="sg-text" style="margin-top:.4rem">${SG_FINAL_TEXT}</p>
+        <div class="sg-fragment"><small>Neues Textfragment</small>„${SG_FRAGMENT}“</div>
+        <button type="button" class="sg-btn" id="sgDone">Zurück zum Türchen</button>
+      </div>`;
+      wrap.appendChild(ov);
+      ov.querySelector('#sgDone').addEventListener('click', closeStarGame);
+      if (firstTime) completePuzzle(g.day, 'Alle vier Sternbilder gefunden');
+    }
+
+    renderCards();
+    resize();
+    requestAnimationFrame(() => { resize(); g.raf = requestAnimationFrame(frame); if (finaleOnly) startFinale(); });
+  }
+
+  // Einstieg je nach gespeichertem Stand
+  if (solvedDays.includes(day) || day7AllFound()) showSky(true);
+  else if (!day7Progress.compass) showIntro();
+  else if (SG_KEYS.every(k => day7Progress.found[k] === 0)) showTemplates();
+  else showSky(false);
 }
 
 const DAY5_HINTS = [
@@ -2117,7 +3081,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -2231,6 +3195,7 @@ function closeMessageModal(silent=false){
   const modal=document.getElementById('messageModal');
   if (modal.classList.contains('hidden')) return;
   stopCatchGame();
+  stopStarGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
