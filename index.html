@@ -889,8 +889,8 @@ function createSnowflakes() {
     container.appendChild(flake);
   }
 }
-// Deko-Sterne: fallen nach dem Lösen von Türchen 5 hinter dem Kalender herunter
-// und sind nicht anklickbar.
+// Deko-Sterne: fallen die ganze Zeit in Endlosschleife hinter dem Kalender
+// herunter und sind nicht anklickbar.
 function createBackgroundStars() {
   const container = document.getElementById('snowContainer');
   const chars = ['⭐','✦','★','✧'];
@@ -906,10 +906,12 @@ function createBackgroundStars() {
     star.style.fontSize = (.9 + Math.random()*.9) + 'rem';
     container.appendChild(star);
   }
+  updateBackgroundStars();
 }
 function updateBackgroundStars() {
+  // Die Deko-Sterne fallen immer – unabhängig vom Fortschritt.
   const container = document.getElementById('snowContainer');
-  if (container) container.classList.toggle('stars-on', solvedDays.includes(5));
+  if (container) container.classList.add('stars-on');
 }
 function setStatus(text) {
   document.getElementById('editorStatus').textContent = text;
