@@ -528,7 +528,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 7:{emoji:"🧭",text:"Die vier verlorenen Sternbilder ✨\n\nIn dieser Nacht stimmt etwas mit dem Himmel nicht. Eine alte Sternenkarte und ein Fernglas sollen dir helfen, das Verlorene wiederzufinden.",hint:"Zuerst die Karte: Vergleiche die Koordinaten der Orte mit den Hinweisen – in welche Richtung wird die erste Zahl größer, in welche die zweite? Danach am Himmel: Die Zahlen in den Vorlagen zeigen dir die Reihenfolge der Sterne. Tippe ein Sternbild in der Leiste an, um es zu suchen.",solution:"Kompass: Norden nach oben, Osten nach rechts (erste Koordinate wächst nach Osten, zweite nach Norden). Danach alle 4 × 7 Sterne in der Reihenfolge der Vorlagen finden.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Er trägt den Wert der Himmelsrichtungen des Kompasses."},
 // Türchen 8: Escape-Room „Das verschlossene Archiv“ (Spiel weiter unten, ARCHIVE_DAY).
 8:{emoji:"🗄️",text:"Das verschlossene Archiv 🕯️\n\nTief im Haus liegt ein altes Archiv. Vier Schubladen, ein großes Hauptfach – und jede Mechanik hütet ein eigenes Geheimnis. Sammle die Hinweise, kombiniere sie und öffne das letzte Schloss.",hint:"Schublade I und II kannst du in beliebiger Reihenfolge lösen. Ihre Notizen öffnen gemeinsam das Siegel der dritten Schublade, das Muster der dritten öffnet die vierte. Alle Notizen findest du jederzeit oben unter 📜.",solution:"I: 6743 · II: Scheibe auf Verschiebung 7 (H unter A) · Siegel: ☾ + 7 · III: Formen so legen, dass ☾ ✦ ❄ erscheint · Symbolschloss: ☾ ✦ ❄ · IV: MITTERNACHT · Hauptschloss: 3452",answerMode:"text",correctAnswer:"",choices:[],explanation:"Beim Herzen musst du anders vorgehen: Betrachte es als das Zeichen der Liebe."},
-9:{emoji:"🌹",text:"Du bist wunderschön, von innen und von außen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+// Türchen 9: Rätselspiel „Das geheime Labor“ (Spiel weiter unten, LAB_DAY).
+9:{emoji:"⚗️",text:"Das geheime Labor 🕯️\n\nHinter einer knarrenden Tür liegt ein verlassenes Alchemistenlabor. Ein altes Rezept, fremde Zeichen und ein brodelnder Kessel warten darauf, dass jemand ihr Geheimnis lüftet.",hint:"Untersuche im Labor alles genau: Regal, Kästchen, Pergament und Mörser. Drei Fragmente der Zeichentafel sind versteckt. Vier Zeichen stehen auf keiner Tafel – erschließe sie aus den Wörtern im Rezept.",solution:"Fragmente: Mörser wegziehen · Kerze über das Pergament führen · Kästchen Rot 2 / Blau 4 / Grün 6. Fehlende Buchstaben: C, G, M, W. Rezept: Silbernes Nass der Nacht, Goldener Staub des Himmels, Eisblaue Blüte, Wurzel des Feuers → Mondwasser, Sternenstaub, Frostblüte, Feuerwurzel.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Seine Zahl ist die Anzahl der Menschen, die zu unserer kleinen Welt gehören."},
 // Türchen 10: Mini-Spiel „Geschenke-Jagd“. Das Textfragment (explanation) wird
 // freigeschaltet, sobald das Level geschafft ist. Der Türchentext kann im Admin-Editor angepasst werden.
 10:{emoji:"🛷",text:"Heute wartet ein kleines Spiel auf dich! 🛷\n\nHilf dem Weihnachtsmann, die Geschenke einzusammeln – aber Vorsicht vor der Kohle! Schaffst du das Level, schaltest du das Textfragment dieses Türchens frei.",hint:"Bleib in Bewegung und weiche der Kohle aus. Geschenke, die du verpasst, kosten dich nichts – nur die Kohle kostet ein Leben. Goldene Sterne zählen doppelt!",solution:"Level geschafft: 20 Geschenke fangen, bevor die drei Leben aufgebraucht sind.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Seine Zahl ist die Anzahl der Menschen, die zu unserer kleinen Welt gehören."},
@@ -605,6 +606,8 @@ let qr3Found = false;
 let day7Progress = {compass:false, found:{fox:0, swan:0, crown:0, key:0}};
 // Spielstand Türchen 8 (Archiv: Schubladen, Schlösser, Hauptfach)
 let day8Progress = {d1:false, d2:false, s3:false, d3:false, s4:false, d4:false, main:false};
+// Spielstand Türchen 9 (Labor: Fragmente, Zeichen-Zuordnung, Kessel)
+let day9Progress = {f1:false, f2:false, f3:false, assign:{}, decoded:false, cauldron:[], brewed:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -647,6 +650,7 @@ function loadProgress() {
     solvedFragments = {};
     day7Progress = defaultDay7Progress();
     day8Progress = defaultDay8Progress();
+    day9Progress = defaultDay9Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -657,15 +661,16 @@ function loadProgress() {
     qr3Found = saved.qr3Found === true;
     day7Progress = sanitizeDay7(saved.day7);
     day8Progress = sanitizeDay8(saved.day8);
+    day9Progress = sanitizeDay9(saved.day9);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -694,6 +699,7 @@ async function clearCloudProgress() {
     qr3Found = false;
     day7Progress = defaultDay7Progress();
     day8Progress = defaultDay8Progress();
+    day9Progress = defaultDay9Progress();
     saveProgress();
     return;
   }
@@ -709,6 +715,7 @@ async function clearCloudProgress() {
   qr3Found = false;
   day7Progress = defaultDay7Progress();
   day8Progress = defaultDay8Progress();
+  day9Progress = defaultDay9Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -836,6 +843,11 @@ const SFX = {
   unlock:    v => { playTone(1320, .06, v*.1, 'square'); playTone(880, .09, v*.1, 'square', .07); playNoise(.12, v*.12, 2500, 600, .02, 2); [784,988,1319].forEach((f,i) => bell(f, v*.06, .25+i*.1, .9)); },
   placePiece:v => { playTone(180, .08, v*.12, 'triangle'); playNoise(.06, v*.08, 1200, 400, 0, 1.5); },
   archiveOpen: v => { playTone(70, .5, v*.16, 'triangle'); playNoise(1.4, v*.14, 300, 120, 0, .7); [523,659,784,1047,1319].forEach((f,i) => bell(f, v*.06, .8+i*.15, 1.6)); },
+  pickup:    v => { playSweep(500, 900, .1, v*.06, 'sine'); playNoise(.08, v*.04, 3000, 5000, 0, 2); },
+  splash:    v => { playNoise(.35, v*.13, 1800, 400, 0, 1.2); playSweep(300, 120, .25, v*.07, 'sine', .05); [0,1,2].forEach(i => playSweep(400 + i*150, 900 + i*200, .08, v*.04, 'sine', .15 + i*.08)); },
+  fizz:      v => { playNoise(1.1, v*.12, 6000, 1500, 0, .6); playSweep(220, 90, .6, v*.1, 'sawtooth', .1); },
+  fizzSoft:  v => { playNoise(.4, v*.025, 5000, 3000, 0, .8); },
+  brew:      v => { [392,523,659,784,1047].forEach((f,i) => bell(f, v*.07, i*.12, 1.4)); playNoise(1.4, v*.05, 1500, 7000, .2, 2); },
   save:      v => { playTone(659, .1, v*.1, 'triangle'); playTone(988, .2, v*.1, 'triangle', .09); playTone(1319, .25, v*.07, 'sine', .18); },
   finalCode: v => {
     const melody=[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.05],[784,1.2],[1047,1.45]];
@@ -848,6 +860,7 @@ function playSound(name, minGap=0) {
   if (!audioUnlocked) return;
   if (starGame && starGame.muted) return; // Ton im Sternbild-Rätsel ausgeschaltet
   if (archiveGame && archiveGame.muted) return; // Ton im Archiv ausgeschaltet
+  if (labGame && labGame.muted) return; // Ton im Labor ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1132,7 +1145,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 10 ? 3 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 3 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1149,7 +1162,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 10 ? 3 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 3 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1174,9 +1187,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8 und 10 werden bei veralteter
+  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9 und 10 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[10,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,3]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1259,15 +1272,16 @@ async function startCloudForUser(user) {
             6: {answerHash:''},
             7: {answerHash:''},
             8: {answerHash:''},
+            9: {answerHash:''},
             10: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,10].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 10 ? 3 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 10) && publishedVersion < requiredVersion);
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 3 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1300,6 +1314,7 @@ async function startCloudForUser(user) {
           finalCodeUnlocked = false;
           day7Progress = defaultDay7Progress();
           day8Progress = defaultDay8Progress();
+          day9Progress = defaultDay9Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1309,6 +1324,7 @@ async function startCloudForUser(user) {
               if (day === 5 && doc.data().qr3Found === true) qr3Found = true;
               if (day === 7 && doc.data().day7) day7Progress = sanitizeDay7(doc.data().day7);
               if (day === 8 && doc.data().day8) day8Progress = sanitizeDay8(doc.data().day8);
+              if (day === 9 && doc.data().day9) day9Progress = sanitizeDay9(doc.data().day9);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1416,13 +1432,15 @@ async function resetSingleDoor(day) {
   if (!(day >= 1 && day <= 24)) return false;
   const extra = day === 5 ? '\n\nAchtung: Dabei werden auch die gefundenen QR-Fragmente (Stern und Fragment 4) wieder versteckt.'
     : day === 7 ? '\n\nAchtung: Auch die Kompass-Ausrichtung und alle gefundenen Sterne werden zurückgesetzt.'
-    : day === 8 ? '\n\nAchtung: Alle Schubladen, Schlösser und das Hauptfach des Archivs werden wieder verschlossen.' : '';
+    : day === 8 ? '\n\nAchtung: Alle Schubladen, Schlösser und das Hauptfach des Archivs werden wieder verschlossen.'
+    : day === 9 ? '\n\nAchtung: Gefundene Fragmente, die Entschlüsselung und der Trank im Labor werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
   const hadQr3 = qr3Found;
   const oldDay7 = day7Progress;
   const oldDay8 = day8Progress;
+  const oldDay9 = day9Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1434,6 +1452,7 @@ async function resetSingleDoor(day) {
   }
   if (day === 7) day7Progress = defaultDay7Progress();
   if (day === 8) day8Progress = defaultDay8Progress();
+  if (day === 9) day9Progress = defaultDay9Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1448,6 +1467,7 @@ async function resetSingleDoor(day) {
     if (day === 5) qr3Found = hadQr3;
     if (day === 7) day7Progress = oldDay7;
     if (day === 8) day8Progress = oldDay8;
+    if (day === 9) day9Progress = oldDay9;
     renderCalendar();
     throw e;
   }
@@ -1698,6 +1718,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',archiveSection);
     buildArchiveCard(archiveSection, day);
   }
+  // Türchen 9: Labor (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopLabGame();
+  const oldLabCard=document.getElementById('day9Game');
+  if (oldLabCard) oldLabCard.remove();
+  if (day===LAB_DAY) {
+    const labSection=document.createElement('section');
+    labSection.id='day9Game';
+    labSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',labSection);
+    buildLabCard(labSection, day);
+  }
   // Türchen 10: Mini-Spiel einbauen.
   stopCatchGame();
   const oldGame=document.getElementById('day10Game');
@@ -1710,7 +1741,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===10);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -4033,6 +4064,954 @@ function openArchiveGame(day) {
   showCabinet();
 }
 
+// =====================================================================
+// Türchen 9: „Das geheime Labor“ (läuft im Vollbild)
+// Phase 1: Im Labor drei Fragmente der Zeichentafel finden
+//   – unter dem Mörser (wegziehen), Geheimtinte (Kerze darüberführen),
+//     Kästchen mit Farbschloss (Rätselzettel im Regal)
+// Phase 2: Rezeptbuch entschlüsseln (Zeichen → Buchstaben; 4 Buchstaben selbst erschließen)
+// Phase 3: Die vier Zutaten aus dem Rezept per Drag-and-drop in den Kessel geben
+// Phase 4: Geheimfach öffnet sich → Botschaft + Textfragment
+// Spielstand in Firebase: users/{uid}/progress/9 → Feld „day9“ (Admin/Vorschau: lokal)
+// =====================================================================
+const LAB_DAY = 9;
+const LB_RECIPE = ['SILBERNES NASS DER NACHT', 'GOLDENER STAUB DES HIMMELS', 'EISBLAUE BLUETE', 'WURZEL DES FEUERS'];
+// Buchstabe → Zeichen-Nummer (0–24, siehe lbGlyph)
+const LB_CIPHER = {S:3, I:11, L:17, B:6, E:0, R:22, N:9, A:14, D:20, C:1, H:12, T:5, G:24, O:8, U:16, M:19, W:2, Z:23, F:10};
+const LB_FRAGMENTS = {f1:['E','S','N','R','A'], f2:['I','L','B','D','T'], f3:['H','O','U','Z','F']}; // C, G, M, W muss man erschließen
+const LB_BOX_CODE = [2, 4, 6]; // Rot, Blau, Grün
+const LB_INGREDIENTS = [
+  {id:'mondwasser',     name:'Mondwasser',     color:'#cfd8e6'},
+  {id:'drachenblut',    name:'Drachenblut',    color:'#8a1020'},
+  {id:'sternenstaub',   name:'Sternenstaub',   color:'#f2c75c'},
+  {id:'frostbluete',    name:'Frostblüte',     color:'#8fd8ff'},
+  {id:'schattenessenz', name:'Schattenessenz', color:'#7a35b0'},
+  {id:'feuerwurzel',    name:'Feuerwurzel',    color:'#f0662a'},
+  {id:'nebelpilz',      name:'Nebelpilz',      color:'#e8ecef'},
+  {id:'kristallsalz',   name:'Kristallsalz',   color:'#d6f2f5'}
+];
+const LB_CORRECT = ['mondwasser', 'sternenstaub', 'frostbluete', 'feuerwurzel']; // Reihenfolge egal
+const LB_INTRO = 'Knarrend gibt die schwere Tür nach. Vor dir liegt ein verlassenes Alchemistenlabor – Kerzen flackern, im Kessel blubbert noch ein Rest von etwas Unbekanntem. Auf dem Arbeitstisch liegt ein altes Rezeptbuch, doch seine Schrift besteht aus fremden Zeichen. Irgendwo in diesem Raum muss der Schlüssel zu ihnen versteckt sein.';
+const LB_FINAL = 'Der Trank leuchtet golden auf – und mit einem leisen Klicken springt unter dem Arbeitstisch ein verborgenes Fach auf. Darin liegt ein kleines, versiegeltes Pergament. Die Schrift darauf ist warm und vertraut.';
+const LB_FRAGMENT_FALLBACK = 'Seine Zahl ist die Anzahl der Menschen, die zu unserer kleinen Welt gehören.';
+
+let labGame = null;
+
+function defaultDay9Progress() { return {f1:false, f2:false, f3:false, assign:{}, decoded:false, cauldron:[], brewed:false}; }
+function sanitizeDay9(d) {
+  const p = defaultDay9Progress();
+  if (!d || typeof d !== 'object') return p;
+  ['f1','f2','f3','decoded','brewed'].forEach(k => { p[k] = d[k] === true; });
+  if (d.assign && typeof d.assign === 'object') Object.keys(d.assign).forEach(k => {
+    const v = String(d.assign[k] || '').toUpperCase();
+    if (/^\d+$/.test(k) && /^[A-Z]$/.test(v)) p.assign[k] = v;
+  });
+  if (Array.isArray(d.cauldron)) p.cauldron = d.cauldron.filter(id => LB_INGREDIENTS.some(i => i.id === id)).slice(0, 4);
+  return p;
+}
+let lbSaveTimer = 0;
+function saveDay9Progress(immediate = true) {
+  const run = async () => {
+    const data = JSON.parse(JSON.stringify(day9Progress));
+    if (currentUser && !isAdmin && !previewMode) {
+      try {
+        await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(LAB_DAY))
+          .set({opened:true, day9:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      } catch (e) {
+        console.error('Spielstand von Türchen 9 konnte nicht gespeichert werden:', e);
+        if (labGame) labGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
+      }
+    } else saveProgress();
+  };
+  clearTimeout(lbSaveTimer);
+  if (immediate) run(); else lbSaveTimer = setTimeout(run, 700);
+}
+function lbFragmentText() {
+  const t = String(appData.puzzles[LAB_DAY]?.explanation || defaultMessages[LAB_DAY]?.explanation || '').trim();
+  return t || LB_FRAGMENT_FALLBACK;
+}
+// bekannte Zeichen = aus gefundenen Fragmenten
+function lbKnownLetters() {
+  const s = new Set();
+  ['f1','f2','f3'].forEach(f => { if (day9Progress[f]) LB_FRAGMENTS[f].forEach(l => s.add(l)); });
+  return s;
+}
+function lbGlyphLetter() { const m = {}; Object.entries(LB_CIPHER).forEach(([l, gi]) => { m[gi] = l; }); return m; }
+function lbIsDecodedState() {
+  const known = lbKnownLetters();
+  return Object.entries(LB_CIPHER).every(([l, gi]) => known.has(l) || day9Progress.assign[gi] === l);
+}
+
+// Eigene Alchemie-Zeichen (Grundform × Markierung)
+function lbGlyph(id, size = 26, color = '#3a2208') {
+  const base = Math.floor(id / 5), mark = id % 5;
+  const sw = 7;
+  const shapes = [
+    '<circle cx="50" cy="52" r="32"/>',
+    '<polygon points="50,14 86,80 14,80"/>',
+    '<polygon points="14,22 86,22 50,88"/>',
+    '<rect x="20" y="22" width="60" height="60"/>',
+    '<polygon points="50,12 88,52 50,92 12,52"/>'
+  ];
+  const marks = [
+    '',
+    '<line x1="8" y1="52" x2="92" y2="52"/>',
+    '<line x1="50" y1="6" x2="50" y2="96"/>',
+    '<circle cx="50" cy="54" r="7" fill="' + color + '" stroke="none"/>',
+    '<circle cx="50" cy="6" r="6"/><line x1="30" y1="96" x2="70" y2="96"/>'
+  ];
+  return `<svg viewBox="0 -4 100 108" width="${size}" height="${size}" aria-hidden="true"><g fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round">${shapes[base]}${marks[mark]}</g></svg>`;
+}
+
+// Zeichnungen der acht Zutaten
+function lbIngredientSvg(id) {
+  const flask = (col, glow) => `
+    <defs><radialGradient id="lbL_${id}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".35" stop-color="${col}"/><stop offset="1" stop-color="${glow}"/></radialGradient></defs>
+    <ellipse cx="50" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.35)"/>
+    <path d="M42 18 L42 46 Q20 58 20 82 Q20 110 50 110 Q80 110 80 82 Q80 58 58 46 L58 18 Z" fill="rgba(220,235,255,.12)" stroke="rgba(230,240,255,.75)" stroke-width="2.5"/>
+    <path d="M23 78 Q23 107 50 107 Q77 107 77 78 Q77 70 72 64 Q50 70 28 64 Q23 70 23 78 Z" fill="url(#lbL_${id})"/>
+    <rect x="39" y="10" width="22" height="10" rx="3" fill="#6b4626"/>
+    <path d="M30 76 Q34 70 40 72" stroke="rgba(255,255,255,.6)" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  const art = {
+    mondwasser: flask('#dfe7f2', '#7d8aa0') + '<circle cx="62" cy="86" r="3" fill="#fff" opacity=".8"/><circle cx="44" cy="94" r="2" fill="#fff" opacity=".7"/>',
+    drachenblut: flask('#a3162a', '#3d0208'),
+    schattenessenz: flask('#9b55d6', '#2c0b4a') + '<path d="M50 40 Q44 30 50 22 Q56 30 50 40" fill="rgba(160,90,220,.5)"/>',
+    sternenstaub: `<ellipse cx="50" cy="112" rx="34" ry="5" fill="rgba(0,0,0,.35)"/>
+      <path d="M14 76 Q50 70 86 76 L80 100 Q50 112 20 100 Z" fill="#5a3a1e" stroke="#2a1806" stroke-width="2"/>
+      <path d="M20 77 Q35 52 50 50 Q66 52 80 77 Q50 72 20 77 Z" fill="#f2c75c"/>
+      <path d="M30 70 Q42 60 50 58" stroke="#fff2b0" stroke-width="3" fill="none"/>
+      ${[[34,40],[60,34],[72,52],[46,28]].map(([x,y],i) => `<path d="M${x} ${y-6} L${x+2} ${y-2} L${x+6} ${y} L${x+2} ${y+2} L${x} ${y+6} L${x-2} ${y+2} L${x-6} ${y} L${x-2} ${y-2} Z" fill="#ffe88a" class="lb-twinkle" style="animation-delay:-${i*0.4}s"/>`).join('')}`,
+    frostbluete: `<ellipse cx="50" cy="112" rx="26" ry="5" fill="rgba(0,0,0,.35)"/>
+      <path d="M50 108 Q48 86 52 66" stroke="#4a8a6a" stroke-width="4" fill="none"/>
+      <path d="M50 92 Q36 84 34 74 Q46 78 50 88" fill="#5aa080"/>
+      <g transform="translate(50 50)">${[0,72,144,216,288].map(a => `<ellipse rx="10" ry="20" cy="-16" fill="#a8e6ff" stroke="#e8f8ff" stroke-width="1.5" transform="rotate(${a})" opacity=".92"/>`).join('')}
+      <circle r="8" fill="#e8fbff"/><circle r="3.5" fill="#6cc8ff"/></g>`,
+    feuerwurzel: `<ellipse cx="50" cy="112" rx="32" ry="5" fill="rgba(0,0,0,.35)"/>
+      <path d="M50 22 Q62 40 56 58 Q50 76 60 92 Q66 102 58 108 Q54 98 46 96 Q38 86 44 70 Q50 54 40 40 Q36 30 50 22 Z" fill="#e2551f" stroke="#7a1f05" stroke-width="2.5"/>
+      <path d="M44 70 Q30 76 22 92" stroke="#c4421a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M56 58 Q72 62 80 78" stroke="#c4421a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M50 30 Q54 42 50 52" stroke="#ffb072" stroke-width="3" fill="none" opacity=".8"/>
+      <path d="M50 22 Q44 10 50 4 Q58 12 50 22" fill="#4a8a3a"/>`,
+    nebelpilz: `<ellipse cx="50" cy="112" rx="28" ry="5" fill="rgba(0,0,0,.35)"/>
+      <path d="M42 64 Q40 92 36 108 L64 108 Q60 92 58 64 Z" fill="#e9e4d6" stroke="#9a9180" stroke-width="2"/>
+      <path d="M12 62 Q14 26 50 22 Q86 26 88 62 Q50 72 12 62 Z" fill="#f4f6f8" stroke="#a8b0b8" stroke-width="2.5"/>
+      <circle cx="34" cy="44" r="5" fill="#d8dee6"/><circle cx="60" cy="36" r="4" fill="#d8dee6"/><circle cx="70" cy="52" r="3.5" fill="#d8dee6"/>
+      <ellipse cx="50" cy="40" rx="36" ry="18" fill="rgba(255,255,255,.25)" class="lb-shimmer"/>`,
+    kristallsalz: `<ellipse cx="50" cy="112" rx="32" ry="5" fill="rgba(0,0,0,.35)"/>
+      <polygon points="34,108 28,64 38,40 46,66 44,108" fill="rgba(220,245,250,.55)" stroke="#f0ffff" stroke-width="2"/>
+      <polygon points="46,108 50,30 62,14 66,50 60,108" fill="rgba(200,240,248,.6)" stroke="#f0ffff" stroke-width="2"/>
+      <polygon points="60,108 70,60 82,52 78,108" fill="rgba(220,245,250,.5)" stroke="#f0ffff" stroke-width="2"/>
+      <path d="M54 34 L58 70" stroke="#fff" stroke-width="2" opacity=".8"/>`
+  };
+  return `<svg viewBox="0 0 100 118" aria-hidden="true">${art[id]}</svg>`;
+}
+
+function ensureLabStyles() {
+  if (document.getElementById('lbStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'lbStyles';
+  st.textContent = `
+#lbLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;color:#efe3c6;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 50% 30%,#2c2418 0%,#15100a 55%,#070503 100%)}
+#lbLayer button{font-family:inherit;cursor:pointer}
+.lb-head{position:relative;z-index:3;display:flex;align-items:center;gap:.5rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(10,7,3,.9);border-bottom:1px solid rgba(150,200,140,.25);flex:0 0 auto}
+.lb-title{font-family:'Playfair Display',serif;font-style:italic;color:#b9e2a8;font-size:clamp(1rem,2.4vmin,1.45rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-iconbtn{height:2.4rem;min-width:2.4rem;padding:0 .6rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(150,200,140,.4);color:#efe3c6;font-size:1rem;line-height:1;flex:0 0 auto;white-space:nowrap}
+.lb-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
+.lb-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:.9rem .8rem 1.3rem}
+.lb-center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem}
+.lb-fade{animation:lbFade .5s ease both}
+@keyframes lbFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lb-card{width:min(94vw,36rem);padding:1.2rem 1.3rem;border-radius:12px;text-align:center;color:#3a2a18;background:linear-gradient(180deg,#f3e6c4,#e0cc9c);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(140,100,40,.25)}
+.lb-text{font-family:'Playfair Display',serif;font-style:italic;line-height:1.7;font-size:clamp(1rem,2.3vmin,1.2rem)}
+.lb-btn{display:inline-block;padding:.7rem 1.35rem;border-radius:999px;font-weight:800;font-size:1rem;color:#14240e;border:1px solid rgba(220,255,200,.7);background:linear-gradient(180deg,#bfe8a2,#6fae4f);box-shadow:0 6px 16px rgba(111,174,79,.3)}
+.lb-btn:disabled{opacity:.5;cursor:not-allowed}
+.lb-btn.ghost{background:rgba(255,255,255,.07);color:#efe3c6;border-color:rgba(150,200,140,.45);box-shadow:none}
+.lb-btn.gold{background:linear-gradient(180deg,#f3d58f,#c48f3c);color:#2b1a08;border-color:rgba(255,240,200,.7)}
+.lb-feedback{min-height:1.4em;font-size:.92rem;color:#f2b9a4;text-align:center}
+.lb-feedback.ok{color:#c9f0a8}
+.lb-scene{width:100%;max-width:min(1100px,calc((100dvh - 12rem) * 1.42));height:auto;display:block;touch-action:manipulation}
+.lb-hot{cursor:pointer}
+.lb-hot .lb-hl{opacity:0;transition:opacity .25s}
+.lb-hot:hover .lb-hl,.lb-hot:focus .lb-hl{opacity:1}
+.lb-spark{animation:lbSpark 2.6s ease-in-out infinite}
+@keyframes lbSpark{0%,100%{opacity:.15}50%{opacity:.9}}
+.lb-twinkle{animation:lbSpark 1.6s ease-in-out infinite}
+.lb-shimmer{animation:lbSpark 3s ease-in-out infinite}
+.lb-flame{animation:lbFlame 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes lbFlame{0%,100%{transform:scale(1,1)}30%{transform:scale(.9,1.1) skewX(-3deg)}60%{transform:scale(1.06,.94) skewX(2deg)}}
+.lb-steam{animation:lbSteam 4s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lbSteam{0%{transform:translateY(10px) scale(.6);opacity:0}25%{opacity:.5}100%{transform:translateY(-70px) scale(1.6);opacity:0}}
+.lb-bub{animation:lbBub 1.8s ease-in infinite;transform-box:fill-box;transform-origin:center}
+@keyframes lbBub{0%{transform:translateY(4px) scale(.4);opacity:0}40%{opacity:1}100%{transform:translateY(-8px) scale(1.1);opacity:0}}
+.lb-status{display:flex;flex-wrap:wrap;gap:.45rem;justify-content:center;align-items:center;font-size:.85rem}
+.lb-chip{padding:.3rem .7rem;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(150,200,140,.3)}
+.lb-chip.done{background:rgba(150,220,120,.16);border-color:rgba(180,240,150,.6);color:#d8f7c4}
+.lb-view{position:absolute;inset:0;display:flex;flex-direction:column}
+.lb-vbar{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:rgba(14,10,4,.78);border-bottom:1px solid rgba(150,200,140,.22);flex:0 0 auto}
+.lb-vtitle{font-family:'Playfair Display',serif;font-style:italic;color:#b9e2a8;font-size:clamp(1rem,2.5vmin,1.35rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-vbody{position:relative;flex:1 1 auto;min-height:0}
+.lb-paper{width:100%;max-width:36rem;padding:.85rem 1rem;border-radius:4px;color:#3a2a18;line-height:1.5;font-size:clamp(.9rem,2.3vmin,1.02rem);background:linear-gradient(180deg,#f3e6c4,#e3d0a2);box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 0 30px rgba(140,100,40,.25)}
+.lb-paper h4{font-family:'Playfair Display',serif;font-style:italic;color:#5a3a12;margin:0 0 .3rem;font-size:1.06em}
+.lb-close{width:100%;max-width:640px;height:auto;display:block;touch-action:none}
+.lb-key{display:flex;flex-wrap:wrap;gap:.35rem .6rem;justify-content:center;margin-top:.4rem}
+.lb-key span{display:inline-flex;align-items:center;gap:.25rem;font-weight:800;font-family:'Playfair Display',serif}
+/* Rezeptbuch */
+.lb-book{width:100%;max-width:46rem;padding:1rem clamp(.6rem,2.4vw,1.4rem);border-radius:6px;color:#3a2208;background:linear-gradient(90deg,#d9c493 0%,#f2e4bf 6%,#f6ead0 48%,#d8c08c 50%,#f6ead0 52%,#f2e4bf 94%,#d9c493 100%);box-shadow:0 14px 34px rgba(0,0,0,.6)}
+.lb-line{display:flex;flex-wrap:wrap;gap:.25rem .9rem;justify-content:center;margin:.55rem 0}
+.lb-word{display:flex;gap:.12rem}
+.lb-g{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.15rem .08rem;border:0;border-radius:4px;background:none;min-width:1.6rem;color:#3a2208}
+.lb-g svg{width:clamp(18px,4.6vw,26px);height:clamp(18px,4.6vw,26px)}
+.lb-g b{font-family:'Playfair Display',serif;font-size:clamp(.95rem,3.4vw,1.15rem);min-height:1.3em;line-height:1.3em;border-bottom:1.5px solid rgba(90,58,18,.4);min-width:1.1rem;text-align:center}
+.lb-g.known b{color:#8a5a10}
+.lb-g.mine b{color:#2e6b1f}
+.lb-g.sel{background:rgba(111,174,79,.25)}
+.lb-g.lock{cursor:default}
+.lb-book.decoded .lb-g b{color:#7a4a08}
+.lb-plain{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.05rem,3vw,1.35rem);color:#5a3208;text-align:center;line-height:1.9}
+.lb-palette{position:absolute;left:0;right:0;bottom:0;z-index:15;padding:.7rem .7rem calc(.7rem + env(safe-area-inset-bottom));background:rgba(12,8,4,.96);border-top:1px solid rgba(150,200,140,.35);display:flex;flex-direction:column;gap:.5rem;align-items:center}
+.lb-pgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:.3rem;width:min(96vw,34rem)}
+.lb-pgrid button{height:2.3rem;border-radius:6px;border:1px solid rgba(214,170,90,.4);background:linear-gradient(180deg,#f6ead0,#dcc392);color:#2b1a08;font-family:'Playfair Display',serif;font-weight:700;font-size:1.05rem}
+.lb-pgrid button.used{opacity:.45}
+/* Brauen */
+.lb-brew{width:100%;max-width:70rem;display:grid;grid-template-columns:1fr;gap:.8rem;align-items:start}
+@media (min-aspect-ratio:5/4){.lb-brew{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}}
+.lb-cauldronbox{display:flex;flex-direction:column;align-items:center;gap:.4rem;position:relative}
+.lb-cauldron{width:min(70vw,32vh,300px);height:auto;display:block;overflow:visible}
+.lb-cauldron.over{filter:drop-shadow(0 0 16px rgba(190,255,160,.8))}
+.lb-cauldron.success{filter:drop-shadow(0 0 30px rgba(255,210,110,.95))}
+.lb-incauldron{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;min-height:2rem}
+.lb-ingrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;width:100%}
+.lb-ing{position:relative;border-radius:10px;padding:.35rem .2rem .3rem;background:linear-gradient(180deg,rgba(80,56,30,.65),rgba(40,26,12,.75));border:1px solid rgba(214,170,90,.35);display:flex;flex-direction:column;align-items:center;gap:.15rem;touch-action:none;cursor:grab;color:#efe3c6}
+.lb-ing svg{width:clamp(44px,13vw,72px);height:auto;pointer-events:none}
+.lb-ing span{font-size:clamp(.66rem,2.4vw,.82rem);font-weight:800;text-align:center;line-height:1.15;pointer-events:none}
+.lb-ing.used{opacity:.3;filter:grayscale(.6);cursor:default}
+.lb-ing:not(.used):hover{border-color:rgba(190,255,160,.6)}
+.lb-float{position:fixed;z-index:400;pointer-events:none;width:clamp(56px,16vw,86px);transform:translate(-50%,-60%) scale(1.15) rotate(-6deg);filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+.lb-recipe{width:100%;padding:.6rem .8rem;border-radius:4px;color:#3a2a18;background:linear-gradient(180deg,#f3e6c4,#e3d0a2);box-shadow:0 6px 16px rgba(0,0,0,.45);font-family:'Playfair Display',serif;font-style:italic;text-align:center;font-size:clamp(.88rem,2.4vmin,1.05rem);line-height:1.55}
+.lb-secret{width:min(90vw,30rem);height:0;overflow:hidden;transition:height 1.2s cubic-bezier(.2,.8,.2,1);border-radius:6px;background:linear-gradient(180deg,#2a1a0c,#120a04);box-shadow:inset 0 6px 14px rgba(0,0,0,.8),0 0 0 2px #6e4a18;display:flex;align-items:center;justify-content:center}
+.lb-secret:not(.open){box-shadow:none;opacity:0}
+.lb-secret.open{height:7.5rem;opacity:1}
+.lb-envelope{font-size:2.6rem;filter:drop-shadow(0 0 14px rgba(255,210,120,.9));animation:lbSpark 1.6s ease-in-out infinite;border:0;background:none}
+.lb-toast{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);z-index:30;background:rgba(14,10,4,.95);border:1px solid rgba(150,200,140,.5);color:#efe3c6;padding:.45rem .95rem;border-radius:999px;font-size:.88rem;pointer-events:none;opacity:0;transition:opacity .3s;max-width:92%;text-align:center}
+.lb-toast.show{opacity:1}
+.lb-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,3,1,.74);overflow-y:auto}
+.lb-frag{margin-top:1rem;padding:.9rem 1rem;border-radius:10px;border:1px solid #6fae4f;background:linear-gradient(180deg,rgba(190,240,160,.35),rgba(190,240,160,.1));font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.05rem,2.6vmin,1.35rem);color:#2c4a12}
+.lb-frag small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#4a6a2a;margin-bottom:.3rem}
+.lb-dials{display:flex;gap:.8rem;justify-content:center;align-items:center;padding:.8rem 1rem;border-radius:12px;background:linear-gradient(180deg,#3a2412,#1c1006);box-shadow:inset 0 3px 10px rgba(0,0,0,.7),0 0 0 2px #6e4a18}
+.lb-dial{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.lb-dial button{width:2.6rem;height:1.7rem;border-radius:6px;border:1px solid rgba(214,170,90,.45);background:linear-gradient(180deg,#5a3a1e,#3a2412);color:#f3d58f}
+.lb-dial .lb-num{width:3rem;height:3.4rem;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:1.8rem;color:#fff;touch-action:none;cursor:ns-resize;box-shadow:inset 0 0 0 2px rgba(0,0,0,.4),inset 0 -6px 10px rgba(0,0,0,.35)}
+.lb-glow{animation:lbGlowA 1.4s ease-in-out 3}
+@keyframes lbGlowA{0%,100%{filter:drop-shadow(0 0 0 rgba(200,255,160,0))}50%{filter:drop-shadow(0 0 18px rgba(200,255,160,.95))}}
+`;
+  document.head.appendChild(st);
+}
+
+// Startkarte im Türchen-Fenster
+function buildLabCard(section, day) {
+  const p = day9Progress;
+  const n = ['f1','f2','f3'].filter(k => p[k]).length;
+  let status = '', btn = 'Labor betreten ⚗️';
+  if (solvedDays.includes(day) || p.brewed) { status = '✓ Der Trank ist gebraut.'; btn = 'Labor nochmal betreten ⚗️'; }
+  else if (p.decoded) { status = 'Rezept entschlüsselt ✓ · der Kessel wartet'; btn = 'Weiter brauen ⚗️'; }
+  else if (n) { status = `${n} von 3 Fragmenten der Zeichentafel gefunden`; btn = 'Weiter im Labor ⚗️'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,#2c3a22,#15100a 75%);border:3px solid #6fae4f;color:#efe3c6;box-shadow:0 6px 16px rgba(0,0,0,.25)">
+      <div style="font-size:2.6rem;line-height:1">⚗️🕯️</div>
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:#b9e2a8;margin-top:.3rem">Das geheime Labor</p>
+      <p class="text-sm mt-2 leading-relaxed">Ein verlassenes Alchemistenlabor, ein verschlüsseltes Rezept – und ein Trank, der ein Geheimnis freigibt.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#c9f0a8">${status}</p>` : ''}
+      <button type="button" id="lbStartBtn" class="btn btn-green mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#cfe0c0">Das Labor öffnet sich im Vollbild. Dein Fortschritt wird automatisch gespeichert.</p>
+    </div>`;
+  section.querySelector('#lbStartBtn').addEventListener('click', () => openLabGame(day));
+}
+
+function stopLabGame() {
+  if (!labGame) return;
+  const g = labGame;
+  g.alive = false;
+  g.timers.forEach(t => clearTimeout(t));
+  clearInterval(g.bubbleTimer);
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.cleanupView) g.cleanupView();
+  g.stopAmbience();
+  if (g.layer) g.layer.remove();
+  document.querySelectorAll('.lb-float').forEach(f => f.remove());
+  labGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  const section = document.getElementById('day9Game');
+  if (section && activePuzzleDay === LAB_DAY) buildLabCard(section, LAB_DAY);
+}
+function closeLabGame() {
+  if (!labGame) return;
+  stopLabGame();
+  playSound('modalClose');
+}
+
+function openLabGame(day) {
+  stopLabGame();
+  if (typeof stopArchiveGame === 'function') stopArchiveGame();
+  if (typeof stopStarGame === 'function') stopStarGame();
+  if (typeof stopCatchGame === 'function') stopCatchGame();
+  ensureLabStyles();
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const layer = document.createElement('div');
+  layer.id = 'lbLayer';
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-modal', 'true');
+  layer.setAttribute('aria-label', 'Das geheime Labor');
+  layer.innerHTML = `
+    <div class="lb-head">
+      <span class="lb-title">⚗️ Das geheime Labor</span>
+      <button type="button" class="lb-iconbtn" id="lbMuteBtn" aria-label="Ton aus" title="Ton an/aus">🔊</button>
+      <button type="button" class="lb-iconbtn" id="lbCloseBtn" aria-label="Labor verlassen" title="Schließen">✕</button>
+    </div>
+    <div class="lb-body" id="lbBody"></div>
+    <div class="lb-toast" id="lbToast" aria-live="polite"></div>`;
+  document.body.appendChild(layer);
+  const body = layer.querySelector('#lbBody');
+  const toastEl = layer.querySelector('#lbToast');
+  let toastTimer = 0;
+  const g = {
+    layer, body, day, alive:true, timers:[], muted:false, coarse, cleanupView:null, bubbleTimer:0, view:'',
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
+    toast(text) { toastEl.textContent = text; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600); },
+    stopAmbience() {}
+  };
+  labGame = g;
+  const P = () => day9Progress;
+
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  // Hintergrund: leises Rauschen + gelegentliches Blubbern
+  (function startAmbience() {
+    if (!audioUnlocked) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const src = ctx.createBufferSource(); src.buffer = getNoiseBuffer(ctx); src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300;
+      const gain = ctx.createGain(); gain.gain.value = 0.0001;
+      src.connect(lp); lp.connect(gain); gain.connect(ctx.destination); src.start();
+      const target = () => (g.muted ? 0.0001 : Math.max(0.0001, Number(sfxVol.value) * 0.035));
+      gain.gain.setTargetAtTime(target(), ctx.currentTime, 1);
+      g.updateAmbience = () => gain.gain.setTargetAtTime(target(), ctx.currentTime, .3);
+      g.stopAmbience = () => { try { gain.gain.setTargetAtTime(0.0001, ctx.currentTime, .2); src.stop(ctx.currentTime + .8); } catch (_) {} };
+      g.bubbleTimer = setInterval(() => {
+        if (g.muted || Math.random() < .45) return;
+        const v = Number(sfxVol.value);
+        if (v > 0) { const f = 180 + Math.random()*220; playSweep(f, f*2.2, .09, v*.05, 'sine'); }
+      }, 1100);
+    } catch (e) { console.warn('Labor-Hintergrundklang nicht verfügbar', e); }
+  })();
+
+  layer.querySelector('#lbMuteBtn').addEventListener('click', e => {
+    g.muted = !g.muted;
+    e.currentTarget.textContent = g.muted ? '🔇' : '🔊';
+    if (g.updateAmbience) g.updateAmbience();
+  });
+  layer.querySelector('#lbCloseBtn').addEventListener('click', closeLabGame);
+  g.onKeyDown = e => {
+    if (e.key === 'Escape') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      const ov = layer.querySelector('.lb-overlay[data-closable], .lb-palette');
+      if (ov) { ov.remove(); return; }
+      if (g.view !== 'scene' && g.view !== 'intro') { showScene(); return; }
+      closeLabGame(); return;
+    }
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  let wasFullscreen = false;
+  g.onFsChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl === layer) wasFullscreen = true;
+    else if (wasFullscreen && labGame === g) closeLabGame();
+  };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  function setView(name) {
+    if (g.cleanupView) { g.cleanupView(); g.cleanupView = null; }
+    document.querySelectorAll('.lb-float').forEach(f => f.remove());
+    g.view = name; body.innerHTML = '';
+  }
+  function viewShell(title, inner) {
+    body.innerHTML = `<div class="lb-view lb-fade">
+      <div class="lb-vbar"><button type="button" class="lb-iconbtn" id="lbBack">← Zum Labor</button><span class="lb-vtitle">${title}</span></div>
+      <div class="lb-vbody"><div class="lb-scroll"><div class="lb-center" id="lbDesk">${inner}</div></div></div>
+    </div>`;
+    body.querySelector('#lbBack').addEventListener('click', () => { playSound('paper'); showScene(); });
+    return body.querySelector('#lbDesk');
+  }
+  function keyTable(f) {
+    return `<div class="lb-key">${LB_FRAGMENTS[f].map(l => `<span>${lbGlyph(LB_CIPHER[l], 22)} = ${l}</span>`).join('')}</div>`;
+  }
+  function fragmentFound(f, desk) {
+    if (P()[f]) return;
+    day9Progress[f] = true;
+    saveDay9Progress();
+    playSound('unlock');
+    const n = ['f1','f2','f3'].filter(k => P()[k]).length;
+    const paper = document.createElement('div');
+    paper.className = 'lb-paper lb-fade';
+    paper.innerHTML = `<h4>📜 Fragment der Zeichentafel (${n}/3)</h4>Auf dem Pergament stehen fünf Zeichen mit ihrer Bedeutung:${keyTable(f)}
+      <p style="font-size:.85rem;margin-top:.5rem;color:#6a4a20">Die Zeichen leuchten nun auch im Rezeptbuch auf.</p>
+      <div style="text-align:center;margin-top:.6rem"><button type="button" class="lb-btn gold" data-back>Zurück zum Labor</button></div>`;
+    desk.appendChild(paper);
+    paper.querySelector('[data-back]').addEventListener('click', () => { playSound('paper'); showScene(); });
+    g.later(() => paper.scrollIntoView({behavior:'smooth', block:'center'}), 120);
+  }
+  function alreadyFound(desk, f) {
+    desk.insertAdjacentHTML('beforeend', `<div class="lb-paper"><h4>📜 Bereits gefunden</h4>Dieses Fragment der Zeichentafel hast du schon:${keyTable(f)}</div>`);
+  }
+
+  // ---------- Einführung ----------
+  function showIntro() {
+    setView('intro');
+    body.innerHTML = `<div class="lb-scroll"><div class="lb-center"><div class="lb-card lb-fade">
+      <div style="font-size:2.4rem">🚪</div>
+      <p class="lb-text" style="margin-top:.4rem">${LB_INTRO}</p>
+      <button type="button" class="lb-btn" id="lbEnter" style="margin-top:1rem">Labor betreten</button>
+    </div></div></div>`;
+    body.querySelector('#lbEnter').addEventListener('click', () => { playSound('drawer'); showScene(); });
+  }
+
+  // ---------- Laborszene (Übersicht) ----------
+  function showScene() {
+    setView('scene');
+    const p = P();
+    const nFrag = ['f1','f2','f3'].filter(k => p[k]).length;
+    const check = (on, x, y) => on ? `<g transform="translate(${x} ${y})"><circle r="15" fill="#2e6b1f" stroke="#c9f0a8" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="17" fill="#fff">✓</text></g>` : '';
+    const sparkle = (on, x, y) => on ? '' : `<path class="lb-spark" d="M${x} ${y-9} L${x+2.5} ${y-2.5} L${x+9} ${y} L${x+2.5} ${y+2.5} L${x} ${y+9} L${x-2.5} ${y+2.5} L${x-9} ${y} L${x-2.5} ${y-2.5} Z" fill="#fff6c0"/>`;
+    const glyphDeco = [3, 12, 21, 7, 16].map((gi, i) => `<g transform="translate(${430 + i*36} 70) scale(.3)" opacity=".25">${lbGlyph(gi, 100, '#c9f0a8').replace(/<svg[^>]*>|<\/svg>/g, '')}</g>`).join('');
+    const liquid = p.brewed ? '#ffd36b' : '#3d7a5c';
+    body.innerHTML = `<div class="lb-scroll"><div class="lb-center lb-fade">
+      <svg class="lb-scene" viewBox="0 0 1000 700" aria-label="Das Labor – tippe Gegenstände an, um sie zu untersuchen">
+        <defs>
+          <linearGradient id="lbWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2016"/><stop offset="1" stop-color="#15100a"/></linearGradient>
+          <linearGradient id="lbWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4528"/><stop offset="1" stop-color="#3a2412"/></linearGradient>
+          <radialGradient id="lbCandleGlow"><stop offset="0" stop-color="rgba(255,200,110,.45)"/><stop offset="1" stop-color="rgba(255,170,60,0)"/></radialGradient>
+          <radialGradient id="lbPotGlow"><stop offset="0" stop-color="${p.brewed ? 'rgba(255,215,120,.55)' : 'rgba(120,220,160,.35)'}"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient>
+        </defs>
+        <rect width="1000" height="700" fill="url(#lbWall)"/>
+        ${Array.from({length:7}, (_, i) => `<line x1="0" y1="${60 + i*70}" x2="1000" y2="${60 + i*70}" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`).join('')}
+        ${glyphDeco}
+        <circle cx="500" cy="150" r="70" fill="none" stroke="rgba(201,240,168,.12)" stroke-width="3"/>
+        <polygon points="500,90 552,180 448,180" fill="none" stroke="rgba(201,240,168,.12)" stroke-width="3"/>
+        <!-- Regal links -->
+        <g class="lb-hot" data-hot="shelf" tabindex="0" role="button" aria-label="Regal untersuchen">
+          <rect class="lb-hl" x="40" y="70" width="290" height="250" rx="14" fill="rgba(201,240,168,.08)" stroke="rgba(201,240,168,.5)" stroke-width="2"/>
+          <rect x="55" y="170" width="260" height="14" fill="url(#lbWood)"/><rect x="55" y="290" width="260" height="14" fill="url(#lbWood)"/>
+          ${[['#5a2a1a',70],['#2a3a5a',96],['#3a4a2a',118],['#6a4a1a',144],['#4a1a3a',166]].map(([c, x], i) => `<rect x="${x}" y="${100 + (i%2)*8}" width="${20 + (i%3)*4}" height="${70 - (i%2)*8}" fill="${c}" stroke="rgba(0,0,0,.4)"/>`).join('')}
+          <path d="M210 230 L210 252 Q196 260 196 274 Q196 290 214 290 Q232 290 232 274 Q232 260 218 252 L218 230 Z" fill="#c0392b" opacity=".85"/>
+          <path d="M248 226 L248 252 Q232 262 232 276 Q232 290 252 290 Q272 290 272 276 Q272 262 256 252 L256 226 Z" fill="#2f74d8" opacity=".85"/>
+          <path d="M288 236 L288 256 Q276 264 276 276 Q276 290 292 290 Q308 290 308 276 Q308 264 296 256 L296 236 Z" fill="#2fae5f" opacity=".85"/>
+          <rect x="80" y="232" width="70" height="52" rx="4" fill="#e9d9b0" transform="rotate(-6 115 258)"/>
+          <line x1="88" y1="248" x2="140" y2="244" stroke="#8a6a3a" stroke-width="2"/><line x1="90" y1="260" x2="138" y2="256" stroke="#8a6a3a" stroke-width="2"/>
+          ${sparkle(p.f3, 152, 228)}
+        </g>
+        <!-- Kästchen rechts oben -->
+        <g class="lb-hot" data-hot="box" tabindex="0" role="button" aria-label="Kästchen untersuchen">
+          <rect class="lb-hl" x="720" y="120" width="200" height="150" rx="14" fill="rgba(201,240,168,.08)" stroke="rgba(201,240,168,.5)" stroke-width="2"/>
+          <rect x="700" y="250" width="240" height="14" fill="url(#lbWood)"/>
+          <rect x="760" y="${p.f3 ? 196 : 186}" width="120" height="64" rx="6" fill="#5a3a1e" stroke="#2a1806" stroke-width="3"/>
+          <path d="M760 ${p.f3 ? 196 : 190} Q820 ${p.f3 ? 140 : 160} 880 ${p.f3 ? 196 : 190}" fill="#6b4628" stroke="#2a1806" stroke-width="3" ${p.f3 ? 'transform="rotate(-18 760 196)"' : ''}/>
+          <rect x="806" y="212" width="28" height="20" rx="3" fill="#c99a48"/>
+          <circle cx="812" cy="222" r="3" fill="#c0392b"/><circle cx="820" cy="222" r="3" fill="#2f74d8"/><circle cx="828" cy="222" r="3" fill="#2fae5f"/>
+          ${check(p.f3, 900, 150)}${sparkle(p.f3, 896, 196)}
+        </g>
+        <!-- Pergament an der Wand -->
+        <g class="lb-hot" data-hot="ink" tabindex="0" role="button" aria-label="Leeres Pergament untersuchen">
+          <rect class="lb-hl" x="560" y="250" width="130" height="150" rx="12" fill="rgba(201,240,168,.08)" stroke="rgba(201,240,168,.5)" stroke-width="2"/>
+          <rect x="575" y="265" width="100" height="120" rx="3" fill="#e9dcb8" transform="rotate(3 625 325)"/>
+          <circle cx="625" cy="270" r="5" fill="#8a6a3a"/>
+          ${p.f2 ? `<g transform="translate(590 290) scale(.5)" opacity=".8">${[0,1,2].map(i => `<g transform="translate(${i*45} 0) scale(.4)">${lbGlyph(LB_CIPHER[LB_FRAGMENTS.f2[i]], 100, '#5a3a12').replace(/<svg[^>]*>|<\/svg>/g, '')}</g>`).join('')}</g>` : ''}
+          ${check(p.f2, 670, 270)}${sparkle(p.f2, 660, 360)}
+        </g>
+        <!-- Tisch -->
+        <rect x="0" y="470" width="1000" height="40" fill="url(#lbWood)"/>
+        <rect x="0" y="505" width="1000" height="195" fill="#22160c"/>
+        <rect x="60" y="510" width="26" height="190" fill="#3a2412"/><rect x="914" y="510" width="26" height="190" fill="#3a2412"/>
+        <!-- Mörser -->
+        <g class="lb-hot" data-hot="mortar" tabindex="0" role="button" aria-label="Mörser untersuchen">
+          <rect class="lb-hl" x="60" y="380" width="170" height="110" rx="14" fill="rgba(201,240,168,.08)" stroke="rgba(201,240,168,.5)" stroke-width="2"/>
+          ${p.f1 ? '<rect x="80" y="455" width="70" height="18" fill="#e9dcb8" transform="rotate(-4 115 464)"/>' : ''}
+          <g transform="translate(${p.f1 ? 150 : 100} 0)">
+            <path d="M0 420 Q2 470 40 472 Q78 470 80 420 Z" fill="#7a7468" stroke="#3a3630" stroke-width="3"/>
+            <ellipse cx="40" cy="420" rx="40" ry="10" fill="#5a554c" stroke="#3a3630" stroke-width="3"/>
+            <rect x="46" y="384" width="12" height="44" rx="6" fill="#8a8478" transform="rotate(22 52 406)"/>
+          </g>
+          ${check(p.f1, 215, 395)}${sparkle(p.f1, 130, 470)}
+        </g>
+        <!-- Rezeptbuch -->
+        <g class="lb-hot" data-hot="book" tabindex="0" role="button" aria-label="Rezeptbuch öffnen">
+          <rect class="lb-hl" x="260" y="395" width="210" height="95" rx="14" fill="rgba(201,240,168,.08)" stroke="rgba(201,240,168,.5)" stroke-width="2"/>
+          <path d="M280 470 L365 455 L450 470 L450 410 L365 398 L280 410 Z" fill="#5a2a1a" stroke="#2a1006" stroke-width="3"/>
+          <path d="M287 464 L365 450 L443 464 L443 414 L365 403 L287 414 Z" fill="#f2e4bf"/>
+          <line x1="365" y1="403" x2="365" y2="450" stroke="#b9a070" stroke-width="2"/>
+          ${[0,1,2].map(i => `<line x1="300" y1="${420 + i*10}" x2="352" y2="${418 + i*10}" stroke="${p.decoded ? '#7a4a08' : '#9a8a6a'}" stroke-width="2" ${p.decoded ? '' : 'stroke-dasharray="3 4"'}/><line x1="378" y1="${418 + i*10}" x2="430" y2="${420 + i*10}" stroke="${p.decoded ? '#7a4a08' : '#9a8a6a'}" stroke-width="2" ${p.decoded ? '' : 'stroke-dasharray="3 4"'}/>`).join('')}
+          ${check(p.decoded, 455, 405)}
+        </g>
+        <!-- Kessel -->
+        <g class="lb-hot" data-hot="cauldron" tabindex="0" role="button" aria-label="Alchemiekessel">
+          <ellipse cx="640" cy="440" rx="150" ry="90" fill="url(#lbPotGlow)"/>
+          <rect class="lb-hl" x="520" y="380" width="240" height="140" rx="14" fill="rgba(201,240,168,.08)" stroke="rgba(201,240,168,.5)" stroke-width="2"/>
+          <path d="M560 430 Q560 500 640 504 Q720 500 720 430 Z" fill="#1c1c1e" stroke="#000" stroke-width="3"/>
+          <ellipse cx="640" cy="430" rx="82" ry="16" fill="#2a2a2c" stroke="#000" stroke-width="3"/>
+          <ellipse cx="640" cy="432" rx="72" ry="11" fill="${liquid}"/>
+          ${[600, 640, 676].map((x, i) => `<circle class="lb-bub" cx="${x}" cy="430" r="5" fill="${p.brewed ? '#fff0b0' : '#7fd8a8'}" style="animation-delay:-${i*.6}s"/>`).join('')}
+          ${[610, 645, 680].map((x, i) => `<ellipse class="lb-steam" cx="${x}" cy="400" rx="14" ry="10" fill="rgba(220,240,230,.35)" style="animation-delay:-${i*1.3}s"/>`).join('')}
+          <rect x="566" y="500" width="10" height="16" fill="#111"/><rect x="704" y="500" width="10" height="16" fill="#111"/>
+        </g>
+        <!-- Kerze -->
+        <g aria-hidden="true">
+          <circle cx="860" cy="390" r="110" fill="url(#lbCandleGlow)"/>
+          <rect x="848" y="400" width="24" height="70" rx="3" fill="#efe3c6"/>
+          <path class="lb-flame" d="M860 400 Q850 384 860 364 Q870 384 860 400 Z" fill="#ffcf6a"/>
+        </g>
+      </svg>
+      <div class="lb-status">
+        <span class="lb-chip ${nFrag === 3 ? 'done' : ''}">📜 Zeichentafel: ${nFrag}/3</span>
+        <span class="lb-chip ${p.decoded ? 'done' : ''}">📖 Rezept: ${p.decoded ? 'entschlüsselt' : 'verschlüsselt'}</span>
+        <span class="lb-chip ${p.brewed ? 'done' : ''}">⚗️ Trank: ${p.brewed ? 'gebraut' : 'offen'}</span>
+      </div>
+      <p style="font-size:.85rem;color:#cfc0a0;text-align:center;max-width:36rem">${p.brewed ? 'Das Geheimfach steht offen. Tippe auf den Kessel, um es noch einmal anzusehen.' : p.decoded ? 'Das Rezept ist entschlüsselt – tippe auf den Kessel, um den Trank zu brauen.' : 'Untersuche das Labor genau – tippe Gegenstände an. Irgendwo ist der Schlüssel zu den fremden Zeichen versteckt.'}</p>
+    </div></div>`;
+    body.querySelectorAll('.lb-hot').forEach(h => {
+      const open = () => {
+        const k = h.dataset.hot;
+        playSound('paper');
+        if (k === 'shelf') showShelf();
+        else if (k === 'box') showBox();
+        else if (k === 'ink') showInk();
+        else if (k === 'mortar') showMortar();
+        else if (k === 'book') showBook();
+        else if (k === 'cauldron') {
+          if (!P().decoded) { playSound('locked'); g.toast('Ohne entschlüsseltes Rezept wäre jede Mischung reiner Zufall …'); return; }
+          showBrew();
+        }
+      };
+      h.addEventListener('click', open);
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+  }
+
+  // ---------- Regal: Rätselzettel ----------
+  function showShelf() {
+    setView('shelf');
+    viewShell('Das Regal', `
+      <svg viewBox="0 0 360 200" style="width:min(92vw,520px);height:auto" aria-hidden="true">
+        <rect x="0" y="170" width="360" height="16" fill="#5a3a1e"/>
+        <path d="M70 60 L70 100 Q40 116 40 140 Q40 170 76 170 Q112 170 112 140 Q112 116 82 100 L82 60 Z" fill="#c0392b"/><text x="76" y="146" text-anchor="middle" font-size="16" fill="#fff" font-weight="800">Rot</text>
+        <path d="M174 50 L174 100 Q144 116 144 140 Q144 170 180 170 Q216 170 216 140 Q216 116 186 100 L186 50 Z" fill="#2f74d8"/><text x="180" y="146" text-anchor="middle" font-size="16" fill="#fff" font-weight="800">Blau</text>
+        <path d="M278 66 L278 104 Q248 118 248 140 Q248 170 284 170 Q320 170 320 140 Q320 118 290 104 L290 66 Z" fill="#2fae5f"/><text x="284" y="146" text-anchor="middle" font-size="16" fill="#fff" font-weight="800">Grün</text>
+      </svg>
+      <div class="lb-paper"><h4>📝 Ein Zettel zwischen den Flaschen</h4>
+        <i>„Für mein Kästchen merke ich mir nur die Farben:<br>
+        Rot ist die Hälfte von Blau.<br>
+        Grün ist so viel wie Rot und Blau zusammen.<br>
+        Alle drei ergeben zwölf.“</i></div>`);
+  }
+
+  // ---------- Kästchen mit Farbschloss ----------
+  function showBox() {
+    setView('box');
+    const desk = viewShell('Das Kästchen', `
+      <svg viewBox="0 0 300 170" style="width:min(80vw,420px);height:auto" aria-hidden="true" id="lbChest">
+        <rect x="40" y="70" width="220" height="90" rx="8" fill="#5a3a1e" stroke="#2a1806" stroke-width="4"/>
+        <g id="lbLid" style="transition:transform 1s cubic-bezier(.2,.8,.2,1);transform-origin:40px 72px;${P().f3 ? 'transform:rotate(-38deg)' : ''}"><path d="M40 74 Q150 18 260 74 Z" fill="#6b4628" stroke="#2a1806" stroke-width="4"/></g>
+        <rect x="128" y="96" width="44" height="34" rx="4" fill="#c99a48"/>
+      </svg>
+      <div class="lb-dials" id="lbDials"></div>`);
+    if (P().f3) { desk.querySelector('#lbDials').remove(); alreadyFound(desk, 'f3'); return; }
+    const colors = [['Rot','#b8322a'], ['Blau','#2a62c0'], ['Grün','#269a52']];
+    const vals = [0, 0, 0];
+    const dials = desk.querySelector('#lbDials');
+    colors.forEach(([name, col], i) => {
+      const d = document.createElement('div');
+      d.className = 'lb-dial';
+      d.innerHTML = `<button type="button" aria-label="${name} erhöhen">▲</button><div class="lb-num" style="background:${col}" role="spinbutton" aria-label="${name}">0</div><button type="button" aria-label="${name} verringern">▼</button><span style="font-size:.75rem">${name}</span>`;
+      const [up, , down] = d.children;
+      const num = d.querySelector('.lb-num');
+      const set = dv => { vals[i] = (vals[i] + dv + 10) % 10; num.textContent = vals[i]; playSound('gear', 30); };
+      up.addEventListener('click', () => set(1)); down.addEventListener('click', () => set(-1));
+      let dy = null, acc = 0;
+      num.addEventListener('pointerdown', e => { e.preventDefault(); dy = e.clientY; acc = 0; try { num.setPointerCapture(e.pointerId); } catch (_) {} });
+      num.addEventListener('pointermove', e => { if (dy === null) return; acc += e.clientY - dy; dy = e.clientY; while (acc <= -24) { acc += 24; set(1); } while (acc >= 24) { acc -= 24; set(-1); } });
+      num.addEventListener('pointerup', () => { dy = null; }); num.addEventListener('pointercancel', () => { dy = null; });
+      num.addEventListener('wheel', e => { e.preventDefault(); set(e.deltaY < 0 ? 1 : -1); }, {passive:false});
+      dials.appendChild(d);
+    });
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:.35rem';
+    wrap.innerHTML = '<button type="button" class="lb-btn gold">Kästchen öffnen 🔓</button><div class="lb-feedback"></div>';
+    desk.appendChild(wrap);
+    const btn = wrap.querySelector('button'), fb = wrap.querySelector('.lb-feedback');
+    btn.addEventListener('click', () => {
+      if (vals.every((v, i) => v === LB_BOX_CODE[i])) {
+        btn.disabled = true; fb.textContent = '';
+        dials.classList.add('lb-glow');
+        const lid = desk.querySelector('#lbLid'); lid.style.transform = 'rotate(-38deg)';
+        g.later(() => fragmentFound('f3', desk), 900);
+        return;
+      }
+      playSound('locked');
+      fb.textContent = 'Das Schloss klemmt.';
+      btn.disabled = true;
+      let left = 2;
+      const tick = () => { if (!g.alive) return; if (left <= 0) { btn.disabled = false; btn.textContent = 'Kästchen öffnen 🔓'; return; } btn.textContent = `⏳ ${left}`; left--; g.later(tick, 1000); };
+      tick();
+    });
+  }
+
+  // ---------- Mörser wegziehen ----------
+  function showMortar() {
+    setView('mortar');
+    const desk = viewShell('Der Mörser', `
+      <p style="font-size:.9rem;color:#cfc0a0;text-align:center">Ein schwerer Steinmörser. Darunter schaut eine Pergamentecke hervor …</p>
+      <svg class="lb-close" id="lbMortarSvg" viewBox="0 0 400 260" aria-label="Mörser zur Seite ziehen">
+        <rect x="0" y="0" width="400" height="260" rx="10" fill="#4a2f18"/>
+        ${Array.from({length:8}, (_, i) => `<line x1="0" y1="${16 + i*32}" x2="400" y2="${20 + i*32}" stroke="rgba(0,0,0,.25)" stroke-width="3"/>`).join('')}
+        <g id="lbScrap" style="cursor:pointer"><rect x="150" y="110" width="110" height="80" rx="3" fill="#ead9b0" transform="rotate(-5 205 150)"/>
+          ${[0,1].map(i => `<line x1="168" y1="${132 + i*18}" x2="244" y2="${128 + i*18}" stroke="#8a6a3a" stroke-width="2" stroke-dasharray="4 4"/>`).join('')}</g>
+        <g id="lbMortar" style="cursor:grab" transform="translate(${P().f1 ? 290 : 155} 82)">
+          <ellipse cx="55" cy="112" rx="58" ry="12" fill="rgba(0,0,0,.4)"/>
+          <path d="M0 40 Q4 108 55 110 Q106 108 110 40 Z" fill="#8a8478" stroke="#3a3630" stroke-width="4"/>
+          <ellipse cx="55" cy="40" rx="55" ry="14" fill="#6a655c" stroke="#3a3630" stroke-width="4"/>
+          <rect x="62" y="-10" width="16" height="60" rx="8" fill="#9a9488" stroke="#3a3630" stroke-width="3" transform="rotate(22 70 20)"/>
+        </g>
+      </svg>
+      <p class="lb-feedback" id="lbMortarFb">${P().f1 ? '' : (g.coarse ? 'Ziehe den Mörser mit dem Finger zur Seite.' : 'Ziehe den Mörser mit der Maus zur Seite.')}</p>`);
+    if (P().f1) { alreadyFound(desk, 'f1'); return; }
+    const svg = desk.querySelector('#lbMortarSvg'), mortar = desk.querySelector('#lbMortar'), scrap = desk.querySelector('#lbScrap');
+    let mx = 155, my = 82, drag = null, uncovered = false;
+    const toSvg = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : {x:0, y:0}; };
+    const move = e => {
+      if (!drag) return;
+      const p = toSvg(e);
+      mx = Math.max(-40, Math.min(330, drag.x0 + p.x - drag.sx)); my = Math.max(-20, Math.min(170, drag.y0 + p.y - drag.sy));
+      mortar.setAttribute('transform', `translate(${mx} ${my})`);
+      if (!uncovered && Math.hypot(mx - 155, my - 82) > 115) { uncovered = true; playSound('drawer'); desk.querySelector('#lbMortarFb').textContent = 'Da ist etwas! Tippe das Pergament an.'; }
+    };
+    const up = () => { drag = null; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    mortar.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const p = toSvg(e); drag = {sx:p.x, sy:p.y, x0:mx, y0:my};
+      playSound('placePiece');
+      window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    });
+    scrap.addEventListener('click', () => {
+      if (!uncovered) { g.toast('Der Mörser steht noch darauf.'); return; }
+      scrap.style.display = 'none';
+      fragmentFound('f1', desk);
+    });
+    g.cleanupView = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  }
+
+  // ---------- Geheimtinte: Kerze darüberführen ----------
+  function showInk() {
+    setView('ink');
+    const desk = viewShell('Das leere Pergament', `
+      <p style="font-size:.9rem;color:#cfc0a0;text-align:center;max-width:34rem">Das Pergament scheint leer zu sein. Doch es riecht leicht nach Zitrone … ${P().f2 ? '' : (g.coarse ? 'Ziehe die Kerze mit dem Finger darüber.' : 'Führe die Kerze mit der Maus darüber.')}</p>
+      <div id="lbInkWrap" style="position:relative;width:min(92vw,560px);aspect-ratio:1.4;touch-action:none">
+        <div style="position:absolute;inset:0;border-radius:6px;background:linear-gradient(180deg,#efe2bf,#e0cd9d);box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 40px rgba(140,100,40,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;color:#6b3a10">
+          <div style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.05rem">Fragment der Zeichentafel</div>
+          <div style="display:flex;gap:clamp(.6rem,3vw,1.4rem);flex-wrap:wrap;justify-content:center">${LB_FRAGMENTS.f2.map(l => `<div style="display:flex;flex-direction:column;align-items:center;font-family:'Playfair Display',serif;font-weight:700;font-size:1.3rem">${lbGlyph(LB_CIPHER[l], 40, '#6b3a10')}${l}</div>`).join('')}</div>
+        </div>
+        <canvas id="lbInkMask" style="position:absolute;inset:0;width:100%;height:100%;border-radius:6px;touch-action:none;${P().f2 ? 'display:none' : ''}"></canvas>
+        <div id="lbCandle" style="position:absolute;left:78%;top:58%;width:46px;height:120px;transform:translate(-50%,-30%);pointer-events:none;${P().f2 ? 'display:none' : ''}">
+          <div style="position:absolute;left:50%;top:-40px;width:140px;height:140px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.45),rgba(255,160,60,0) 65%)"></div>
+          <div class="lb-flame" style="position:absolute;left:50%;top:-6px;width:16px;height:30px;margin-left:-8px;border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 70%,#fff6d0,#ffcb5c 45%,rgba(255,120,30,0) 78%)"></div>
+          <div style="position:absolute;left:50%;top:22px;width:20px;height:90px;margin-left:-10px;border-radius:3px;background:linear-gradient(90deg,#d9c9a6,#f6ecd2 45%,#c8b48c)"></div>
+        </div>
+      </div>
+      <p class="lb-feedback" id="lbInkFb"></p>`);
+    if (P().f2) { alreadyFound(desk, 'f2'); return; }
+    const wrap = desk.querySelector('#lbInkWrap'), mask = desk.querySelector('#lbInkMask'), candle = desk.querySelector('#lbCandle'), fb = desk.querySelector('#lbInkFb');
+    const ctx = mask.getContext('2d');
+    const GX = 28, GY = 20; const revealed = new Uint8Array(GX * GY);
+    let W = 0, H = 0, done = false;
+    function paintMask() {
+      W = mask.clientWidth; H = mask.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      mask.width = Math.round(W * dpr); mask.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const grd = ctx.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#efe2bf'); grd.addColorStop(1, '#e0cd9d');
+      ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+    }
+    requestAnimationFrame(paintMask);
+    function heat(x, y) {
+      if (done) return;
+      const r = Math.max(34, W * .09);
+      ctx.save(); ctx.globalCompositeOperation = 'destination-out';
+      const grd = ctx.createRadialGradient(x, y, 0, x, y, r); grd.addColorStop(0, 'rgba(0,0,0,.35)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grd; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2); ctx.fill(); ctx.restore();
+      const cx0 = Math.floor((x - r*.6) / W * GX), cx1 = Math.floor((x + r*.6) / W * GX), cy0 = Math.floor((y - r*.6) / H * GY), cy1 = Math.floor((y + r*.6) / H * GY);
+      for (let gx = Math.max(0, cx0); gx <= Math.min(GX-1, cx1); gx++) for (let gy = Math.max(0, cy0); gy <= Math.min(GY-1, cy1); gy++) if (revealed[gy*GX + gx] < 3) revealed[gy*GX + gx]++;
+      // Mittlerer Bereich (wo die Schrift steht) zählt
+      let tot = 0, ok = 0;
+      for (let gx = 3; gx < GX-3; gx++) for (let gy = 4; gy < GY-4; gy++) { tot++; if (revealed[gy*GX + gx] >= 2) ok++; }
+      if (ok / tot > .62) {
+        done = true;
+        mask.style.transition = 'opacity 1s'; mask.style.opacity = '0'; candle.style.display = 'none';
+        fb.innerHTML = '<span class="lb-feedback ok">✨ Die Wärme hat die Geheimtinte sichtbar gemacht!</span>';
+        g.later(() => fragmentFound('f2', desk), 800);
+      }
+    }
+    let active = false, lastFx = 0;
+    const pos = e => { const r = wrap.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const moveCandle = (x, y) => { candle.style.left = x + 'px'; candle.style.top = y + 'px'; };
+    wrap.addEventListener('pointerdown', e => { e.preventDefault(); active = true; const [x, y] = pos(e); moveCandle(x, y); heat(x, y - 10); try { wrap.setPointerCapture(e.pointerId); } catch (_) {} });
+    wrap.addEventListener('pointermove', e => {
+      const [x, y] = pos(e);
+      if (e.pointerType === 'mouse' || active) { moveCandle(x, y); heat(x, y - 10); if (performance.now() - lastFx > 700) { lastFx = performance.now(); playSound('fizzSoft'); } }
+    });
+    wrap.addEventListener('pointerup', () => { active = false; });
+    wrap.addEventListener('pointercancel', () => { active = false; });
+  }
+
+  // ---------- Rezeptbuch (Zeichen entschlüsseln) ----------
+  function showBook() {
+    setView('book');
+    const p = P();
+    const known = lbKnownLetters();
+    const nFrag = ['f1','f2','f3'].filter(k => p[k]).length;
+    const desk = viewShell('Das Rezeptbuch', `
+      <div class="lb-book ${p.decoded ? 'decoded' : ''}" id="lbBook"></div>
+      <p class="lb-feedback" id="lbBookFb"></p>
+      <div class="lb-paper" id="lbBookInfo" style="font-size:.88rem"></div>`);
+    const book = desk.querySelector('#lbBook'), fb = desk.querySelector('#lbBookFb'), info = desk.querySelector('#lbBookInfo');
+    const glyphLetter = lbGlyphLetter();
+    let sel = null;
+    function render() {
+      if (P().decoded) {
+        book.classList.add('decoded');
+        book.innerHTML = `<div style="text-align:center;font-family:'Playfair Display',serif;font-style:italic;color:#5a3a12;margin-bottom:.3rem">Rezept für den Trank des verborgenen Fachs</div>
+          ${LB_RECIPE.map((l, i) => `<div class="lb-plain">${i+1}. ${l.replace('BLUETE','BLÜTE')}</div>`).join('')}
+          <div style="text-align:center;font-size:.85rem;color:#6a4a20;margin-top:.4rem">Vier Zutaten – die Reihenfolge ist gleichgültig.</div>`;
+        info.innerHTML = '<b>Das Rezept ist entschlüsselt!</b> Jede Zeile beschreibt eine Zutat – finde sie auf dem Arbeitstisch und gib sie in den Kessel.<div style="text-align:center;margin-top:.6rem"><button type="button" class="lb-btn" id="lbToBrew">Zum Kessel ⚗️</button></div>';
+        info.querySelector('#lbToBrew').addEventListener('click', () => { playSound('drawer'); showBrew(); });
+        return;
+      }
+      book.innerHTML = `<div style="text-align:center;font-family:'Playfair Display',serif;font-style:italic;color:#5a3a12;margin-bottom:.2rem">Recipe secretum</div>` +
+        LB_RECIPE.map(line => `<div class="lb-line">${line.split(' ').map(w => `<span class="lb-word">${w.split('').map(ch => {
+          const gi = LB_CIPHER[ch]; const isKnown = known.has(ch); const mine = P().assign[gi];
+          return `<button type="button" class="lb-g ${isKnown ? 'known lock' : mine ? 'mine' : ''} ${sel === gi ? 'sel' : ''}" data-g="${gi}" aria-label="Zeichen">${lbGlyph(gi, 26)}<b>${isKnown ? ch : (mine || '')}</b></button>`;
+        }).join('')}</span>`).join('')}</div>`).join('');
+      book.querySelectorAll('.lb-g:not(.lock)').forEach(b => b.addEventListener('click', () => openPalette(Number(b.dataset.g))));
+      info.innerHTML = nFrag < 3
+        ? `<b>${nFrag}/3 Fragmente der Zeichentafel</b> gefunden. Die bekannten Zeichen erscheinen automatisch im Buch. Such im Labor nach den übrigen – oder versuche schon jetzt, Wörter zu erraten: Tippe ein Zeichen an und wähle einen Buchstaben.`
+        : `<b>Alle drei Fragmente gefunden!</b> Doch vier Zeichen fehlen auf der Tafel. Lies die Wörter genau – welche Buchstaben müssen dort stehen? Tippe ein leeres Zeichen an und wähle einen Buchstaben.`;
+    }
+    function openPalette(gi) {
+      sel = gi; render(); playSound('tick');
+      const old = layer.querySelector('.lb-palette'); if (old) old.remove();
+      const used = new Set([...Object.values(P().assign), ...known]);
+      const pal = document.createElement('div');
+      pal.className = 'lb-palette lb-fade';
+      pal.innerHTML = `<div style="display:flex;align-items:center;gap:.6rem;font-size:.9rem">${lbGlyph(gi, 28, '#efe3c6')} <span>Welcher Buchstabe gehört zu diesem Zeichen?</span></div>
+        <div class="lb-pgrid">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(L => `<button type="button" data-l="${L}" class="${used.has(L) && P().assign[gi] !== L ? 'used' : ''}">${L}</button>`).join('')}<button type="button" data-l="" title="Löschen">✕</button></div>
+        <button type="button" class="lb-btn ghost" data-cancel style="padding:.4rem 1rem">Abbrechen</button>`;
+      layer.querySelector('.lb-vbody').appendChild(pal);
+      pal.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.hasAttribute('data-cancel')) { pal.remove(); sel = null; render(); return; }
+        const L = b.dataset.l;
+        if (known.has(L)) { g.toast(`„${L}“ steht schon auf der Zeichentafel.`); return; }
+        // ein Buchstabe gehört zu genau einem Zeichen: alte Zuordnung entfernen
+        Object.keys(P().assign).forEach(k => { if (P().assign[k] === L) delete day9Progress.assign[k]; });
+        if (L) day9Progress.assign[gi] = L; else delete day9Progress.assign[gi];
+        playSound('placePiece');
+        pal.remove(); sel = null;
+        saveDay9Progress(false);
+        render(); checkDecoded();
+      });
+    }
+    function checkDecoded() {
+      if (P().decoded) return;
+      const allFilled = Object.entries(LB_CIPHER).every(([l, gi]) => known.has(l) || P().assign[gi]);
+      if (lbIsDecodedState()) {
+        day9Progress.decoded = true; saveDay9Progress();
+        playSound('unlock');
+        book.classList.add('lb-glow');
+        fb.innerHTML = '<span class="lb-feedback ok">✨ Die Zeichen fügen sich zu Worten – das Rezept ist entschlüsselt!</span>';
+        g.later(() => { playSound('paper'); render(); }, 1200);
+      } else if (allFilled) {
+        fb.textContent = 'Alle Zeichen sind belegt – doch manche Wörter ergeben noch keinen Sinn.';
+      } else fb.textContent = '';
+    }
+    render();
+    if (!p.decoded) checkDecoded();
+  }
+
+  // ---------- Brauen ----------
+  function showBrew() {
+    setView('brew');
+    const p = P();
+    const desk = viewShell('Der Alchemiekessel', `
+      <div class="lb-brew">
+        <div class="lb-cauldronbox">
+          <div class="lb-recipe">${LB_RECIPE.map(l => l.replace('BLUETE', 'BLÜTE')).join(' · ')}</div>
+          <svg class="lb-cauldron" id="lbPot" viewBox="0 0 300 260" aria-label="Alchemiekessel – Zutaten hier hineinziehen">
+            <defs><radialGradient id="lbPotLiquid" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+            <g id="lbSteamG">${[110, 150, 190].map((x, i) => `<ellipse class="lb-steam" cx="${x}" cy="70" rx="20" ry="14" fill="rgba(220,240,230,.35)" style="animation-delay:-${i*1.3}s"/>`).join('')}</g>
+            <path d="M40 110 Q40 230 150 236 Q260 230 260 110 Z" fill="#1c1c1e" stroke="#000" stroke-width="4"/>
+            <path d="M58 120 Q66 200 120 214" stroke="rgba(255,255,255,.08)" stroke-width="8" fill="none" stroke-linecap="round"/>
+            <ellipse cx="150" cy="110" rx="115" ry="24" fill="#2a2a2c" stroke="#000" stroke-width="4"/>
+            <ellipse id="lbLiquid" cx="150" cy="113" rx="100" ry="16" fill="#3d7a5c" style="transition:fill .8s"/>
+            <ellipse cx="150" cy="110" rx="100" ry="14" fill="url(#lbPotLiquid)"/>
+            <g id="lbBubbles">${[110, 140, 170, 195].map((x, i) => `<circle class="lb-bub" cx="${x}" cy="112" r="6" fill="#9fe0b8" style="animation-delay:-${i*.45}s"/>`).join('')}</g>
+            <rect x="60" y="226" width="16" height="26" fill="#111"/><rect x="224" y="226" width="16" height="26" fill="#111"/>
+            <g id="lbFx"></g>
+          </svg>
+          <div style="font-size:.85rem;color:#cfc0a0">Im Kessel: <b id="lbCount">0</b>/4</div>
+          <div class="lb-incauldron" id="lbIn"></div>
+          <button type="button" class="lb-btn ghost" id="lbReset" style="padding:.45rem 1rem">🔄 Kessel leeren</button>
+          <p class="lb-feedback" id="lbBrewFb"></p>
+        </div>
+        <div>
+          <p style="font-size:.85rem;color:#cfc0a0;text-align:center;margin-bottom:.4rem">${g.coarse ? 'Ziehe vier Zutaten mit dem Finger in den Kessel.' : 'Ziehe vier Zutaten mit der Maus in den Kessel.'}</p>
+          <div class="lb-ingrid" id="lbIngs"></div>
+        </div>
+      </div>
+      <div class="lb-secret" id="lbSecret"><button type="button" class="lb-envelope" id="lbEnvelope" aria-label="Pergament aus dem Geheimfach nehmen">📜</button></div>`);
+    const pot = desk.querySelector('#lbPot'), liquid = desk.querySelector('#lbLiquid'), fxG = desk.querySelector('#lbFx');
+    const ings = desk.querySelector('#lbIngs'), inEl = desk.querySelector('#lbIn'), countEl = desk.querySelector('#lbCount');
+    const fb = desk.querySelector('#lbBrewFb'), resetBtn = desk.querySelector('#lbReset'), secret = desk.querySelector('#lbSecret');
+    let busy = false;
+    const info = id => LB_INGREDIENTS.find(i => i.id === id);
+    function mixColor() {
+      const items = P().cauldron;
+      if (!items.length) return '#3d7a5c';
+      const rgb = items.map(id => { const h = info(id).color.slice(1); return [0,2,4].map(i => parseInt(h.substr(i, 2), 16)); });
+      // Mittelwert der Zutatenfarben, leicht mit der grünlichen Grundflüssigkeit gemischt
+      const avg = [0,1,2].map(k => Math.round(rgb.reduce((s, c) => s + c[k], 0) / rgb.length * .75 + [61,122,92][k] * .25));
+      return '#' + avg.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+    }
+    function render() {
+      const items = P().cauldron;
+      countEl.textContent = items.length;
+      inEl.innerHTML = items.map(id => `<span class="lb-chip">${info(id).name}</span>`).join('');
+      ings.innerHTML = LB_INGREDIENTS.map(it => `<div class="lb-ing ${items.includes(it.id) || P().brewed ? 'used' : ''}" data-id="${it.id}" role="button" tabindex="0" aria-label="${it.name}">${lbIngredientSvg(it.id)}<span>${it.name}</span></div>`).join('');
+      if (!P().brewed) liquid.setAttribute('fill', mixColor());
+      resetBtn.style.display = items.length && !P().brewed ? '' : 'none';
+      ings.querySelectorAll('.lb-ing:not(.used)').forEach(el => attachDrag(el));
+    }
+    function addIngredient(id) {
+      if (busy || P().brewed) return;
+      const items = P().cauldron;
+      if (items.includes(id) || items.length >= 4) return;
+      day9Progress.cauldron = [...items, id];
+      saveDay9Progress();
+      playSound('splash');
+      // Spritzer
+      const col = info(id).color;
+      fxG.innerHTML = [0,1,2,3,4].map(i => `<circle cx="${130 + i*10}" cy="105" r="5" fill="${col}"><animate attributeName="cy" values="105;${70 - i*4};112" dur=".6s" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur=".6s" fill="freeze"/></circle>`).join('');
+      render();
+      if (P().cauldron.length === 4) { busy = true; g.later(evaluate, 700); }
+    }
+    function evaluate() {
+      const items = P().cauldron.slice().sort().join('|');
+      if (items === LB_CORRECT.slice().sort().join('|')) success(false);
+      else fail();
+    }
+    function fail() {
+      playSound('fizz');
+      liquid.setAttribute('fill', '#4a4f2a');
+      fxG.innerHTML = [0,1,2,3].map(i => `<ellipse cx="${120 + i*22}" cy="90" rx="22" ry="16" fill="rgba(60,60,55,.75)"><animate attributeName="cy" values="95;20" dur="1.6s" fill="freeze"/><animate attributeName="rx" values="14;40" dur="1.6s" fill="freeze"/><animate attributeName="opacity" values=".85;0" dur="1.6s" fill="freeze"/></ellipse>`).join('');
+      pot.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(-4px)'},{transform:'translateX(0)'}], {duration:500});
+      fb.textContent = 'Der Trank zischt, wird trüb und stößt grauen Rauch aus – diese Mischung stimmt nicht.';
+      resetBtn.textContent = '🔄 Kessel leeren & neu versuchen';
+      busy = false;
+    }
+    function success(replay) {
+      busy = true;
+      if (!replay) { day9Progress.brewed = true; saveDay9Progress(); playSound('brew'); }
+      liquid.setAttribute('fill', '#ffd36b');
+      pot.classList.add('success');
+      desk.querySelectorAll('#lbBubbles circle').forEach(c => c.setAttribute('fill', '#fff2b8'));
+      fxG.innerHTML = Array.from({length:10}, (_, i) => `<path d="M${90 + i*13} 100 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3 Z" fill="#fff3b0"><animate attributeName="opacity" values="0;1;0" dur="1.4s" begin="${i*.12}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -60" dur="1.4s" begin="${i*.12}s" repeatCount="indefinite"/></path>`).join('');
+      fb.innerHTML = '<span class="lb-feedback ok">✨ Der Trank leuchtet golden – ein verborgener Mechanismus setzt sich in Bewegung!</span>';
+      resetBtn.style.display = 'none';
+      render();
+      g.later(() => { playSound('drawer'); secret.classList.add('open'); g.later(() => secret.scrollIntoView({behavior:'smooth', block:'center'}), 300); }, replay ? 200 : 1500);
+      if (!replay) g.later(showFinal, 3600);
+    }
+    resetBtn.addEventListener('click', () => {
+      if (P().brewed) return;
+      day9Progress.cauldron = []; saveDay9Progress();
+      fb.textContent = ''; resetBtn.textContent = '🔄 Kessel leeren'; fxG.innerHTML = '';
+      playSound('splash'); busy = false; render();
+    });
+    desk.querySelector('#lbEnvelope').addEventListener('click', () => showFinal());
+    // Drag-and-drop (Maus + Touch); per Tastatur legt Enter die Zutat hinein
+    function attachDrag(el) {
+      el.addEventListener('pointerdown', e => {
+        if (busy || P().brewed) return;
+        e.preventDefault();
+        const id = el.dataset.id;
+        const d = {x:e.clientX, y:e.clientY, moved:false, float:null, id:e.pointerId};
+        const move = ev => {
+          if (ev.pointerId !== d.id) return;
+          if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 6) {
+            d.moved = true; playSound('pickup');
+            d.float = document.createElement('div'); d.float.className = 'lb-float'; d.float.innerHTML = lbIngredientSvg(id);
+            document.body.appendChild(d.float); el.style.opacity = '.35';
+          }
+          if (!d.moved) return;
+          d.float.style.left = ev.clientX + 'px'; d.float.style.top = ev.clientY + 'px';
+          pot.classList.toggle('over', overPot(ev));
+        };
+        const up = ev => {
+          if (ev.pointerId !== d.id) return;
+          window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+          pot.classList.remove('over'); el.style.opacity = '';
+          if (d.float) d.float.remove();
+          if (d.moved) { if (ev.type === 'pointerup' && overPot(ev)) addIngredient(id); else if (d.moved) g.toast('Zieh die Zutat direkt über den Kessel.'); }
+          else { g.toast(`${info(id).name} – zieh sie in den Kessel.`); }
+        };
+        window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      });
+      el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); addIngredient(el.dataset.id); } });
+    }
+    function overPot(e) { const r = pot.getBoundingClientRect(); const m = 18; return e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m; }
+    g.cleanupView = () => document.querySelectorAll('.lb-float').forEach(f => f.remove());
+    render();
+    if (p.brewed) success(true);
+    else if (p.cauldron.length === 4) { busy = true; g.later(evaluate, 500); }
+  }
+
+  function showFinal() {
+    if (layer.querySelector('.lb-overlay')) return;
+    const frag = lbFragmentText();
+    const ov = document.createElement('div');
+    ov.className = 'lb-overlay lb-fade'; ov.dataset.closable = '1';
+    ov.innerHTML = `<div class="lb-card">
+      <div style="font-size:2.4rem">📜✨</div>
+      <p class="lb-text" style="margin-top:.4rem">${LB_FINAL}</p>
+      <div class="lb-frag"><small>Neues Textfragment</small>„${frag.replace(/</g, '&lt;')}“</div>
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+        <button type="button" class="lb-btn ghost" data-close>Im Labor bleiben</button>
+        <button type="button" class="lb-btn gold" id="lbDone">Zurück zum Türchen</button>
+      </div></div>`;
+    ov.addEventListener('click', e => { if (e.target.closest('[data-close]')) { ov.remove(); playSound('paper'); } });
+    layer.appendChild(ov);
+    ov.querySelector('#lbDone').addEventListener('click', closeLabGame);
+    playSound('finale');
+    if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Trank gebraut');
+  }
+
+  const p0 = P();
+  if (!p0.f1 && !p0.f2 && !p0.f3 && !p0.decoded && Object.keys(p0.assign).length === 0) showIntro();
+  else showScene();
+}
+
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
   'Ein weiteres Teil ist als winziges ✦ unterhalb des Kalenders versteckt. Es erscheint, sobald du Türchen 5 geöffnet hast.',
@@ -4140,7 +5119,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -4256,6 +5235,7 @@ function closeMessageModal(silent=false){
   stopCatchGame();
   stopStarGame();
   stopArchiveGame();
+  stopLabGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
