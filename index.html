@@ -234,7 +234,14 @@ input[type=checkbox]{accent-color:#1fa463}
 <button id="musicToggleBtn" onclick="toggleMusic()" class="btn btn-green">▶️ Musik abspielen</button>
 <div><label for="musicVol" class="small-label">Musik <span id="musicVolLabel">30%</span></label><input type="range" id="musicVol" min="0" max="1" step=".05" value=".3" class="w-full"></div>
 <div><label for="sfxVol" class="small-label">Effekte <span id="sfxVolLabel">80%</span></label><input type="range" id="sfxVol" min="0" max="1" step=".05" value=".8" class="w-full"></div>
-<button onclick="resetCurrentProgress()" class="btn btn-danger">Fortschritt zurücksetzen</button>
+<hr class="divider">
+<div>
+<label for="resetDoorSelect" class="small-label">Einzelnes Türchen zurücksetzen</label>
+<select id="resetDoorSelect" class="field !py-2 mb-2"></select>
+<button id="resetDoorBtn" type="button" onclick="resetSelectedDoor()" class="btn btn-danger w-full">↺ Türchen zurücksetzen</button>
+<p id="resetDoorStatus" role="status" aria-live="polite" class="text-xs text-muted mt-1"></p>
+</div>
+<button onclick="resetCurrentProgress()" class="btn btn-danger">Gesamten Fortschritt zurücksetzen</button>
 </div>
 
 <div class="snow-container" id="snowContainer"><button id="thirdQrFragmentButton" type="button" onclick="revealThirdQrFragment()" class="falling-star hidden" aria-label="Herabfallenden Stern anklicken – QR-Fragment 3 entdecken" title="Ein besonderer Stern">⭐</button></div>
@@ -448,6 +455,7 @@ input[type=checkbox]{accent-color:#1fa463}
 <div id="messageSolutionWrap" class="hidden mt-3 rounded-xl box-admin p-3 text-left">
 <p class="font-bold" style="color:#6b1d27">🔐 Lösung (Admin)</p><p id="messageSolution" class="whitespace-pre-line" style="color:#3a2b25"></p>
 </div>
+<button id="resetThisDoorBtn" type="button" onclick="resetDoorFromModal()" class="hidden mt-5 text-xs underline opacity-70 hover:opacity-100" style="color:#8a5a4a">↺ Dieses Türchen zurücksetzen</button>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
@@ -674,6 +682,7 @@ async function clearCloudProgress() {
   solvedDays = [];
   solvedFragments = {};
   finalCodeUnlocked = false;
+  qr3Found = false;
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -687,14 +696,15 @@ function applyVolumes() {
   document.getElementById('musicVolLabel').textContent = Math.round(Number(musicVol.value)*100)+'%';
   document.getElementById('sfxVolLabel').textContent = Math.round(Number(sfxVol.value)*100)+'%';
 }
+const UNLOCK_EVENTS = ['pointerdown','keydown','touchstart'];
 function unlockAudio() {
   audioUnlocked = true;
   getAudioContext();
-  document.removeEventListener('click', unlockAudio);
+  UNLOCK_EVENTS.forEach(ev => document.removeEventListener(ev, unlockAudio, true));
 }
 function playTone(frequency, duration, volume, type='sine', delay=0) {
   const ctx = getAudioContext();
-  if (!ctx || !frequency) return;
+  if (!ctx || !frequency || volume <= 0) return;
   const oscillator = ctx.createOscillator();
   const gain = ctx.createGain();
   const start = ctx.currentTime + delay;
@@ -708,16 +718,120 @@ function playTone(frequency, duration, volume, type='sine', delay=0) {
   oscillator.start(start);
   oscillator.stop(start + duration + 0.03);
 }
-function playSound(sound) {
-  const volume = Number(sfxVol.value);
-  if (sound === 'success') {
-    playTone(784, .16, volume*.18, 'sine', 0);
-    playTone(1046, .24, volume*.15, 'sine', .12);
-  } else {
-    playTone(190, .18, volume*.16, 'triangle', 0);
-    playTone(145, .22, volume*.13, 'triangle', .13);
+// ---------- Soundeffekte (alles lokal per Web Audio API erzeugt) ----------
+let noiseBuffer = null;
+let lastSfxAt = 0;
+const sfxThrottle = {};
+function getNoiseBuffer(ctx) {
+  if (!noiseBuffer) {
+    const length = Math.floor(ctx.sampleRate * 1.5);
+    noiseBuffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    for (let i=0; i<length; i++) data[i] = Math.random()*2 - 1;
   }
+  return noiseBuffer;
 }
+// Gefiltertes Rauschen – für „Wusch“, Papierrascheln und Türchen-Geräusche.
+function playNoise(duration, volume, fromFreq, toFreq, delay=0, q=1.2) {
+  const ctx = getAudioContext();
+  if (!ctx || volume <= 0) return;
+  const source = ctx.createBufferSource();
+  source.buffer = getNoiseBuffer(ctx);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.Q.value = q;
+  const gain = ctx.createGain();
+  const start = ctx.currentTime + delay;
+  filter.frequency.setValueAtTime(fromFreq, start);
+  filter.frequency.exponentialRampToValueAtTime(toFreq, start + duration);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + duration*0.3);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  source.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  source.start(start);
+  source.stop(start + duration + 0.05);
+}
+// Ton mit gleitender Tonhöhe.
+function playSweep(fromFreq, toFreq, duration, volume, type='sine', delay=0) {
+  const ctx = getAudioContext();
+  if (!ctx || volume <= 0) return;
+  const oscillator = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const start = ctx.currentTime + delay;
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(fromFreq, start);
+  oscillator.frequency.exponentialRampToValueAtTime(toFreq, start + duration);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  oscillator.connect(gain); gain.connect(ctx.destination);
+  oscillator.start(start);
+  oscillator.stop(start + duration + 0.03);
+}
+function bell(freq, volume, delay=0, duration=.6) {
+  playTone(freq, duration, volume, 'sine', delay);
+  playTone(freq*2.01, duration*.6, volume*.35, 'sine', delay);
+}
+const SFX = {
+  click:     v => playTone(880, .06, v*.07, 'triangle'),
+  hover:     v => playTone(1400, .04, v*.022, 'sine'),
+  type:      v => playTone(1600 + Math.random()*500, .025, v*.025, 'square'),
+  tick:      v => playTone(1100, .05, v*.06, 'triangle'),
+  toggleOn:  v => { playTone(660, .08, v*.09, 'triangle'); playTone(990, .12, v*.09, 'triangle', .07); },
+  toggleOff: v => { playTone(990, .08, v*.09, 'triangle'); playTone(660, .12, v*.09, 'triangle', .07); },
+  door:      v => { playNoise(.45, v*.14, 350, 2600); bell(784, v*.12, .18); bell(1175, v*.1, .3, .8); },
+  doorAgain: v => { playNoise(.3, v*.09, 600, 1800); bell(988, v*.09, .1, .5); },
+  locked:    v => { playTone(150, .08, v*.25, 'square'); playTone(130, .1, v*.22, 'square', .13); playTone(98, .3, v*.13, 'triangle', .28); },
+  modalOpen: v => { playSweep(420, 900, .18, v*.06); playNoise(.2, v*.05, 600, 2400); },
+  modalClose:v => { playNoise(.22, v*.06, 2200, 500); playSweep(800, 350, .16, v*.05); },
+  hint:      v => [1319,1568,2093,2637].forEach((f,i) => playTone(f, .3, v*.06, 'sine', i*.07)),
+  correct:   v => { [523,659,784,1047].forEach((f,i) => playTone(f, .32, v*.12, 'triangle', i*.09)); bell(2093, v*.07, .4, .9); },
+  wrong:     v => { playSweep(330, 180, .28, v*.12, 'sawtooth'); playTone(150, .25, v*.1, 'triangle', .18); },
+  error:     v => { playTone(190, .18, v*.16, 'triangle'); playTone(145, .22, v*.13, 'triangle', .13); },
+  success:   v => { playTone(784, .16, v*.18, 'sine'); playTone(1046, .24, v*.15, 'sine', .12); },
+  fragment:  v => { playNoise(.5, v*.05, 3000, 7000, 0, 4); [1568,1976,2349,2637,3136].forEach((f,i) => playTone(f, .4, v*.05, 'sine', i*.06)); },
+  star:      v => { [784,988,1175,1319,1568,1760,1976,2349,2637,3136].forEach((f,i) => playTone(f, .35, v*.07, 'sine', i*.045)); bell(1568, v*.1, .5, 1.2); },
+  secret:    v => [2093,2637,3136,2637,3520].forEach((f,i) => playTone(f, .22, v*.05, 'sine', i*.08)),
+  download:  v => { playSweep(900, 160, .22, v*.14); playTone(1320, .1, v*.06, 'triangle', .2); },
+  login:     v => [392,523,659,784].forEach((f,i) => bell(f, v*.09, i*.11, .7)),
+  logout:    v => [784,659,523,392].forEach((f,i) => playTone(f, .25, v*.08, 'triangle', i*.1)),
+  reset:     v => { playNoise(.5, v*.08, 3000, 300); playSweep(900, 220, .5, v*.08, 'triangle'); },
+  save:      v => { playTone(659, .1, v*.1, 'triangle'); playTone(988, .2, v*.1, 'triangle', .09); playTone(1319, .25, v*.07, 'sine', .18); },
+  finalCode: v => {
+    const melody=[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.05],[784,1.2],[1047,1.45]];
+    melody.forEach(([f,t]) => { playTone(f, .32, v*.13, 'triangle', t); playTone(f/2, .32, v*.06, 'sine', t); });
+    [1568,2093,2637,3136].forEach((f,i) => bell(f, v*.06, 1.75+i*.08, 1));
+  }
+};
+// minGap: Mindestabstand in ms für Sounds, die sehr oft ausgelöst werden können.
+function playSound(name, minGap=0) {
+  if (!audioUnlocked) return;
+  const now = performance.now();
+  if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
+  sfxThrottle[name] = now;
+  lastSfxAt = now;
+  const volume = Number(sfxVol.value);
+  if (volume <= 0) return;
+  try { (SFX[name] || SFX.click)(volume); } catch (e) { console.warn('Sound konnte nicht abgespielt werden.', e); }
+}
+// Allgemeiner Klick-Sound für alle Buttons/Links, die keinen eigenen Sound haben.
+document.addEventListener('click', event => {
+  const el = event.target.closest('button, a, label.btn, input[type=checkbox]');
+  if (!el || el.disabled) return;
+  if (performance.now() - lastSfxAt < 60) return; // eigener Sound wurde bereits gespielt
+  if (el.matches('a[download]')) playSound('download');
+  else if (el.matches('input[type=checkbox]')) playSound(el.checked ? 'toggleOn' : 'toggleOff');
+  else playSound('click');
+});
+// Tipp-Geräusche in Textfeldern, Klick bei Auswahllisten, Ticken bei Reglern.
+document.addEventListener('input', event => {
+  const el = event.target;
+  if (el.matches('input[type=range]')) playSound('tick', 70);
+  else if (el.matches('textarea, input[type=text], input:not([type])')) playSound('type', 35);
+});
+document.addEventListener('change', event => {
+  if (event.target.matches('select')) playSound('tick');
+});
 function playMusicNote() {
   if (!musicPlaying) return;
   const frequency = winterMelody[musicNoteIndex % winterMelody.length];
@@ -733,7 +847,9 @@ function toggleMusic() {
     playMusicNote();
     musicTimer = setInterval(playMusicNote, 280);
     button.textContent = '⏸️ Musik pausieren';
+    playSound('toggleOn');
   } else {
+    playSound('toggleOff');
     musicPlaying = false;
     if (musicTimer) clearInterval(musicTimer);
     musicTimer = null;
@@ -742,8 +858,11 @@ function toggleMusic() {
 }
 function toggleSettings() {
   const panel = document.getElementById('settingsPanel');
+  const opening = panel.classList.contains('hidden');
+  if (opening) populateResetDoorSelect();
   panel.classList.toggle('hidden');
   panel.classList.toggle('flex');
+  playSound(opening ? 'modalOpen' : 'modalClose');
 }
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeThirdQrFragmentModal(); });
 
@@ -818,8 +937,10 @@ async function savePuzzle() {
     await writePuzzleToCloud(day, puzzle);
     saveData();
     renderCalendar();
+    playSound('save');
     setStatus('Türchen '+day+' wurde in Firebase gespeichert. Änderungen sind auch auf anderen Geräten verfügbar.');
   } catch (e) {
+    playSound('error');
     console.error('Cloud-Speicherung fehlgeschlagen:', e);
     setStatus('Cloud-Speicherung fehlgeschlagen: '+(e.message || e.code || 'Unbekannter Fehler')+'. Bitte prüfe die Firestore-Regeln und deine Verbindung.');
   }
@@ -834,6 +955,7 @@ async function resetPuzzleData() {
     saveData();
     loadEditorFields();
     renderCalendar();
+    playSound('reset');
     setStatus('Alle 24 Türchen wurden in Firebase auf Standard zurückgesetzt.');
   } catch (e) {
     console.error(e);
@@ -843,12 +965,14 @@ async function resetPuzzleData() {
 
 function toggleEditor() {
   editorOpen=!editorOpen;
+  playSound(editorOpen ? 'modalOpen' : 'modalClose');
   document.getElementById('editorPanel').classList.toggle('hidden',!editorOpen);
   if (editorOpen) loadEditorFields();
 }
 function togglePreview() {
   if (!isAdmin) return;
   previewMode=!previewMode;
+  playSound(previewMode ? 'toggleOn' : 'toggleOff');
   document.getElementById('adminToolbar').classList.toggle('hidden',previewMode);
   document.getElementById('editorPanel').classList.add('hidden');
   editorOpen=false;
@@ -871,6 +995,7 @@ function exportData() {
   a.download='rabsis-adventskalender-sicherung.json';
   document.body.appendChild(a);a.click();a.remove();
   URL.revokeObjectURL(url);
+  playSound('download');
   setStatus('JSON-Sicherung wurde exportiert.');
 }
 async function importData(event) {
@@ -903,12 +1028,14 @@ async function importData(event) {
       saveData();
       loadEditorFields();
       renderCalendar();
+      playSound('save');
       setStatus('JSON-Daten wurden in Firebase importiert und sind auf allen Geräten verfügbar.');
     } catch (e) {
       console.error(e);
       setStatus('Import konnte nicht in Firebase gespeichert werden: '+(e.message || e.code || 'Unbekannter Fehler'));
     }
   } catch (e) {
+    playSound('error');
     alert('Import fehlgeschlagen: '+e.message);
   } finally {
     event.target.value='';
@@ -1099,6 +1226,10 @@ async function startCloudForUser(user) {
           openedDoors = [];
           solvedDays = [];
           solvedFragments = {};
+          // Der Snapshot enthält immer den kompletten Stand – auch diese Flags
+          // werden neu ermittelt, damit zurückgesetzte Türchen korrekt verschwinden.
+          qr3Found = false;
+          finalCodeUnlocked = false;
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1151,6 +1282,7 @@ function renderCalendar() {
     door.setAttribute('tabindex','0');
     door.setAttribute('aria-label','Türchen '+day);
     door.addEventListener('click',()=>handleDoorClick(day));
+    door.addEventListener('mouseenter',()=>{ if (canHover) playSound('hover', 60); });
     door.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();handleDoorClick(day);}});
     const front=document.createElement('div');
     front.className='door-front';
@@ -1175,6 +1307,99 @@ function renderCalendar() {
       wrapper.title='Für Rabsi nicht freigegeben';
     }
   });
+  populateResetDoorSelect();
+}
+const canHover = window.matchMedia ? window.matchMedia('(hover: hover)').matches : true;
+
+// ---------- Einzelne Türchen zurücksetzen ----------
+function doorHasProgress(day) {
+  return openedDoors.includes(day) || solvedDays.includes(day) || (day === 5 && qr3Found);
+}
+function populateResetDoorSelect() {
+  const select = document.getElementById('resetDoorSelect');
+  const button = document.getElementById('resetDoorBtn');
+  if (!select || !button) return;
+  const previous = select.value;
+  select.innerHTML = '';
+  const days = [];
+  for (let day=1; day<=24; day++) if (doorHasProgress(day)) days.push(day);
+  if (!days.length) {
+    const opt = document.createElement('option');
+    opt.value = ''; opt.textContent = 'Noch kein Türchen geöffnet';
+    select.appendChild(opt);
+    select.disabled = true; button.disabled = true;
+    return;
+  }
+  days.forEach(day => {
+    const opt = document.createElement('option');
+    opt.value = day;
+    opt.textContent = 'Türchen '+day+' – '+(solvedDays.includes(day) ? 'gelöst ✓' : 'geöffnet');
+    select.appendChild(opt);
+  });
+  select.disabled = false; button.disabled = false;
+  if (days.includes(Number(previous))) select.value = previous;
+}
+async function resetSingleDoor(day) {
+  day = Number(day);
+  if (!(day >= 1 && day <= 24)) return false;
+  const extra = day === 5 ? '\n\nAchtung: Dabei werden auch die gefundenen QR-Fragmente (Stern und Fragment 4) wieder versteckt.' : '';
+  if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
+  const wasSolved = solvedDays.includes(day);
+  const wasOpened = openedDoors.includes(day);
+  const hadQr3 = qr3Found;
+  openedDoors = openedDoors.filter(d => d !== day);
+  solvedDays = solvedDays.filter(d => d !== day);
+  const oldFragment = solvedFragments[day];
+  delete solvedFragments[day];
+  if (day === 5) {
+    qr3Found = false;
+    document.getElementById('secondQrFragmentCard')?.classList.add('hidden');
+    closeThirdQrFragmentModal(true);
+  }
+  try {
+    if (currentUser && !isAdmin && !previewMode) {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
+    } else {
+      saveProgress();
+    }
+  } catch (e) {
+    // Bei Fehler lokalen Zustand wiederherstellen.
+    if (wasOpened && !openedDoors.includes(day)) openedDoors.push(day);
+    if (wasSolved && !solvedDays.includes(day)) solvedDays.push(day);
+    if (oldFragment) solvedFragments[day] = oldFragment;
+    if (day === 5) qr3Found = hadQr3;
+    renderCalendar();
+    throw e;
+  }
+  playSound('reset');
+  const door = document.getElementById('door-'+day);
+  if (door) door.classList.remove('open');
+  setTimeout(renderCalendar, 650);
+  return true;
+}
+async function resetSelectedDoor() {
+  const select = document.getElementById('resetDoorSelect');
+  const status = document.getElementById('resetDoorStatus');
+  const day = Number(select && select.value);
+  if (!day) return;
+  try {
+    if (await resetSingleDoor(day)) status.textContent = 'Türchen '+day+' wurde zurückgesetzt.';
+  } catch (e) {
+    console.error('Türchen konnte nicht zurückgesetzt werden:', e);
+    playSound('error');
+    status.textContent = 'Zurücksetzen fehlgeschlagen. Bitte prüfe deine Internetverbindung.';
+  }
+}
+async function resetDoorFromModal() {
+  const day = activePuzzleDay;
+  if (!day) return;
+  try {
+    if (await resetSingleDoor(day)) closeMessageModal(true);
+  } catch (e) {
+    console.error('Türchen konnte nicht zurückgesetzt werden:', e);
+    playSound('error');
+    alert('Das Türchen konnte nicht zurückgesetzt werden. Bitte prüfe deine Internetverbindung.');
+  }
 }
 function updateHiddenQrFragmentAccess() {
   const button=document.getElementById('hiddenQrFragmentButton');
@@ -1203,13 +1428,16 @@ function openThirdQrFragmentModal() {
   const download = modal.querySelector('a[download]');
   if (image) image.src = DAY5_QR_FRAGMENT_3_DATA;
   if (download) download.href = DAY5_QR_FRAGMENT_3_DATA;
+  if (modal.classList.contains('hidden')) playSound('modalOpen');
   modal.classList.remove('hidden');
   document.body.classList.add('modal-open');
 }
-function closeThirdQrFragmentModal() {
+function closeThirdQrFragmentModal(silent=false) {
   const modal = document.getElementById('thirdQrFragmentModal');
-  if (modal) modal.classList.add('hidden');
+  if (!modal || modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
+  if (!silent) playSound('modalClose');
 }
 async function revealThirdQrFragment() {
   if (!openedDoors.includes(5) || qr3Found) return;
@@ -1218,6 +1446,7 @@ async function revealThirdQrFragment() {
   if (button) button.classList.add('hidden');
   updateThirdQrFragmentAccess();
   saveProgress();
+  playSound('star');
   openThirdQrFragmentModal();
   if (currentUser && !isAdmin && !previewMode) {
     try {
@@ -1234,7 +1463,9 @@ function revealSecondQrFragment() {
   const card=document.getElementById('secondQrFragmentCard');
   if (card) {
     card.classList.toggle('hidden');
-    if (!card.classList.contains('hidden')) card.scrollIntoView({behavior:'smooth',block:'center'});
+    const shown = !card.classList.contains('hidden');
+    playSound(shown ? 'secret' : 'toggleOff');
+    if (shown) card.scrollIntoView({behavior:'smooth',block:'center'});
   }
 }
 
@@ -1250,7 +1481,7 @@ function handleDoorClick(day) {
   }
   if (!p.released && !adminPreview && !ignoreDate) {
     document.getElementById('earlyText').textContent='Dieses Türchen ist noch nicht freigegeben. ❤️';
-    showEarlyModal();playSound('error');return;
+    showEarlyModal();playSound('locked');return;
   }
   if (adminPreview || ignoreDate) { openDoor(day); return; }
 
@@ -1259,19 +1490,21 @@ function handleDoorClick(day) {
   if (today>=unlockDate) openDoor(day);
   else {
     document.getElementById('earlyText').textContent='Noch nicht spicken! Dieses Türchen bleibt noch zu. 🥺';
-    showEarlyModal();playSound('error');
+    showEarlyModal();playSound('locked');
   }
 }
 function openDoor(day) {
   const door=document.getElementById('door-'+day);
-  if (!openedDoors.includes(day)) {
+  const firstTime=!openedDoors.includes(day);
+  if (firstTime) {
     openedDoors.push(day);
     saveOpenedDoorToCloud(day);
   }
   if (door) door.classList.add('open');
   updateHiddenQrFragmentAccess();
   updateThirdQrFragmentAccess();
-  playSound('success');
+  populateResetDoorSelect();
+  playSound(firstTime ? 'door' : 'doorAgain');
   setTimeout(()=>showMessageModal(day),350);
 }
 function showMessageModal(day) {
@@ -1358,6 +1591,7 @@ function showMessageModal(day) {
   solutionWrap.classList.toggle('hidden',!showSolution);
   document.getElementById('messageSolution').textContent=[p.solution, p.correctAnswer ? 'Antwort: '+p.correctAnswer : '', p.explanation || ''].filter(Boolean).join('\n\n');
   setupAnswerUI(day,p);
+  document.getElementById('resetThisDoorBtn').classList.toggle('hidden', !doorHasProgress(day));
   document.getElementById('messageModal').classList.remove('hidden');
   document.body.classList.add('modal-open');
 }
@@ -1374,6 +1608,7 @@ function toggleMessageHint() {
   const hintWrap=document.getElementById('messageHintWrap');
   const showHintBtn=document.getElementById('showHintBtn');
   if (activePuzzleDay === 5) {
+    playSound(day5HintsShown < DAY5_HINTS.length ? 'hint' : 'toggleOff');
     if (hintWrap.classList.contains('hidden')) {
       day5HintsShown = Math.max(1, day5HintsShown);
       document.getElementById('messageHint').textContent = DAY5_HINTS.slice(0, day5HintsShown).map((hint, i) => (i+1)+'. '+hint).join('\n\n');
@@ -1389,6 +1624,7 @@ function toggleMessageHint() {
     return;
   }
   const isHidden=hintWrap.classList.toggle('hidden');
+  playSound(isHidden ? 'toggleOff' : 'hint');
   showHintBtn.textContent=isHidden?'💡 Hinweis anzeigen':'Hinweis ausblenden';
 }
 
@@ -1471,12 +1707,12 @@ async function submitPuzzleAnswer() {
   const p=appData.puzzles[day];
   const input=document.getElementById('puzzleAnswer');
   const feedback=document.getElementById('answerFeedback');
-  if (!input || !input.value.trim()) {feedback.textContent='Bitte gib zuerst eine Antwort ein.';feedback.className='text-sm font-bold mt-3 text-red-700';return;}
+  if (!input || !input.value.trim()) {feedback.textContent='Bitte gib zuerst eine Antwort ein.';feedback.className='text-sm font-bold mt-3 text-red-700';playSound('error');return;}
   const entered=normalizeAnswer(input.value);
   let correct=false;
   if (isAdmin) correct=entered===normalizeAnswer(p.correctAnswer);
   else if (p.answerHash) correct=(await hashAnswer(input.value))===p.answerHash;
-  if (!correct) {feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';feedback.className='text-sm font-bold mt-3 text-red-700';playSound('error');return;}
+  if (!correct) {feedback.textContent='Noch nicht ganz – versuch es noch einmal. ❤️';feedback.className='text-sm font-bold mt-3 text-red-700';playSound('wrong');return;}
   if (!solvedDays.includes(day)) solvedDays.push(day);
   const fragmentText = String(p.explanation || defaultMessages[day]?.explanation || '').trim();
   if (fragmentText) solvedFragments[day] = fragmentText;
@@ -1487,7 +1723,9 @@ async function submitPuzzleAnswer() {
   document.getElementById('submitAnswerBtn').textContent='Gelöst ✓';
   document.getElementById('playerSolution').textContent=p.explanation || p.solution || 'Gut gemacht! Du hast das Rätsel gelöst.';
   document.getElementById('playerSolutionWrap').classList.remove('hidden');
-  renderProgress(); playSound('success');
+  document.getElementById('resetThisDoorBtn').classList.remove('hidden');
+  renderProgress(); populateResetDoorSelect(); playSound('correct');
+  if (fragmentText) setTimeout(()=>playSound('fragment'), 650);
   if (currentUser && !isAdmin && !previewMode) {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).set({
@@ -1541,14 +1779,14 @@ async function submitFinalCode(event) {
   if (entered !== FINAL_CODE) {
     feedback.textContent = 'Das ist leider noch nicht der richtige Code. Schau dir deine entschlüsselten Zeichen noch einmal an. ❤️';
     feedback.className = 'text-sm font-bold mt-4 text-rose-300';
-    playSound('error');
+    playSound('wrong');
     input.select();
     return;
   }
   finalCodeUnlocked = true;
   feedback.textContent = '';
   renderFinalCodePanel();
-  playSound('success');
+  playSound('finalCode');
   if (currentUser && !isAdmin && !previewMode) {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc('finalCode').set({
@@ -1565,19 +1803,25 @@ async function submitFinalCode(event) {
   }
 }
 
-function closeMessageModal(){
-  document.getElementById('messageModal').classList.add('hidden');
+function closeMessageModal(silent=false){
+  const modal=document.getElementById('messageModal');
+  if (modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
+  if (silent!==true) playSound('modalClose');
 }
 document.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && !document.getElementById('messageModal').classList.contains('hidden')) closeMessageModal();
+  if(event.key!=='Escape') return;
+  if(!document.getElementById('messageModal').classList.contains('hidden')) closeMessageModal();
+  if(!document.getElementById('earlyModal').classList.contains('hidden')) closeEarlyModal();
 });
 function showEarlyModal(){document.getElementById('earlyModal').classList.remove('hidden');}
-function closeEarlyModal(){document.getElementById('earlyModal').classList.add('hidden');}
+function closeEarlyModal(){document.getElementById('earlyModal').classList.add('hidden');playSound('modalClose');}
 async function resetCurrentProgress() {
-  if (!confirm('Den Fortschritt für diese Ansicht wirklich zurücksetzen?')) return;
+  if (!confirm('Den gesamten Fortschritt für diese Ansicht wirklich zurücksetzen?')) return;
   try {
     await clearCloudProgress();
+    playSound('reset');
     renderCalendar();
     document.getElementById('settingsPanel').classList.add('hidden');
     document.getElementById('settingsPanel').classList.remove('flex');
@@ -1613,6 +1857,7 @@ async function updateAuthUI(user) {
   }
   isAdmin=email===ADMIN_EMAIL;
   previewMode=false;
+  playSound('login');
   login.classList.add('hidden');
   calendar.classList.remove('hidden');
   calendar.classList.add('flex');
@@ -1638,6 +1883,7 @@ async function signInWithGoogle() {
   try { await auth.signInWithPopup(googleProvider); }
   catch(e) {
     console.error(e);
+    playSound('error');
     status.textContent='Anmeldung fehlgeschlagen: '+(e.code||'unbekannt')+' – '+(e.message||'');
   } finally {button.disabled=false;}
 }
@@ -1647,9 +1893,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   applyVolumes();
   musicVol.addEventListener('input',applyVolumes);
   sfxVol.addEventListener('input',applyVolumes);
-  document.addEventListener('click',unlockAudio,{once:true});
+  UNLOCK_EVENTS.forEach(ev=>document.addEventListener(ev,unlockAudio,true));
   document.getElementById('googleLoginBtn').addEventListener('click',signInWithGoogle);
-  document.getElementById('logoutBtn').addEventListener('click',()=>auth.signOut());
+  document.getElementById('logoutBtn').addEventListener('click',()=>{playSound('logout');auth.signOut();});
   document.getElementById('finalCodeForm').addEventListener('submit',submitFinalCode);
   document.getElementById('finalCodeInput').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);});
   initEditor();
