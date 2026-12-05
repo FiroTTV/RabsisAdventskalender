@@ -1672,84 +1672,147 @@ function showMessageModal(day) {
 }
 
 // =====================================================================
-// Türchen 10: Mini-Spiel „Geschenke-Jagd“
+// Türchen 10: Mini-Spiel „Geschenke-Jagd“ (läuft im Vollbild)
 // Schlitten steuern (Finger/Maus ziehen oder ←/→ bzw. A/D), Geschenke fangen,
 // Kohle ausweichen. Ziel: CATCH_GOAL Punkte, bevor alle Leben weg sind.
 // =====================================================================
 const CATCH_GAME_DAY = 10;
 const CATCH_GOAL = 20;      // benötigte Punkte (Geschenk = 1, goldener Stern = 2)
 const CATCH_LIVES = 3;      // Kohle-Treffer, bis das Spiel verloren ist
-const CG_W = 360, CG_H = 420; // logische Spielfeldgröße
+const CG_BASE_W = 360;      // logische Spielfeldbreite
+const CG_BASE_H = 420;      // Referenzhöhe (Fallgeschwindigkeit wird daran angepasst)
 const CG_EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 let catchGame = null;
 
-function stopCatchGame() {
-  if (!catchGame) return;
-  catchGame.running = false;
-  cancelAnimationFrame(catchGame.raf);
-  window.removeEventListener('keydown', catchGame.onKeyDown);
-  window.removeEventListener('keyup', catchGame.onKeyUp);
-  window.removeEventListener('resize', catchGame.onResize);
-  catchGame = null;
-}
-
+// Startkarte im Türchen-Fenster
 function buildCatchGame(section, day) {
   const alreadySolved = solvedDays.includes(day);
   section.innerHTML = `
-    <div class="rounded-2xl overflow-hidden" style="border:3px solid #1fa463;box-shadow:0 6px 16px rgba(0,0,0,.2);background:#0b2a3d">
-      <div class="flex items-center justify-between px-3 py-2 text-sm font-bold" style="background:#0f3b2a;color:#ffe2a6">
-        <span>🎁 <span id="cgScore">0</span> / ${CATCH_GOAL}</span>
-        <span id="cgLives" aria-label="Leben"></span>
-      </div>
-      <div style="position:relative;touch-action:none">
-        <canvas id="cgCanvas" style="display:block;width:100%;aspect-ratio:${CG_W}/${CG_H};touch-action:none;cursor:pointer"></canvas>
-        <div id="cgOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.25rem;background:rgba(6,24,36,.78);color:#fff6e6"></div>
-      </div>
-    </div>
-    <p class="text-xs mt-2" style="color:#7a6450">Steuerung: Finger oder Maus auf dem Spielfeld ziehen – am Computer auch mit ← → oder A / D.</p>`;
+    <div class="rounded-2xl p-5 text-center" style="background:linear-gradient(160deg,#0b1d3a,#16405a);border:3px solid #1fa463;color:#fff6e6;box-shadow:0 6px 16px rgba(0,0,0,.2)">
+      <div style="font-size:3rem;line-height:1">🛷</div>
+      <p class="title-font" style="font-size:2.2rem;color:#ffe2a6">Geschenke-Jagd</p>
+      <p class="text-sm mt-1 leading-relaxed">Fange <strong>${CATCH_GOAL} Punkte</strong> mit dem Schlitten:<br>🎁 = 1 Punkt · 🌟 = 2 Punkte<br>🪨 Kohle kostet ein Leben – du hast ${CATCH_LIVES}.</p>
+      ${alreadySolved ? '<p class="text-xs mt-2" style="color:#9fe6bd">✓ Level schon geschafft – spiel gern nochmal!</p>' : ''}
+      <button type="button" id="cgStartBtn" class="btn btn-red mt-4 !px-6 !py-3">Spiel starten ▶</button>
+      <p class="text-xs mt-3" style="color:#cfe3ea">Das Spiel öffnet sich im Vollbild.</p>
+    </div>`;
+  section.querySelector('#cgStartBtn').addEventListener('click', () => openCatchGame(day));
+}
 
-  const canvas = section.querySelector('#cgCanvas');
+function stopCatchGame() {
+  if (!catchGame) return;
+  const g = catchGame;
+  g.running = false;
+  clearInterval(g.countdownTimer);
+  cancelAnimationFrame(g.raf);
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  window.removeEventListener('keyup', g.onKeyUp, true);
+  window.removeEventListener('resize', g.onResize);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.layer) g.layer.remove();
+  catchGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+}
+function closeCatchGame() {
+  if (!catchGame) return;
+  stopCatchGame();
+  playSound('modalClose');
+}
+
+function openCatchGame(day) {
+  stopCatchGame();
+  const layer = document.createElement('div');
+  layer.id = 'cgFullscreen';
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-modal', 'true');
+  layer.setAttribute('aria-label', 'Geschenke-Jagd');
+  layer.style.cssText = 'position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#06121c;color:#fff6e6;touch-action:none;user-select:none;-webkit-user-select:none';
+  layer.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem .9rem;padding-top:max(.6rem, env(safe-area-inset-top));background:#0f3b2a;color:#ffe2a6;font-weight:700;font-size:1.05rem;flex:0 0 auto">
+      <span>🎁 <span id="cgScore">0</span> / ${CATCH_GOAL}</span>
+      <span id="cgLives" aria-label="Leben"></span>
+      <button type="button" id="cgCloseBtn" aria-label="Spiel beenden" style="width:2.4rem;height:2.4rem;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:1.3rem;line-height:1;border:1px solid rgba(255,255,255,.25)">✕</button>
+    </div>
+    <div id="cgStage" style="position:relative;flex:1 1 auto;display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <canvas id="cgCanvas" style="display:block;touch-action:none;cursor:pointer;box-shadow:0 0 40px rgba(0,0,0,.5)"></canvas>
+      <div id="cgOverlay" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1.5rem;background:rgba(6,24,36,.72);color:#fff6e6"></div>
+    </div>`;
+  document.body.appendChild(layer);
+
+  const canvas = layer.querySelector('#cgCanvas');
   const ctx = canvas.getContext('2d');
-  const overlay = section.querySelector('#cgOverlay');
-  const scoreEl = section.querySelector('#cgScore');
-  const livesEl = section.querySelector('#cgLives');
+  const stage = layer.querySelector('#cgStage');
+  const overlay = layer.querySelector('#cgOverlay');
+  const scoreEl = layer.querySelector('#cgScore');
+  const livesEl = layer.querySelector('#cgLives');
 
   const g = {
-    running:false, raf:0, last:0, t:0,
+    layer, running:false, raf:0, last:0, t:0, countdownTimer:0,
+    W:CG_BASE_W, H:CG_BASE_H,
     score:0, lives:CATCH_LIVES,
-    px:CG_W/2, targetX:null, keyDir:0,
-    items:[], popups:[], spawnIn:.6, flash:0, shake:0,
-    snow:Array.from({length:40}, () => ({x:Math.random()*CG_W, y:Math.random()*CG_H, r:.6+Math.random()*1.6, s:15+Math.random()*25}))
+    px:CG_BASE_W/2, targetX:null, keyDir:0,
+    items:[], popups:[], spawnIn:.6, flash:0, shake:0, snow:[]
   };
   catchGame = g;
 
+  // Echtes Vollbild anfordern (wo möglich). Auf dem iPhone, das kein Element-Vollbild
+  // kennt, füllt die Ebene trotzdem den ganzen Bildschirm.
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  // Spielfeld an den Bildschirm anpassen: Breite fix, Höhe passt sich dem Format an.
   function resize() {
-    // clientWidth statt getBoundingClientRect: Die Öffnen-Animation des Fensters
-    // skaliert kurz, das würde sonst eine zu kleine (unscharfe) Auflösung ergeben.
-    const width = canvas.clientWidth || CG_W;
+    const availW = stage.clientWidth || window.innerWidth;
+    const availH = stage.clientHeight || window.innerHeight;
+    g.W = CG_BASE_W;
+    g.H = Math.round(Math.max(CG_BASE_H, Math.min(760, CG_BASE_W * availH / availW)));
+    const scale = Math.min(availW / g.W, availH / g.H);
+    const cssW = Math.floor(g.W * scale), cssH = Math.floor(g.H * scale);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(width * dpr));
-    canvas.height = Math.max(1, Math.round(width * CG_H / CG_W * dpr));
-    ctx.setTransform(canvas.width / CG_W, 0, 0, canvas.height / CG_H, 0, 0);
+    canvas.width = Math.max(1, Math.round(cssW * dpr));
+    canvas.height = Math.max(1, Math.round(cssH * dpr));
+    ctx.setTransform(canvas.width / g.W, 0, 0, canvas.height / g.H, 0, 0);
+    if (!g.snow.length) g.snow = Array.from({length:55}, () => ({x:Math.random()*g.W, y:Math.random()*g.H, r:.6+Math.random()*1.6, s:15+Math.random()*25}));
+    g.px = Math.max(26, Math.min(g.W - 26, g.px));
     draw();
   }
   function updateHud() {
     scoreEl.textContent = Math.min(g.score, CATCH_GOAL);
-    livesEl.textContent = '❤️'.repeat(Math.max(g.lives,0)) + '🖤'.repeat(CATCH_LIVES - Math.max(g.lives,0));
+    const l = Math.max(g.lives, 0);
+    livesEl.textContent = '❤️'.repeat(l) + '🖤'.repeat(CATCH_LIVES - l);
   }
-  function showOverlay(html, buttonText, onClick) {
-    overlay.innerHTML = html + (buttonText ? `<button type="button" class="btn btn-red mt-4 !px-6">${buttonText}</button>` : '');
-    overlay.classList.remove('hidden');
+  function showOverlay(html, buttons=[]) {
+    overlay.innerHTML = html + (buttons.length ? '<div style="display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem">' +
+      buttons.map((b,i) => `<button type="button" data-i="${i}" class="btn ${b.cls || 'btn-red'} !px-6 !py-3">${b.text}</button>`).join('') + '</div>' : '');
     overlay.style.display = 'flex';
-    const btn = overlay.querySelector('button');
-    if (btn) btn.addEventListener('click', onClick);
+    overlay.querySelectorAll('button[data-i]').forEach(btn => btn.addEventListener('click', () => buttons[Number(btn.dataset.i)].onClick()));
   }
   function hideOverlay() { overlay.style.display = 'none'; }
 
-  function startGame() {
+  function resetRound() {
     g.score = 0; g.lives = CATCH_LIVES; g.t = 0; g.items = []; g.popups = [];
-    g.spawnIn = .6; g.px = CG_W/2; g.targetX = null; g.flash = 0; g.shake = 0;
-    updateHud(); hideOverlay();
+    g.spawnIn = .6; g.px = g.W/2; g.targetX = null; g.keyDir = 0; g.flash = 0; g.shake = 0;
+    updateHud(); draw();
+  }
+  // 3-2-1-Countdown, damit man sich nach dem Wechsel ins Vollbild orientieren kann.
+  function startWithCountdown() {
+    resetRound();
+    clearInterval(g.countdownTimer);
+    let n = 3;
+    const show = () => showOverlay(`<div class="title-font" style="font-size:5rem;color:#ffe2a6;line-height:1">${n}</div><p class="text-sm mt-2">Mach dich bereit …</p>`);
+    show(); playSound('tick');
+    g.countdownTimer = setInterval(() => {
+      n--;
+      if (n > 0) { show(); playSound('tick'); }
+      else { clearInterval(g.countdownTimer); startGame(); }
+    }, 750);
+  }
+  function startGame() {
+    hideOverlay();
     playSound('toggleOn');
     g.running = true;
     g.last = performance.now();
@@ -1760,20 +1823,21 @@ function buildCatchGame(section, day) {
     g.running = false;
     cancelAnimationFrame(g.raf);
     draw();
+    const back = {text:'Zurück zum Türchen', cls:'btn-gold', onClick:closeCatchGame};
     if (won) {
       const firstWin = !solvedDays.includes(day);
-      showOverlay(`<div style="font-size:3rem">🎉</div>
-        <p class="title-font text-4xl" style="color:#ffe2a6">Geschafft!</p>
-        <p class="text-sm mt-2">${firstWin ? 'Du hast alle Geschenke gerettet und das Textfragment freigeschaltet! ❤️' : 'Wieder geschafft – du bist ein echter Profi! ❤️'}</p>`,
-        'Nochmal spielen', startGame);
+      showOverlay(`<div style="font-size:3.5rem">🎉</div>
+        <p class="title-font" style="font-size:3rem;color:#ffe2a6">Geschafft!</p>
+        <p class="mt-2" style="max-width:22rem">${firstWin ? 'Du hast alle Geschenke gerettet und das Textfragment freigeschaltet! ❤️' : 'Wieder geschafft – du bist ein echter Profi! ❤️'}</p>`,
+        [back, {text:'Nochmal spielen', onClick:startWithCountdown}]);
       if (firstWin) completePuzzle(day, 'Level geschafft (' + g.score + ' Punkte)');
       else playSound('correct');
     } else {
       playSound('gameOver');
-      showOverlay(`<div style="font-size:3rem">🪨</div>
-        <p class="font-bold text-xl" style="color:#ffe2a6">Oh nein, zu viel Kohle!</p>
-        <p class="text-sm mt-2">Du hattest ${g.score} von ${CATCH_GOAL} Punkten. Versuch es gleich nochmal – du schaffst das! ❤️</p>`,
-        'Nochmal versuchen', startGame);
+      showOverlay(`<div style="font-size:3.5rem">🪨</div>
+        <p class="font-bold" style="font-size:1.5rem;color:#ffe2a6">Oh nein, zu viel Kohle!</p>
+        <p class="mt-2" style="max-width:22rem">Du hattest ${g.score} von ${CATCH_GOAL} Punkten. Versuch es gleich nochmal – du schaffst das! ❤️</p>`,
+        [{text:'Nochmal versuchen', onClick:startWithCountdown}, back]);
     }
   }
 
@@ -1782,8 +1846,9 @@ function buildCatchGame(section, day) {
     const coalChance = Math.min(.26 + t*.0045, .42);
     const r = Math.random();
     const type = r < .07 ? 'star' : (r < .07 + coalChance ? 'coal' : 'gift');
-    const speed = Math.min(115 + t*4.2, 270) * (0.85 + Math.random()*.35);
-    g.items.push({x:24 + Math.random()*(CG_W-48), y:-24, vy:speed, type, size:type==='coal'?28:30, rot:Math.random()*Math.PI*2, vr:(Math.random()-.5)*2});
+    // Fallgeschwindigkeit an die Spielfeldhöhe anpassen, damit die Fallzeit überall gleich bleibt.
+    const speed = Math.min(115 + t*4.2, 270) * (0.85 + Math.random()*.35) * (g.H / CG_BASE_H);
+    g.items.push({x:24 + Math.random()*(g.W-48), y:-24, vy:speed, type, size:type==='coal'?28:30, rot:Math.random()*Math.PI*2, vr:(Math.random()-.5)*2});
   }
 
   function loop(now) {
@@ -1792,24 +1857,20 @@ function buildCatchGame(section, day) {
     g.last = now;
     g.t += dt;
 
-    // Spieler bewegen
-    const speed = 340;
-    if (g.keyDir) { g.px += g.keyDir * speed * dt; g.targetX = null; }
+    if (g.keyDir) { g.px += g.keyDir * 340 * dt; g.targetX = null; }
     else if (g.targetX !== null) {
       const diff = g.targetX - g.px;
       g.px += Math.sign(diff) * Math.min(Math.abs(diff), 520 * dt);
     }
-    g.px = Math.max(26, Math.min(CG_W - 26, g.px));
+    g.px = Math.max(26, Math.min(g.W - 26, g.px));
 
-    // Neue Gegenstände
     g.spawnIn -= dt;
     if (g.spawnIn <= 0) {
       spawnItem();
       g.spawnIn = Math.max(.95 - g.t*.012, .42) * (0.75 + Math.random()*.5);
     }
 
-    // Gegenstände bewegen & Kollision
-    const py = CG_H - 46, halfW = 30;
+    const py = g.H - 46, halfW = 30;
     for (let i = g.items.length - 1; i >= 0; i--) {
       const it = g.items[i];
       it.y += it.vy * dt;
@@ -1830,7 +1891,7 @@ function buildCatchGame(section, day) {
         updateHud();
         if (g.score >= CATCH_GOAL) { endGame(true); return; }
         if (g.lives <= 0) { endGame(false); return; }
-      } else if (it.y > CG_H + 30) {
+      } else if (it.y > g.H + 30) {
         g.items.splice(i, 1);
       }
     }
@@ -1838,7 +1899,7 @@ function buildCatchGame(section, day) {
     g.popups = g.popups.filter(p => p.life > 0);
     g.flash = Math.max(0, g.flash - dt);
     g.shake = Math.max(0, g.shake - dt);
-    g.snow.forEach(s => { s.y += s.s*dt; if (s.y > CG_H) { s.y = -4; s.x = Math.random()*CG_W; } });
+    g.snow.forEach(s => { s.y += s.s*dt; if (s.y > g.H) { s.y = -4; s.x = Math.random()*g.W; } });
 
     draw();
     g.raf = requestAnimationFrame(loop);
@@ -1855,28 +1916,22 @@ function buildCatchGame(section, day) {
     ctx.restore();
   }
   function draw() {
+    const W = g.W, H = g.H;
     ctx.save();
     if (g.shake > 0) ctx.translate((Math.random()-.5)*8*g.shake/.3, 0);
-    // Himmel
-    const sky = ctx.createLinearGradient(0, 0, 0, CG_H);
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#0b1d3a'); sky.addColorStop(1, '#16405a');
-    ctx.fillStyle = sky; ctx.fillRect(-10, 0, CG_W+20, CG_H);
-    // Mond
+    ctx.fillStyle = sky; ctx.fillRect(-10, 0, W+20, H);
     ctx.fillStyle = 'rgba(255,240,200,.9)';
-    ctx.beginPath(); ctx.arc(CG_W-50, 50, 18, 0, Math.PI*2); ctx.fill();
-    // Schnee
+    ctx.beginPath(); ctx.arc(W-50, 50, 18, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.7)';
     g.snow.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill(); });
-    // Boden
     ctx.fillStyle = '#eef6ff';
-    ctx.beginPath(); ctx.moveTo(-10, CG_H-22);
-    ctx.quadraticCurveTo(CG_W/2, CG_H-34, CG_W+10, CG_H-22);
-    ctx.lineTo(CG_W+10, CG_H); ctx.lineTo(-10, CG_H); ctx.fill();
-    // Gegenstände
+    ctx.beginPath(); ctx.moveTo(-10, H-22);
+    ctx.quadraticCurveTo(W/2, H-34, W+10, H-22);
+    ctx.lineTo(W+10, H); ctx.lineTo(-10, H); ctx.fill();
     g.items.forEach(it => drawEmoji(it.type==='coal' ? '🪨' : it.type==='star' ? '🌟' : '🎁', it.x, it.y, it.size, it.type==='gift' ? 0 : it.rot));
-    // Schlitten
-    drawEmoji('🛷', g.px, CG_H-46, 46);
-    // Punkte-Popups
+    drawEmoji('🛷', g.px, H-46, 46);
     g.popups.forEach(p => {
       ctx.globalAlpha = Math.max(0, p.life/.9);
       ctx.fillStyle = p.text.startsWith('+') ? '#ffe27a' : '#ff8a9a';
@@ -1885,20 +1940,28 @@ function buildCatchGame(section, day) {
       ctx.fillText(p.text, p.x, p.y);
       ctx.globalAlpha = 1;
     });
-    // Rotes Aufblitzen bei Kohle
-    if (g.flash > 0) { ctx.fillStyle = `rgba(226,58,78,${g.flash})`; ctx.fillRect(-10, 0, CG_W+20, CG_H); }
+    if (g.flash > 0) { ctx.fillStyle = `rgba(226,58,78,${g.flash})`; ctx.fillRect(-10, 0, W+20, H); }
     ctx.restore();
   }
 
-  // Steuerung: Finger/Maus
+  // Steuerung: Finger/Maus – überall auf der Spielfläche (auch neben dem Spielfeld).
   function pointerToX(e) {
     const rect = canvas.getBoundingClientRect();
-    return (e.clientX - rect.left) / rect.width * CG_W;
+    return (e.clientX - rect.left) / rect.width * g.W;
   }
-  canvas.addEventListener('pointerdown', e => { if (!g.running) return; e.preventDefault(); g.targetX = pointerToX(e); canvas.setPointerCapture?.(e.pointerId); });
-  canvas.addEventListener('pointermove', e => { if (!g.running) return; if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) g.targetX = pointerToX(e); });
-  // Steuerung: Tastatur
+  stage.addEventListener('pointerdown', e => {
+    if (!g.running) return;
+    e.preventDefault();
+    g.targetX = pointerToX(e);
+    stage.setPointerCapture?.(e.pointerId);
+  });
+  stage.addEventListener('pointermove', e => {
+    if (!g.running) return;
+    if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) g.targetX = pointerToX(e);
+  });
+  // Steuerung: Tastatur. Escape beendet nur das Spiel, nicht das Türchen-Fenster.
   g.onKeyDown = e => {
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeCatchGame(); return; }
     if (!g.running) return;
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { g.keyDir = -1; e.preventDefault(); }
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { g.keyDir = 1; e.preventDefault(); }
@@ -1907,18 +1970,25 @@ function buildCatchGame(section, day) {
     if ((e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') && g.keyDir === -1) g.keyDir = 0;
     if ((e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && g.keyDir === 1) g.keyDir = 0;
   };
-  g.onResize = resize;
-  window.addEventListener('keydown', g.onKeyDown);
-  window.addEventListener('keyup', g.onKeyUp);
+  g.onResize = () => requestAnimationFrame(resize);
+  // Verlässt man das echte Vollbild (z. B. mit Esc), wird auch das Spiel beendet.
+  let wasFullscreen = false;
+  g.onFsChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl === layer) wasFullscreen = true;
+    else if (wasFullscreen && catchGame === g) closeCatchGame();
+    g.onResize();
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  window.addEventListener('keyup', g.onKeyUp, true);
   window.addEventListener('resize', g.onResize);
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+  layer.querySelector('#cgCloseBtn').addEventListener('click', closeCatchGame);
 
   updateHud();
-  requestAnimationFrame(resize);
-  showOverlay(`<div style="font-size:3rem">🛷</div>
-    <p class="title-font text-4xl" style="color:#ffe2a6">Geschenke-Jagd</p>
-    <p class="text-sm mt-2 leading-relaxed">Fange <strong>${CATCH_GOAL} Punkte</strong> mit dem Schlitten:<br>🎁 = 1 Punkt · 🌟 = 2 Punkte<br>🪨 Kohle kostet ein Leben – du hast ${CATCH_LIVES}.</p>
-    ${alreadySolved ? '<p class="text-xs mt-2" style="color:#9fe6bd">✓ Level schon geschafft – spiel gern nochmal!</p>' : ''}`,
-    'Spiel starten ▶', startGame);
+  resize();
+  requestAnimationFrame(() => { resize(); startWithCountdown(); });
 }
 
 const DAY5_HINTS = [
