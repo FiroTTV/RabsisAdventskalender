@@ -526,7 +526,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 6:{emoji:"🎅",text:"Einen schönen Nikolaustag! ❤️\n\nHeute gibt es ausnahmsweise kein Rätsel und keine geheime Botschaft, die du entschlüsseln musst.\n\nHeute steht einfach eine kleine Überraschung für dich im Mittelpunkt.\n\nDer Nikolaustag ist schließlich dafür da, anderen eine Freude zu machen. Deshalb habe ich mir etwas für dich überlegt und hoffe, dass ich dir damit ein Lächeln ins Gesicht zaubern kann.\n\nGenieß den Tag und lass dich ein bisschen überraschen!\n\nIch wünsche dir einen wunderschönen Nikolaustag! ❤️",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 // Türchen 7: interaktives Rätsel „Die vier verlorenen Sternbilder“ (Spiel weiter unten, STAR_GAME_DAY).
 7:{emoji:"🧭",text:"Die vier verlorenen Sternbilder ✨\n\nIn dieser Nacht stimmt etwas mit dem Himmel nicht. Eine alte Sternenkarte und ein Fernglas sollen dir helfen, das Verlorene wiederzufinden.",hint:"Zuerst die Karte: Vergleiche die Koordinaten der Orte mit den Hinweisen – in welche Richtung wird die erste Zahl größer, in welche die zweite? Danach am Himmel: Die Zahlen in den Vorlagen zeigen dir die Reihenfolge der Sterne. Tippe ein Sternbild in der Leiste an, um es zu suchen.",solution:"Kompass: Norden nach oben, Osten nach rechts (erste Koordinate wächst nach Osten, zweite nach Norden). Danach alle 4 × 7 Sterne in der Reihenfolge der Vorlagen finden.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Er trägt den Wert der Himmelsrichtungen des Kompasses."},
-8:{emoji:"🎶",text:"Deine Stimme ist mein Lieblingsgeräusch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+// Türchen 8: Escape-Room „Das verschlossene Archiv“ (Spiel weiter unten, ARCHIVE_DAY).
+8:{emoji:"🗄️",text:"Das verschlossene Archiv 🕯️\n\nTief im Haus liegt ein altes Archiv. Vier Schubladen, ein großes Hauptfach – und jede Mechanik hütet ein eigenes Geheimnis. Sammle die Hinweise, kombiniere sie und öffne das letzte Schloss.",hint:"Schublade I und II kannst du in beliebiger Reihenfolge lösen. Ihre Notizen öffnen gemeinsam das Siegel der dritten Schublade, das Muster der dritten öffnet die vierte. Alle Notizen findest du jederzeit oben unter 📜.",solution:"I: 6743 · II: Scheibe auf Verschiebung 7 (H unter A) · Siegel: ☾ + 7 · III: Formen so legen, dass ☾ ✦ ❄ erscheint · Symbolschloss: ☾ ✦ ❄ · IV: MITTERNACHT · Hauptschloss: 3452",answerMode:"text",correctAnswer:"",choices:[],explanation:"Beim Herzen musst du anders vorgehen: Betrachte es als das Zeichen der Liebe."},
 9:{emoji:"🌹",text:"Du bist wunderschön, von innen und von außen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 // Türchen 10: Mini-Spiel „Geschenke-Jagd“. Das Textfragment (explanation) wird
 // freigeschaltet, sobald das Level geschafft ist. Der Türchentext kann im Admin-Editor angepasst werden.
@@ -602,6 +603,8 @@ let finalCodeUnlocked = false;
 let qr3Found = false;
 // Spielstand Türchen 7 (Kompass + gefundene Sterne je Sternbild)
 let day7Progress = {compass:false, found:{fox:0, swan:0, crown:0, key:0}};
+// Spielstand Türchen 8 (Archiv: Schubladen, Schlösser, Hauptfach)
+let day8Progress = {d1:false, d2:false, s3:false, d3:false, s4:false, d4:false, main:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -643,6 +646,7 @@ function loadProgress() {
     solvedDays = [];
     solvedFragments = {};
     day7Progress = defaultDay7Progress();
+    day8Progress = defaultDay8Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -652,15 +656,16 @@ function loadProgress() {
     finalCodeUnlocked = saved.finalCodeUnlocked === true;
     qr3Found = saved.qr3Found === true;
     day7Progress = sanitizeDay7(saved.day7);
+    day8Progress = sanitizeDay8(saved.day8);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -688,6 +693,7 @@ async function clearCloudProgress() {
     finalCodeUnlocked = false;
     qr3Found = false;
     day7Progress = defaultDay7Progress();
+    day8Progress = defaultDay8Progress();
     saveProgress();
     return;
   }
@@ -702,6 +708,7 @@ async function clearCloudProgress() {
   finalCodeUnlocked = false;
   qr3Found = false;
   day7Progress = defaultDay7Progress();
+  day8Progress = defaultDay8Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -823,6 +830,12 @@ const SFX = {
   constellationDone: v => { [784,988,1175,1568,1976].forEach((f,i) => bell(f, v*.07, i*.09, 1.2)); playNoise(1.2, v*.035, 2000, 8000, 0, 3); },
   compassDone: v => { [523,659,784,1047].forEach((f,i) => bell(f, v*.08, i*.13, 1.3)); playNoise(.9, v*.03, 1500, 6000, .2, 3); },
   finale:    v => { [262,330,392,523,659].forEach(f => playTone(f, 3, v*.045, 'sine')); [1047,1319,1568,2093,2637].forEach((f,i) => bell(f, v*.06, .5+i*.2, 1.8)); },
+  gear:      v => { playTone(2200 + Math.random()*300, .025, v*.05, 'square'); playNoise(.03, v*.05, 3000, 1500, 0, 3); },
+  drawer:    v => { playNoise(.45, v*.12, 500, 160, 0, .9); playTone(90, .2, v*.08, 'triangle', .3); },
+  paper:     v => { playNoise(.28, v*.07, 5000, 2500, 0, .8); playNoise(.18, v*.05, 3500, 6000, .12, .8); },
+  unlock:    v => { playTone(1320, .06, v*.1, 'square'); playTone(880, .09, v*.1, 'square', .07); playNoise(.12, v*.12, 2500, 600, .02, 2); [784,988,1319].forEach((f,i) => bell(f, v*.06, .25+i*.1, .9)); },
+  placePiece:v => { playTone(180, .08, v*.12, 'triangle'); playNoise(.06, v*.08, 1200, 400, 0, 1.5); },
+  archiveOpen: v => { playTone(70, .5, v*.16, 'triangle'); playNoise(1.4, v*.14, 300, 120, 0, .7); [523,659,784,1047,1319].forEach((f,i) => bell(f, v*.06, .8+i*.15, 1.6)); },
   save:      v => { playTone(659, .1, v*.1, 'triangle'); playTone(988, .2, v*.1, 'triangle', .09); playTone(1319, .25, v*.07, 'sine', .18); },
   finalCode: v => {
     const melody=[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.05],[784,1.2],[1047,1.45]];
@@ -834,6 +847,7 @@ const SFX = {
 function playSound(name, minGap=0) {
   if (!audioUnlocked) return;
   if (starGame && starGame.muted) return; // Ton im Sternbild-Rätsel ausgeschaltet
+  if (archiveGame && archiveGame.muted) return; // Ton im Archiv ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1118,7 +1132,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 10 ? 3 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 10 ? 3 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1135,7 +1149,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 10 ? 3 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 10 ? 3 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1160,9 +1174,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7 und 10 werden bei veralteter
+  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8 und 10 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[10,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[10,3]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1244,15 +1258,16 @@ async function startCloudForUser(user) {
             5: {answerHash:'070dd5554c460a52e6f37d6483ce21a2bebe1a1994e812f112c0e3f3a7a11216'},
             6: {answerHash:''},
             7: {answerHash:''},
+            8: {answerHash:''},
             10: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,10].forEach(day => {
+          [1,2,3,4,5,6,7,8,10].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 10 ? 3 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 10) && publishedVersion < requiredVersion);
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 10 ? 3 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 10) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1284,6 +1299,7 @@ async function startCloudForUser(user) {
           qr3Found = false;
           finalCodeUnlocked = false;
           day7Progress = defaultDay7Progress();
+          day8Progress = defaultDay8Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1292,6 +1308,7 @@ async function startCloudForUser(user) {
               if (doc.data().opened === true) openedDoors.push(day);
               if (day === 5 && doc.data().qr3Found === true) qr3Found = true;
               if (day === 7 && doc.data().day7) day7Progress = sanitizeDay7(doc.data().day7);
+              if (day === 8 && doc.data().day8) day8Progress = sanitizeDay8(doc.data().day8);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1398,12 +1415,14 @@ async function resetSingleDoor(day) {
   day = Number(day);
   if (!(day >= 1 && day <= 24)) return false;
   const extra = day === 5 ? '\n\nAchtung: Dabei werden auch die gefundenen QR-Fragmente (Stern und Fragment 4) wieder versteckt.'
-    : day === 7 ? '\n\nAchtung: Auch die Kompass-Ausrichtung und alle gefundenen Sterne werden zurückgesetzt.' : '';
+    : day === 7 ? '\n\nAchtung: Auch die Kompass-Ausrichtung und alle gefundenen Sterne werden zurückgesetzt.'
+    : day === 8 ? '\n\nAchtung: Alle Schubladen, Schlösser und das Hauptfach des Archivs werden wieder verschlossen.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
   const hadQr3 = qr3Found;
   const oldDay7 = day7Progress;
+  const oldDay8 = day8Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1414,6 +1433,7 @@ async function resetSingleDoor(day) {
     closeThirdQrFragmentModal(true);
   }
   if (day === 7) day7Progress = defaultDay7Progress();
+  if (day === 8) day8Progress = defaultDay8Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1427,6 +1447,7 @@ async function resetSingleDoor(day) {
     if (oldFragment) solvedFragments[day] = oldFragment;
     if (day === 5) qr3Found = hadQr3;
     if (day === 7) day7Progress = oldDay7;
+    if (day === 8) day8Progress = oldDay8;
     renderCalendar();
     throw e;
   }
@@ -1666,6 +1687,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',starSection);
     buildStarGameCard(starSection, day);
   }
+  // Türchen 8: Archiv (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopArchiveGame();
+  const oldArchiveCard=document.getElementById('day8Game');
+  if (oldArchiveCard) oldArchiveCard.remove();
+  if (day===ARCHIVE_DAY) {
+    const archiveSection=document.createElement('section');
+    archiveSection.id='day8Game';
+    archiveSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',archiveSection);
+    buildArchiveCard(archiveSection, day);
+  }
   // Türchen 10: Mini-Spiel einbauen.
   stopCatchGame();
   const oldGame=document.getElementById('day10Game');
@@ -1678,7 +1710,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===10);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===10);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -2974,6 +3006,1033 @@ function openStarGame(day) {
   else showSky(false);
 }
 
+// =====================================================================
+// Türchen 8: „Das verschlossene Archiv“ – Escape-Room (läuft im Vollbild)
+// Schublade I  „Das Zahlenwerk“        – Zahlenräder + Logikrätsel      (frei)
+// Schublade II „Die Geheimschrift“      – Chiffrierscheibe (Caesar)       (frei)
+// Schublade III „Das Formenarchiv“      – Siegel (Hinweis I + II), dann Legespiel
+// Schublade IV „Die Buchstabenordnung“  – Symbolschloss (Hinweis III), dann Buchstaben ordnen
+// Hauptfach                             – Zahlenschloss aus allen vier Hinweisen
+// Spielstand in Firebase: users/{uid}/progress/8 → Feld „day8“ (Admin/Vorschau: lokal)
+// =====================================================================
+const ARCHIVE_DAY = 8;
+const AR_FRAGMENT_FALLBACK = '[PLATZHALTER: Textfragment für Türchen 8]';
+const AR_SYMBOLS = ['☀','☾','✦','❄','♛','⚓','❦','⚜'];
+const AR = {
+  code1: [6, 7, 4, 3],                 // Zahlenwerk
+  cipherKey: 7,                        // Verschiebung der Geheimschrift
+  plain: 'ARCHIV DAS SIEGEL TRAEGT DEN MOND',
+  seal: {symbol: '☾', number: 7},      // Siegel der dritten Schublade (Mond aus II, größte Ziffer aus I)
+  lock4: ['☾', '✦', '❄'],              // Muster des Formenarchivs
+  word: 'MITTERNACHT',                 // Buchstabenordnung
+  scramble: 'TNMICHRATTE',
+  main: [3, 4, 5, 2]                   // Hauptschloss
+};
+const AR_DRAWERS = [
+  {id:'d1', roman:'I',   name:'Das Zahlenwerk'},
+  {id:'d2', roman:'II',  name:'Die Geheimschrift'},
+  {id:'d3', roman:'III', name:'Das Formenarchiv'},
+  {id:'d4', roman:'IV',  name:'Die Buchstabenordnung'}
+];
+const AR_NOTES = {
+  d1: {title:'Notiz I – aus dem Zahlenwerk', text:'Das Zahlenwerk zeigt <b>6 · 7 · 4 · 3</b>.<br>Das Siegel des Formenarchivs verlangt die <b>größte</b> dieser Ziffern.<br><i>Für das Hauptschloss:</i> Die erste Ziffer ist die <b>kleinste</b> von ihnen.'},
+  d2: {title:'Notiz II – aus der Geheimschrift', text:'Entschlüsselt: <b>ARCHIV · DAS SIEGEL TRÄGT DEN MOND</b> ☾<br><i>Für das Hauptschloss:</i> Die zweite Ziffer ist die Anzahl der Buchstaben des Siegelzeichens.'},
+  d3: {title:'Notiz III – aus dem Formenarchiv', text:'Das Muster zeigt drei Zeichen: <b>☾ ✦ ❄</b> – sie öffnen das Schloss der Buchstabenordnung.<br><i>Für das Hauptschloss:</i> Die dritte Ziffer ist die Anzahl der Formen, aus denen das Muster besteht.'},
+  d4: {title:'Notiz IV – aus der Buchstabenordnung', text:'Das Wort lautet <b>MITTERNACHT</b>.<br><i>Für das Hauptschloss:</i> Die vierte Ziffer ist die letzte Stelle der Glockenschläge um Mitternacht.'}
+};
+const AR_FINAL_TEXT = 'Mit einem tiefen, metallischen Klicken gibt das Hauptschloss nach. Langsam gleitet das große Fach heraus. Darin liegt ein vergilbter Umschlag, verschlossen mit goldenem Wachs. Als du ihn öffnest, erkennst du eine vertraute Handschrift – und das nächste Stück der Wahrheit.';
+// Formenarchiv: 5×5-Brett, fünf Formen mit ihren Zielfeldern (x, y)
+const AR_PIECES = [
+  {id:'P',  cells:[[0,0],[0,1],[0,2],[1,0],[1,1]], color:'#8a5a32', start:1},
+  {id:'V',  cells:[[2,0],[3,0],[4,0],[4,1],[4,2]], color:'#7a4e2b', start:3},
+  {id:'U',  cells:[[2,1],[2,3],[3,1],[3,2],[3,3]], color:'#94633a', start:2},
+  {id:'W',  cells:[[0,3],[0,4],[1,2],[1,3],[2,2]], color:'#6f4626', start:1},
+  {id:'L5', cells:[[1,4],[2,4],[3,4],[4,3],[4,4]], color:'#855631', start:2}
+];
+
+let archiveGame = null;
+
+function defaultDay8Progress() { return {d1:false, d2:false, s3:false, d3:false, s4:false, d4:false, main:false}; }
+function sanitizeDay8(d) {
+  const p = defaultDay8Progress();
+  if (d && typeof d === 'object') Object.keys(p).forEach(k => { p[k] = d[k] === true; });
+  return p;
+}
+async function saveDay8Progress() {
+  const data = {...day8Progress};
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(ARCHIVE_DAY))
+        .set({opened:true, day8:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    } catch (e) {
+      console.error('Spielstand von Türchen 8 konnte nicht gespeichert werden:', e);
+      if (archiveGame) archiveGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
+    }
+  } else {
+    saveProgress();
+  }
+}
+function arFragmentText() {
+  const t = String(appData.puzzles[ARCHIVE_DAY]?.explanation || defaultMessages[ARCHIVE_DAY]?.explanation || '').trim();
+  return t || AR_FRAGMENT_FALLBACK;
+}
+
+function ensureArchiveStyles() {
+  if (document.getElementById('arStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'arStyles';
+  st.textContent = `
+#arLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;color:#f1e4c8;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 50% 18%,#3b2515 0%,#1d120a 55%,#0b0604 100%)}
+#arLayer button{font-family:inherit;cursor:pointer}
+#arLayer::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 70px),repeating-linear-gradient(0deg,rgba(255,220,160,.025) 0 1px,transparent 1px 9px)}
+.ar-head{position:relative;z-index:3;display:flex;align-items:center;gap:.5rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(12,7,3,.88);border-bottom:1px solid rgba(214,170,90,.3);flex:0 0 auto}
+.ar-title{font-family:'Playfair Display',serif;font-style:italic;color:#e8c47c;font-size:clamp(1rem,2.4vmin,1.45rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-iconbtn{height:2.4rem;min-width:2.4rem;padding:0 .6rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(214,170,90,.4);color:#f1e4c8;font-size:1rem;line-height:1;flex:0 0 auto;white-space:nowrap}
+.ar-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
+.ar-dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ar-candle{position:absolute;top:calc(env(safe-area-inset-top) + 5.5rem);width:clamp(14px,2.2vw,22px);height:clamp(60px,10vh,110px);border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#d9c9a6,#f6ecd2 45%,#c8b48c);z-index:1;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.ar-candle::before{content:'';position:absolute;left:50%;top:-26px;width:12px;height:24px;transform:translateX(-50%);border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 70%,#fff6d0 0%,#ffcb5c 40%,rgba(255,120,30,.0) 75%);animation:arFlame 2.4s ease-in-out infinite}
+.ar-candle::after{content:'';position:absolute;left:50%;top:-90px;width:240px;height:240px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.22),rgba(255,160,60,0) 65%);animation:arGlow 3.2s ease-in-out infinite}
+@keyframes arFlame{0%,100%{transform:translateX(-50%) scale(1,1)}30%{transform:translateX(-52%) scale(.92,1.08)}60%{transform:translateX(-48%) scale(1.05,.95)}}
+@keyframes arGlow{0%,100%{opacity:.85}50%{opacity:1}}
+.ar-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:1rem .8rem 1.4rem}
+.ar-center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ar-fade{animation:arFade .55s ease both}
+@keyframes arFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* Schrank */
+.ar-cab{width:min(94vw,560px);padding:clamp(.6rem,2vw,1rem);border-radius:14px 14px 8px 8px;position:relative;
+  background:linear-gradient(180deg,#5a3a20,#3e2713 60%,#2c1b0d),repeating-linear-gradient(92deg,rgba(0,0,0,.12) 0 3px,transparent 3px 22px);background-blend-mode:multiply;
+  box-shadow:0 30px 60px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,220,160,.18),inset 0 -6px 14px rgba(0,0,0,.4);border:2px solid #24160a}
+.ar-crown{height:clamp(14px,3vh,24px);margin:-4px -14px 10px;border-radius:8px;background:linear-gradient(180deg,#6b4627,#3a2412);box-shadow:0 6px 10px rgba(0,0,0,.45)}
+.ar-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(.45rem,1.6vw,.8rem)}
+.ar-drawer{position:relative;aspect-ratio:1.55;border-radius:8px;border:2px solid #22140a;color:#f1e4c8;text-align:center;
+  background:linear-gradient(180deg,#6e482a,#4b2f18),repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 2px,transparent 2px 16px);background-blend-mode:multiply;
+  box-shadow:inset 0 2px 0 rgba(255,220,160,.2),inset 0 -8px 14px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.4);transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,filter .3s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;padding:.4rem}
+.ar-drawer:hover{filter:brightness(1.08)}
+.ar-drawer.locked{filter:brightness(.62) saturate(.8)}
+.ar-drawer.solved{transform:translateY(5px) scale(1.035);box-shadow:inset 0 2px 0 rgba(255,220,160,.25),0 0 0 2px rgba(232,196,124,.7),0 0 22px rgba(232,196,124,.45),0 12px 18px rgba(0,0,0,.55)}
+.ar-drawer.pulling{transform:translateY(10px) scale(1.09);box-shadow:0 22px 30px rgba(0,0,0,.6)}
+.ar-plate{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(.66rem,2.2vw,.95rem);color:#2b1a08;padding:.18rem .55rem;border-radius:4px;max-width:92%;
+  background:linear-gradient(180deg,#f3d896,#c79a48 60%,#a77b33);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.5);line-height:1.15}
+.ar-handle{width:42%;height:clamp(8px,1.6vh,12px);border-radius:99px;background:linear-gradient(180deg,#fbe2a0,#b98a3c 55%,#6e4a18);box-shadow:0 3px 4px rgba(0,0,0,.5)}
+.ar-state{font-size:clamp(.62rem,1.9vw,.78rem);opacity:.9}
+.ar-main{margin-top:clamp(.5rem,1.6vw,.8rem);border-radius:8px;border:2px solid #22140a;display:flex;align-items:center;justify-content:center;gap:1rem;padding:clamp(.7rem,2.4vh,1.2rem);width:100%;color:#f1e4c8;
+  background:linear-gradient(180deg,#5e3d22,#3d2612),repeating-linear-gradient(90deg,rgba(0,0,0,.1) 0 2px,transparent 2px 18px);background-blend-mode:multiply;box-shadow:inset 0 2px 0 rgba(255,220,160,.18),inset 0 -10px 18px rgba(0,0,0,.4);transition:transform .9s cubic-bezier(.2,.8,.2,1),box-shadow .9s}
+.ar-main.locked .ar-biglock{filter:grayscale(.3) brightness(.8)}
+.ar-main.opened{transform:translateY(12px) scale(1.04);box-shadow:0 0 0 2px rgba(232,196,124,.8),0 0 40px rgba(255,200,110,.55)}
+.ar-biglock{width:clamp(54px,12vw,78px);height:clamp(54px,12vw,78px);border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 30%,#fbe7b0,#c99a45 55%,#6e4a18);box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 -4px 6px rgba(0,0,0,.35);position:relative;transition:transform 1.4s cubic-bezier(.3,.8,.2,1)}
+.ar-biglock::after{content:'';position:absolute;left:50%;top:50%;width:18%;height:38%;transform:translate(-50%,-50%);border-radius:40% 40% 20% 20%;background:#2a1806}
+.ar-main.opened .ar-biglock{transform:rotate(-200deg)}
+.ar-cabnote{margin-top:.8rem;font-size:.85rem;color:#d9c39a;text-align:center;max-width:34rem}
+/* Ansicht einer Schublade */
+.ar-view{position:absolute;inset:0;display:flex;flex-direction:column}
+.ar-vbar{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:rgba(18,10,4,.75);border-bottom:1px solid rgba(214,170,90,.25);flex:0 0 auto}
+.ar-vtitle{font-family:'Playfair Display',serif;font-style:italic;color:#e8c47c;font-size:clamp(1rem,2.5vmin,1.35rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-vbody{position:relative;flex:1 1 auto;min-height:0}
+.ar-desk{width:100%;max-width:58rem;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:.9rem}
+.ar-brass{width:100%;max-width:36rem;padding:.75rem .95rem;border-radius:8px;color:#2b1a08;line-height:1.45;font-size:clamp(.85rem,2.2vmin,1rem);
+  background:linear-gradient(180deg,#f0d38f,#c99a48 70%,#a77b33);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 4px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.45);border:1px solid #6e4a18}
+.ar-brass h4{font-family:'Playfair Display',serif;font-style:italic;font-size:1.05em;margin:0 0 .25rem;color:#3a2208}
+.ar-brass ol{margin:.2rem 0 0;padding-left:1.25rem}
+.ar-paper{width:100%;max-width:36rem;padding:.9rem 1rem;border-radius:4px;color:#3a2a18;line-height:1.55;font-size:clamp(.9rem,2.3vmin,1.05rem);
+  background:linear-gradient(180deg,#f3e6c4,#e3d0a2);box-shadow:0 8px 20px rgba(0,0,0,.5),inset 0 0 30px rgba(140,100,40,.25);transform:rotate(-.6deg)}
+.ar-paper h4{font-family:'Playfair Display',serif;font-style:italic;color:#6b3d12;margin:0 0 .35rem;font-size:1.08em}
+.ar-paper.in{animation:arPaper .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arPaper{from{opacity:0;transform:translateY(40px) rotate(-3deg)}to{opacity:1;transform:rotate(-.6deg)}}
+.ar-btn{display:inline-block;padding:.7rem 1.35rem;border-radius:999px;font-weight:800;font-size:1rem;color:#2b1a08;border:1px solid rgba(255,240,200,.7);background:linear-gradient(180deg,#f3d58f,#c48f3c);box-shadow:0 6px 16px rgba(196,143,60,.35)}
+.ar-btn:disabled{opacity:.55;cursor:not-allowed}
+.ar-btn.ghost{background:rgba(255,255,255,.07);color:#f1e4c8;border-color:rgba(214,170,90,.45);box-shadow:none}
+.ar-feedback{min-height:1.4em;font-size:.92rem;color:#f2b9a4;text-align:center}
+.ar-feedback.ok{color:#ffe0a0}
+.ar-glow{animation:arGoldGlow 1.4s ease-in-out 3}
+@keyframes arGoldGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,210,120,0))}50%{filter:drop-shadow(0 0 18px rgba(255,210,120,.95))}}
+/* Trommeln / Zahlenräder */
+.ar-drums{display:flex;align-items:center;justify-content:center;gap:clamp(.25rem,1.5vw,.7rem);padding:.8rem clamp(.4rem,2vw,1rem);border-radius:12px;background:linear-gradient(180deg,#2a1a0c,#160d05);box-shadow:inset 0 3px 10px rgba(0,0,0,.7),0 0 0 2px #6e4a18,0 0 0 4px #2a1806}
+.ar-drum{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.ar-arrow{width:clamp(2.2rem,9vw,2.8rem);height:1.7rem;border-radius:6px;border:1px solid rgba(214,170,90,.45);background:linear-gradient(180deg,#5a3a1e,#3a2412);color:#f3d58f;font-size:.85rem;line-height:1}
+.ar-win{position:relative;width:clamp(2.6rem,11vw,3.6rem);height:clamp(5.4rem,20vw,7.4rem);border-radius:8px;overflow:hidden;touch-action:none;cursor:ns-resize;
+  background:linear-gradient(180deg,#1a1006 0%,#e9d7ae 22%,#fbf1d8 50%,#e9d7ae 78%,#1a1006 100%);box-shadow:inset 0 0 0 2px #6e4a18,inset 0 6px 10px rgba(0,0,0,.45),inset 0 -6px 10px rgba(0,0,0,.45)}
+.ar-win::after{content:'';position:absolute;left:0;right:0;top:50%;height:36%;transform:translateY(-50%);border-top:1px solid rgba(110,74,24,.55);border-bottom:1px solid rgba(110,74,24,.55);pointer-events:none}
+.ar-strip{position:absolute;left:0;right:0;top:50%;display:flex;flex-direction:column;align-items:center;transform:translateY(-50%);transition:transform .18s ease-out}
+.ar-strip span{height:clamp(1.8rem,6.6vw,2.45rem);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;color:#2b1a08;font-size:clamp(1.1rem,4.6vw,1.6rem);opacity:.35}
+.ar-strip span.cur{opacity:1;font-size:clamp(1.4rem,5.8vw,2rem)}
+.ar-gear{width:clamp(1.6rem,6vw,2.4rem);height:auto;transition:transform .35s cubic-bezier(.3,.8,.2,1);filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
+/* Chiffrierscheibe */
+.ar-disc{width:min(80vw,46vh,360px);height:auto;touch-action:none;cursor:grab;display:block}
+.ar-disc.dragging{cursor:grabbing}
+.ar-cipher{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem .9rem;font-family:'Courier New',monospace}
+.ar-word{display:flex;gap:.12rem}
+.ar-letter{display:flex;flex-direction:column;align-items:center;min-width:1.25rem;padding:.1rem .05rem;border-radius:4px;border:0;background:none;color:#3a2a18}
+.ar-letter b{font-size:1.15rem}
+.ar-letter i{font-size:.85rem;min-height:1.1em;color:#7a4a18;font-style:normal;font-family:'Nunito',sans-serif;font-weight:800}
+.ar-letter.sel{background:rgba(196,143,60,.25)}
+.ar-letter.solved i{color:#9a6a10}
+/* Formenarchiv */
+.ar-shapes{width:100%;height:auto;max-width:min(96vw,900px);max-height:calc(100dvh - 15.5rem);touch-action:none;display:block}
+.ar-piece{cursor:grab}
+.ar-piece.drag{cursor:grabbing}
+/* Buchstaben */
+.ar-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;padding:.8rem;border-radius:10px;background:linear-gradient(180deg,#2a1a0c,#160d05);box-shadow:inset 0 3px 10px rgba(0,0,0,.7),0 0 0 2px #6e4a18;max-width:36rem}
+.ar-tile{width:clamp(2.3rem,8.4vw,3rem);height:clamp(2.8rem,10vw,3.5rem);border-radius:6px;border:1px solid #6e4a18;touch-action:none;cursor:grab;
+  background:linear-gradient(180deg,#f6ead0,#dcc392);color:#2b1a08;font-family:'Playfair Display',serif;font-weight:700;font-size:clamp(1.15rem,4.4vw,1.55rem);box-shadow:0 3px 0 #8a6326,0 5px 8px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+.ar-tile.sel{outline:3px solid #ffd27a;outline-offset:1px}
+.ar-tile.ghost{opacity:.25}
+.ar-tile.float{position:fixed;z-index:400;pointer-events:none;transform:scale(1.12) rotate(-3deg);box-shadow:0 12px 20px rgba(0,0,0,.6)}
+.ar-tile.drop-before{box-shadow:-5px 0 0 #ffd27a,0 3px 0 #8a6326}
+.ar-tiles.solved .ar-tile{background:linear-gradient(180deg,#fff0c4,#f0c86a);border-color:#ffd27a}
+/* Notizbuch & Overlay */
+.ar-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(5,3,1,.72);overflow-y:auto}
+.ar-book{width:min(94vw,40rem);max-height:100%;overflow-y:auto;padding:1.1rem 1.2rem;border-radius:10px;color:#3a2a18;background:linear-gradient(180deg,#f3e6c4,#e1cd9c);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(140,100,40,.25)}
+.ar-book h3{font-family:'Playfair Display',serif;font-style:italic;color:#6b3d12;font-size:1.3rem;margin:0 0 .6rem}
+.ar-bnote{padding:.55rem 0;border-top:1px solid rgba(110,74,24,.25);line-height:1.5}
+.ar-bnote h5{font-weight:800;color:#6b3d12;margin:0 0 .15rem;font-size:.95rem}
+.ar-bnote.missing{opacity:.45;font-style:italic}
+.ar-toast{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);z-index:30;background:rgba(20,12,5,.94);border:1px solid rgba(214,170,90,.5);color:#f1e4c8;padding:.45rem .95rem;border-radius:999px;font-size:.88rem;pointer-events:none;opacity:0;transition:opacity .3s;max-width:92%;text-align:center}
+.ar-toast.show{opacity:1}
+.ar-final{width:min(94vw,38rem);text-align:center;padding:1.3rem 1.3rem;border-radius:12px;color:#3a2a18;background:linear-gradient(180deg,#f6ebcc,#e3cf9f);box-shadow:0 0 0 2px #c99a48,0 0 60px rgba(255,200,110,.45),0 30px 60px rgba(0,0,0,.6)}
+.ar-final .ar-text{font-family:'Playfair Display',serif;font-style:italic;line-height:1.7;font-size:clamp(1rem,2.3vmin,1.2rem)}
+.ar-frag{margin-top:1rem;padding:.9rem 1rem;border-radius:10px;border:1px solid #c99a48;background:linear-gradient(180deg,rgba(255,226,150,.45),rgba(255,226,150,.15));font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.05rem,2.6vmin,1.35rem);color:#5a3208}
+.ar-frag small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#8a6326;margin-bottom:.3rem}
+@media (min-aspect-ratio:5/4){.ar-desk.split{flex-direction:row;align-items:center;justify-content:center;flex-wrap:wrap}}
+`;
+  document.head.appendChild(st);
+}
+
+// Startkarte im Türchen-Fenster
+function buildArchiveCard(section, day) {
+  const p = day8Progress;
+  const n = ['d1','d2','d3','d4'].filter(k => p[k]).length;
+  let status = '', btn = 'Archiv betreten 🕯️';
+  if (solvedDays.includes(day) || p.main) { status = '✓ Das Hauptfach ist geöffnet.'; btn = 'Archiv nochmal betreten 🕯️'; }
+  else if (n > 0) { status = `${n} von 4 Schubladen geöffnet`; btn = 'Weiter im Archiv 🕯️'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,#4a2e18,#1d120a 75%);border:3px solid #a77b33;color:#f1e4c8;box-shadow:0 6px 16px rgba(0,0,0,.25)">
+      <div style="font-size:2.6rem;line-height:1">🗄️🕯️</div>
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:#e8c47c;margin-top:.3rem">Das verschlossene Archiv</p>
+      <p class="text-sm mt-2 leading-relaxed">Vier verschlossene Schubladen, ein großes Hauptfach – und irgendwo darin das nächste Stück der Wahrheit.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#ffe0a0">${status}</p>` : ''}
+      <button type="button" id="arStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#d9c39a">Das Archiv öffnet sich im Vollbild. Dein Fortschritt wird automatisch gespeichert.</p>
+    </div>`;
+  section.querySelector('#arStartBtn').addEventListener('click', () => openArchiveGame(day));
+}
+
+function stopArchiveGame() {
+  if (!archiveGame) return;
+  const g = archiveGame;
+  g.alive = false;
+  cancelAnimationFrame(g.dustRaf);
+  g.timers.forEach(t => clearTimeout(t));
+  clearInterval(g.crackleTimer);
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  window.removeEventListener('resize', g.onResize);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.cleanupView) g.cleanupView();
+  g.stopAmbience();
+  if (g.layer) g.layer.remove();
+  archiveGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  const section = document.getElementById('day8Game');
+  if (section && activePuzzleDay === ARCHIVE_DAY) buildArchiveCard(section, ARCHIVE_DAY);
+}
+function closeArchiveGame() {
+  if (!archiveGame) return;
+  stopArchiveGame();
+  playSound('modalClose');
+}
+
+// ---------- Bausteine ----------
+function arGearSvg(teeth = 10) {
+  let d = '';
+  const R = 46, r = 36;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i / teeth * Math.PI * 2, a1 = (i + .5) / teeth * Math.PI * 2, step = Math.PI * 2 / teeth;
+    const pts = [[r, a0], [R, a0 + step*.12], [R, a1 - step*.12], [r, a1]];
+    pts.forEach(([rad, a], j) => { d += (i === 0 && j === 0 ? 'M' : 'L') + (50 + Math.cos(a)*rad).toFixed(1) + ' ' + (50 + Math.sin(a)*rad).toFixed(1) + ' '; });
+  }
+  d += 'Z';
+  return `<svg class="ar-gear" viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="arGearG" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#fbe2a0"/><stop offset=".6" stop-color="#b98a3c"/><stop offset="1" stop-color="#6e4a18"/></radialGradient></defs>
+    <path d="${d}" fill="url(#arGearG)" stroke="#4a3210" stroke-width="2"/><circle cx="50" cy="50" r="14" fill="#2a1806"/><circle cx="50" cy="50" r="6" fill="#b98a3c"/></svg>`;
+}
+// Drehbare Trommel (Zahlen- bzw. Symbolrad): Pfeile, Ziehen nach oben/unten, Mausrad
+function arDrum(values, startIndex, onChange) {
+  const el = document.createElement('div');
+  el.className = 'ar-drum';
+  el.innerHTML = `<button type="button" class="ar-arrow" aria-label="Weiter">▲</button><div class="ar-win" tabindex="0" role="spinbutton"><div class="ar-strip"></div></div><button type="button" class="ar-arrow" aria-label="Zurück">▼</button>`;
+  const [up, down] = el.querySelectorAll('.ar-arrow');
+  const win = el.querySelector('.ar-win'), strip = el.querySelector('.ar-strip');
+  const api = {index: startIndex, locked: false};
+  const n = values.length;
+  function render(dir = 0) {
+    const i = api.index;
+    strip.innerHTML = [-1, 0, 1].map(o => `<span class="${o === 0 ? 'cur' : ''}">${values[(i + o + n) % n]}</span>`).join('');
+    win.setAttribute('aria-valuenow', String(values[i]));
+    if (dir) { strip.style.transition = 'none'; strip.style.transform = `translateY(calc(-50% + ${dir * 12}px))`; requestAnimationFrame(() => { strip.style.transition = ''; strip.style.transform = 'translateY(-50%)'; }); }
+  }
+  function step(d) {
+    if (api.locked) return;
+    api.index = (api.index + d + n) % n;
+    render(d);
+    playSound('gear', 30);
+    onChange && onChange(api.index);
+  }
+  api.step = step;
+  api.value = () => values[api.index];
+  api.setLocked = v => { api.locked = v; up.disabled = v; down.disabled = v; };
+  up.addEventListener('click', () => step(1));
+  down.addEventListener('click', () => step(-1));
+  let drag = null;
+  win.addEventListener('pointerdown', e => { if (api.locked) return; e.preventDefault(); try { win.setPointerCapture(e.pointerId); } catch (_) {} drag = {y: e.clientY, acc: 0}; });
+  win.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dy = e.clientY - drag.y; drag.y = e.clientY; drag.acc += dy;
+    const unit = Math.max(22, win.clientHeight / 3.2);
+    while (drag.acc <= -unit) { drag.acc += unit; step(1); }
+    while (drag.acc >= unit) { drag.acc -= unit; step(-1); }
+  });
+  const end = () => { drag = null; };
+  win.addEventListener('pointerup', end); win.addEventListener('pointercancel', end);
+  win.addEventListener('wheel', e => { e.preventDefault(); step(e.deltaY < 0 ? 1 : -1); }, {passive:false});
+  win.addEventListener('keydown', e => { if (e.key === 'ArrowUp') { e.preventDefault(); step(1); } if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); } });
+  render();
+  api.el = el;
+  return api;
+}
+
+function openArchiveGame(day) {
+  stopArchiveGame();
+  if (typeof stopStarGame === 'function') stopStarGame();
+  if (typeof stopCatchGame === 'function') stopCatchGame();
+  ensureArchiveStyles();
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const layer = document.createElement('div');
+  layer.id = 'arLayer';
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-modal', 'true');
+  layer.setAttribute('aria-label', 'Das verschlossene Archiv');
+  layer.innerHTML = `
+    <canvas class="ar-dust" id="arDust" aria-hidden="true"></canvas>
+    <div class="ar-candle" style="left:4%" aria-hidden="true"></div>
+    <div class="ar-candle" style="right:4%;animation-delay:-1s" aria-hidden="true"></div>
+    <div class="ar-head">
+      <span class="ar-title">🕯️ Das verschlossene Archiv</span>
+      <button type="button" class="ar-iconbtn" id="arNotesBtn" title="Gesammelte Hinweise">📜 <span class="hidden sm:inline">Notizen</span></button>
+      <button type="button" class="ar-iconbtn" id="arMuteBtn" aria-label="Ton aus" title="Ton an/aus">🔊</button>
+      <button type="button" class="ar-iconbtn" id="arCloseBtn" aria-label="Archiv verlassen" title="Schließen">✕</button>
+    </div>
+    <div class="ar-body" id="arBody"></div>
+    <div class="ar-toast" id="arToast" aria-live="polite"></div>`;
+  document.body.appendChild(layer);
+  const body = layer.querySelector('#arBody');
+  const toastEl = layer.querySelector('#arToast');
+  let toastTimer = 0;
+
+  const g = {
+    layer, body, day, alive:true, timers:[], muted:false, coarse, cleanupView:null, crackleTimer:0, dustRaf:0,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
+    toast(text) { toastEl.textContent = text; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600); },
+    stopAmbience() {}
+  };
+  archiveGame = g;
+
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  // ---------- Atmosphäre: Staub + Kerzenknistern ----------
+  const dust = layer.querySelector('#arDust'), dctx = dust.getContext('2d');
+  const motes = Array.from({length:46}, () => ({x:Math.random(), y:Math.random(), r:.5 + Math.random()*1.6, vx:(Math.random()-.5)*.006, vy:-.002 - Math.random()*.006, a:.15 + Math.random()*.4, ph:Math.random()*6}));
+  function dustFrame(now) {
+    if (!g.alive) return;
+    const W = dust.clientWidth, H = dust.clientHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (dust.width !== Math.round(W*dpr)) { dust.width = Math.round(W*dpr); dust.height = Math.round(H*dpr); }
+    dctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    dctx.clearRect(0, 0, W, H);
+    motes.forEach(m => {
+      m.x += m.vx / 60 + Math.sin(now/3000 + m.ph) * .00012; m.y += m.vy / 60;
+      if (m.y < -.02) { m.y = 1.02; m.x = Math.random(); }
+      if (m.x < 0) m.x = 1; if (m.x > 1) m.x = 0;
+      dctx.globalAlpha = m.a * (.7 + .3 * Math.sin(now/900 + m.ph));
+      dctx.fillStyle = '#ffdca0';
+      dctx.beginPath(); dctx.arc(m.x*W, m.y*H, m.r, 0, Math.PI*2); dctx.fill();
+    });
+    dctx.globalAlpha = 1;
+    g.dustRaf = requestAnimationFrame(dustFrame);
+  }
+  g.dustRaf = requestAnimationFrame(dustFrame);
+  (function startAmbience() {
+    if (!audioUnlocked) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+    try {
+      const src = ctx.createBufferSource(); src.buffer = getNoiseBuffer(ctx); src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 260;
+      const gain = ctx.createGain(); gain.gain.value = 0.0001;
+      src.connect(lp); lp.connect(gain); gain.connect(ctx.destination); src.start();
+      const target = () => (g.muted ? 0.0001 : Math.max(0.0001, Number(sfxVol.value) * 0.04));
+      gain.gain.setTargetAtTime(target(), ctx.currentTime, 1);
+      g.updateAmbience = () => gain.gain.setTargetAtTime(target(), ctx.currentTime, .3);
+      g.stopAmbience = () => { try { gain.gain.setTargetAtTime(0.0001, ctx.currentTime, .2); src.stop(ctx.currentTime + .8); } catch (_) {} };
+      g.crackleTimer = setInterval(() => {
+        if (g.muted || Math.random() < .4) return;
+        const v = Number(sfxVol.value);
+        if (v > 0) playNoise(.05 + Math.random()*.05, v * .03, 1800 + Math.random()*2000, 900, 0, 2);
+      }, 900);
+    } catch (e) { console.warn('Archiv-Hintergrundklang nicht verfügbar', e); }
+  })();
+
+  layer.querySelector('#arMuteBtn').addEventListener('click', e => {
+    g.muted = !g.muted;
+    e.currentTarget.textContent = g.muted ? '🔇' : '🔊';
+    if (g.updateAmbience) g.updateAmbience();
+  });
+  layer.querySelector('#arCloseBtn').addEventListener('click', closeArchiveGame);
+  layer.querySelector('#arNotesBtn').addEventListener('click', showNotebook);
+  g.onKeyDown = e => {
+    if (e.key === 'Escape') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      const ov = layer.querySelector('.ar-overlay[data-closable]');
+      if (ov) { ov.remove(); playSound('paper'); return; }
+      if (g.view !== 'cabinet') { showCabinet(); return; }
+      closeArchiveGame(); return;
+    }
+    if (g.handleKey) g.handleKey(e);
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  let wasFullscreen = false;
+  g.onFsChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl === layer) wasFullscreen = true;
+    else if (wasFullscreen && archiveGame === g) closeArchiveGame();
+  };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+  g.onResize = () => { if (g.onViewResize) g.onViewResize(); };
+  window.addEventListener('resize', g.onResize);
+
+  function setView(name) {
+    if (g.cleanupView) { g.cleanupView(); g.cleanupView = null; }
+    g.view = name; g.handleKey = null; g.onViewResize = null;
+    body.innerHTML = '';
+  }
+  const P = () => day8Progress;
+  const allDrawers = () => P().d1 && P().d2 && P().d3 && P().d4;
+
+  // ---------- Notizbuch ----------
+  function showNotebook() {
+    const old = layer.querySelector('.ar-overlay[data-closable]');
+    if (old) { old.remove(); return; }
+    playSound('paper');
+    const ov = document.createElement('div');
+    ov.className = 'ar-overlay ar-fade'; ov.dataset.closable = '1';
+    ov.innerHTML = `<div class="ar-book">
+      <h3>📜 Gesammelte Hinweise</h3>
+      ${['d1','d2','d3','d4'].map((k, i) => P()[k]
+        ? `<div class="ar-bnote"><h5>${AR_NOTES[k].title}</h5>${AR_NOTES[k].text}</div>`
+        : `<div class="ar-bnote missing"><h5>Notiz ${AR_DRAWERS[i].roman}</h5>Noch nicht gefunden – „${AR_DRAWERS[i].name}“ ist verschlossen.</div>`).join('')}
+      <div style="text-align:center;margin-top:.8rem"><button type="button" class="ar-btn" data-close>Schließen</button></div>
+    </div>`;
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); playSound('paper'); } });
+    layer.appendChild(ov);
+  }
+
+  // ---------- Schrankansicht ----------
+  function drawerState(id) {
+    const p = P();
+    if (id === 'd1' || id === 'd2') return p[id] ? 'solved' : 'open';
+    if (id === 'd3') return p.d3 ? 'solved' : (p.d1 && p.d2 ? (p.s3 ? 'open' : 'seal') : 'locked');
+    if (id === 'd4') return p.d4 ? 'solved' : (p.d3 ? (p.s4 ? 'open' : 'seal') : 'locked');
+  }
+  function showCabinet() {
+    setView('cabinet');
+    const p = P();
+    const label = st => st === 'solved' ? '✓ geöffnet' : st === 'locked' ? '🔒 verschlossen' : st === 'seal' ? '🔐 Schloss' : '🔓 zugänglich';
+    let note = 'Zwei Schubladen lassen sich öffnen. Wähle eine aus.';
+    if (p.main) note = 'Das Hauptfach steht offen. Das Archiv hat sein Geheimnis preisgegeben.';
+    else if (allDrawers()) note = 'Alle vier Schubladen sind offen. Kombiniere deine Notizen und öffne das Hauptschloss.';
+    else if (p.d1 && p.d2 && !p.s3) note = 'Das Siegel der dritten Schublade glimmt – kombiniere die Hinweise aus I und II.';
+    else if (p.d3 && !p.s4) note = 'Ein Symbolschloss sichert die vierte Schublade. Das Muster aus III verrät die Zeichen.';
+    else if (p.d1 && !p.d2) note = 'Das Zahlenwerk ist offen. Auch die Geheimschrift wartet noch.';
+    else if (p.d2 && !p.d1) note = 'Die Geheimschrift ist gelöst. Auch das Zahlenwerk wartet noch.';
+    body.innerHTML = `<div class="ar-scroll"><div class="ar-center ar-fade">
+      <div class="ar-cab" id="arCab">
+        <div class="ar-crown"></div>
+        <div class="ar-grid">
+          ${AR_DRAWERS.map(d => { const st = drawerState(d.id); return `
+            <button type="button" class="ar-drawer ${st}" data-d="${d.id}" aria-label="Schublade ${d.roman}: ${d.name} – ${label(st)}">
+              <span class="ar-plate">${d.roman} · ${d.name}</span>
+              <span class="ar-handle"></span>
+              <span class="ar-state">${label(st)}</span>
+            </button>`; }).join('')}
+        </div>
+        <button type="button" class="ar-main ${p.main ? 'opened' : allDrawers() ? '' : 'locked'}" id="arMain" aria-label="Hauptfach">
+          <span class="ar-biglock" aria-hidden="true"></span>
+          <span style="text-align:left"><span class="ar-plate" style="display:inline-block">Hauptfach</span><br><span class="ar-state">${p.main ? '✓ geöffnet' : allDrawers() ? '🔐 Zahlenschloss' : '🔒 verschlossen'}</span></span>
+        </button>
+      </div>
+      <p class="ar-cabnote">${note}</p>
+    </div></div>`;
+    body.querySelectorAll('.ar-drawer').forEach(btn => btn.addEventListener('click', () => {
+      const id = btn.dataset.d, st = drawerState(id);
+      if (st === 'locked') {
+        playSound('locked');
+        g.toast(id === 'd3' ? 'Verschlossen – das Siegel verlangt die Hinweise aus Schublade I und II.' : 'Verschlossen – erst muss das Formenarchiv gelöst werden.');
+        btn.animate([{transform:'translateX(0)'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(0)'}], {duration:300});
+        return;
+      }
+      playSound('drawer');
+      btn.classList.add('pulling');
+      g.later(() => openDrawer(id), 420);
+    }));
+    body.querySelector('#arMain').addEventListener('click', () => {
+      if (p.main) { showFinal(true); return; }
+      if (!allDrawers()) {
+        playSound('locked');
+        g.toast('Das Hauptschloss rührt sich nicht – erst müssen alle vier Schubladen geöffnet sein.');
+        return;
+      }
+      playSound('drawer');
+      g.later(showMainLock, 250);
+    });
+  }
+
+  function viewShell(title, inner) {
+    body.innerHTML = `<div class="ar-view ar-fade">
+      <div class="ar-vbar"><button type="button" class="ar-iconbtn" id="arBack">← Zum Schrank</button><span class="ar-vtitle">${title}</span></div>
+      <div class="ar-vbody"><div class="ar-scroll"><div class="ar-center"><div class="ar-desk" id="arDesk">${inner}</div></div></div></div>
+    </div>`;
+    body.querySelector('#arBack').addEventListener('click', () => { playSound('drawer'); showCabinet(); });
+    return body.querySelector('#arDesk');
+  }
+  function revealNote(desk, id, extraHtml = '') {
+    const old = desk.querySelector('.ar-paper.note');
+    if (old) old.remove();
+    const n = AR_NOTES[id];
+    const paper = document.createElement('div');
+    paper.className = 'ar-paper note in';
+    paper.innerHTML = `<h4>📜 ${n.title}</h4>${n.text}${extraHtml}<div style="text-align:center;margin-top:.7rem"><button type="button" class="ar-btn" data-back>Zurück zum Schrank</button></div>`;
+    desk.appendChild(paper);
+    paper.querySelector('[data-back]').addEventListener('click', () => { playSound('drawer'); showCabinet(); });
+    playSound('paper');
+    g.later(() => paper.scrollIntoView({behavior:'smooth', block:'center'}), 150);
+  }
+  function solvedHint(desk, id) {
+    desk.insertAdjacentHTML('afterbegin', `<p class="ar-feedback ok">✓ Diese Schublade hast du bereits geöffnet. Hier ist ihr Inhalt:</p>`);
+    revealNote(desk, id);
+  }
+  function lockButton(desk, label, check, cooldownMs = 2500) {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:.4rem';
+    wrap.innerHTML = `<button type="button" class="ar-btn">${label}</button><div class="ar-feedback" aria-live="polite"></div>`;
+    desk.appendChild(wrap);
+    const btn = wrap.querySelector('button'), fb = wrap.querySelector('.ar-feedback');
+    btn.addEventListener('click', () => {
+      const res = check();
+      if (res === true) { btn.disabled = true; return; }
+      playSound('locked');
+      fb.textContent = res || 'Der Mechanismus rührt sich nicht.';
+      btn.disabled = true;
+      let left = Math.ceil(cooldownMs / 1000);
+      const tick = () => {
+        if (!g.alive) return;
+        if (left <= 0) { btn.disabled = false; btn.textContent = label; return; }
+        btn.textContent = `⏳ Mechanismus stellt sich zurück … ${left}`;
+        left--; g.later(tick, 1000);
+      };
+      tick();
+    });
+    return {btn, fb};
+  }
+
+  function openDrawer(id) {
+    const st = drawerState(id);
+    if (id === 'd1') return showNumberWheels();
+    if (id === 'd2') return showCipher();
+    if (id === 'd3') return st === 'seal' ? showSeal() : showShapes();
+    if (id === 'd4') return st === 'seal' ? showSymbolLock() : showLetters();
+  }
+
+  // ---------- Schublade I: Das Zahlenwerk ----------
+  function showNumberWheels() {
+    setView('d1');
+    const desk = viewShell('I · Das Zahlenwerk', `
+      <div class="ar-brass"><h4>Die Inschrift des Zahlenwerks</h4>
+        Stelle die vier Räder auf die einzig mögliche Kombination:
+        <ol><li>Alle vier Ziffern sind verschieden.</li><li>Zusammen ergeben sie 20.</li><li>Die erste Ziffer ist doppelt so groß wie die letzte.</li><li>Die zweite Ziffer ist um 3 größer als die dritte.</li><li>Die letzte Ziffer ist ungerade.</li></ol>
+      </div>
+      <div class="ar-drums" id="arDrums"></div>
+      <p class="ar-feedback" id="arD1fb">${g.coarse ? 'Wische über ein Rad oder tippe auf ▲ ▼.' : 'Ziehe ein Rad nach oben/unten, nutze ▲ ▼ oder das Mausrad.'}</p>`);
+    const drums = desk.querySelector('#arDrums');
+    if (P().d1) { // bereits gelöst: Kombination anzeigen
+      AR.code1.forEach(v => { const d = arDrum([0,1,2,3,4,5,6,7,8,9], v, null); d.setLocked(true); drums.appendChild(d.el); });
+      drums.classList.add('ar-glow');
+      desk.querySelector('#arD1fb').textContent = '';
+      solvedHint(desk, 'd1');
+      return;
+    }
+    const gears = [];
+    let checkTimer = 0;
+    const wheels = [0,1,2,3].map(i => {
+      const d = arDrum([0,1,2,3,4,5,6,7,8,9], [0, 5, 9, 2][i], () => {
+        updateGears();
+        clearTimeout(checkTimer); checkTimer = setTimeout(check, 450);
+      });
+      return d;
+    });
+    wheels.forEach((w, i) => {
+      drums.appendChild(w.el);
+      const gear = document.createElement('div');
+      gear.innerHTML = arGearSvg(9 + i);
+      const svg = gear.firstElementChild;
+      gears.push(svg);
+      if (i < 3) drums.appendChild(svg);
+    });
+    // Jedes Zahnrad zwischen zwei Rädern dreht sich mit deren Stellung
+    function updateGears() { gears.forEach((s, i) => { if (wheels[i+1]) s.style.transform = `rotate(${(wheels[i].index - wheels[i+1].index) * 36}deg)`; }); }
+    function check() {
+      if (!g.alive || P().d1) return;
+      if (wheels.every((w, i) => w.value() === AR.code1[i])) {
+        wheels.forEach(w => w.setLocked(true));
+        gears.forEach((s, i) => { s.style.transition = 'transform 1.6s cubic-bezier(.2,.8,.2,1)'; s.style.transform = `rotate(${(i % 2 ? -1 : 1) * 540}deg)`; });
+        drums.classList.add('ar-glow');
+        desk.querySelector('#arD1fb').innerHTML = '<span class="ar-feedback ok">✨ Die Zahnräder greifen ineinander – die Schublade gleitet auf!</span>';
+        playSound('unlock');
+        day8Progress.d1 = true; saveDay8Progress();
+        g.later(() => { playSound('drawer'); revealNote(desk, 'd1', P().d2 ? '<p style="margin-top:.5rem"><b>Beide Hinweise gefunden!</b> Das Siegel der dritten Schublade lässt sich jetzt lösen.</p>' : ''); }, 1300);
+      }
+    }
+    g.cleanupView = () => clearTimeout(checkTimer);
+  }
+
+  // ---------- Schublade II: Die Geheimschrift ----------
+  function showCipher() {
+    setView('d2');
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const k = AR.cipherKey;
+    const enc = AR.plain.split('').map(c => c === ' ' ? ' ' : A[(A.indexOf(c) + k) % 26]).join('');
+    const solved = P().d2;
+    const desk = viewShell('II · Die Geheimschrift', `
+      <div class="ar-brass"><h4>Die Chiffrierscheibe</h4>
+        Der <b>äußere Ring</b> zeigt die Klarschrift, der <b>innere Ring</b> die Geheimschrift. Drehe die innere Scheibe, bis sie richtig steht – dann rastet sie ein.<br>
+        <i>Eine Randnotiz verrät: „Jede Botschaft des Archivs beginnt mit seinem eigenen Namen.“</i>
+      </div>
+      <div class="ar-desk split" style="gap:1rem">
+        <svg class="ar-disc" id="arDisc" viewBox="-124 -124 248 248" aria-label="Chiffrierscheibe – innere Scheibe drehen"></svg>
+        <div class="ar-paper" style="max-width:26rem">
+          <h4>Die verschlüsselte Botschaft</h4>
+          <div class="ar-cipher" id="arCipher"></div>
+          <p style="font-size:.82rem;margin-top:.6rem;color:#7a5a30">Tippe Buchstaben an, um sie mit der aktuellen Einstellung der Scheibe zu übersetzen.</p>
+        </div>
+      </div>`);
+    const svg = desk.querySelector('#arDisc'), cipherEl = desk.querySelector('#arCipher');
+    const STEP = 360 / 26;
+    let r = solved ? k : 0, rotDeg = r * STEP, drag = null;
+    const tapped = new Set();
+    const letterPos = (i, rad) => { const a = (i * STEP - 90) * Math.PI / 180; return [Math.cos(a) * rad, Math.sin(a) * rad]; };
+    let outer = '', inner = '';
+    for (let i = 0; i < 26; i++) {
+      const [x, y] = letterPos(i, 103);
+      outer += `<text class="ar-o" data-i="${i}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#2b1a08" font-family="Playfair Display, serif" transform="rotate(${i*STEP} ${x.toFixed(1)} ${y.toFixed(1)})">${A[i]}</text>`;
+      const [x2, y2] = letterPos(i, 76);
+      inner += `<text class="ar-i" data-i="${i}" x="${x2.toFixed(1)}" y="${y2.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#f3d58f" font-family="Courier New, monospace" transform="rotate(${i*STEP} ${x2.toFixed(1)} ${y2.toFixed(1)})">${A[i]}</text>`;
+      const [lx1, ly1] = letterPos(i + .5, 90), [lx2, ly2] = letterPos(i + .5, 116);
+      outer += `<line x1="${lx1.toFixed(1)}" y1="${ly1.toFixed(1)}" x2="${lx2.toFixed(1)}" y2="${ly2.toFixed(1)}" stroke="rgba(60,35,10,.35)" stroke-width=".8"/>`;
+    }
+    svg.innerHTML = `<defs><radialGradient id="arDiscO" cx="40%" cy="35%" r="80%"><stop offset="0" stop-color="#f6e4b8"/><stop offset="1" stop-color="#c9a65e"/></radialGradient>
+        <radialGradient id="arDiscI" cx="40%" cy="35%" r="80%"><stop offset="0" stop-color="#4a2e16"/><stop offset="1" stop-color="#1e1208"/></radialGradient></defs>
+      <circle r="120" fill="url(#arDiscO)" stroke="#6e4a18" stroke-width="3"/>
+      <circle r="90" fill="#6e4a18"/>
+      ${outer}
+      <g id="arInner"><circle r="88" fill="url(#arDiscI)" stroke="#c99a48" stroke-width="2"/>
+        <circle r="62" fill="none" stroke="rgba(243,213,143,.3)" stroke-width="1"/>${inner}
+        <path d="M0 -58 L6 -40 L-6 -40 Z" fill="#c99a48"/>
+        <circle r="22" fill="#2a1806" stroke="#c99a48" stroke-width="2"/><text y="2" text-anchor="middle" dominant-baseline="central" font-size="18" fill="#c99a48">✦</text></g>
+      <g id="arHl"></g>`;
+    const innerG = svg.querySelector('#arInner'), hl = svg.querySelector('#arHl');
+    const curR = () => ((Math.round(rotDeg / STEP) % 26) + 26) % 26;
+    const decode = c => A[(A.indexOf(c) - curR() + 26) % 26];
+    function applyRot() { innerG.setAttribute('transform', `rotate(${-rotDeg.toFixed(2)})`); }
+    let selected = null;
+    function renderCipher() {
+      const words = enc.split(' ');
+      let idx = 0;
+      cipherEl.innerHTML = words.map(w => `<span class="ar-word">${w.split('').map(c => { const j = idx++; const show = solved || tapped.has(j); return `<button type="button" class="ar-letter${selected === j ? ' sel' : ''}${solved ? ' solved' : ''}" data-j="${j}" data-c="${c}"><b>${c}</b><i>${show ? (solved ? AR.plain.replace(/ /g,'')[j] : decode(c)) : ''}</i></button>`; }).join('')}</span>`).join('');
+      if (!solved) cipherEl.querySelectorAll('.ar-letter').forEach(b => b.addEventListener('click', () => {
+        const j = Number(b.dataset.j);
+        tapped.add(j); selected = j; playSound('tick');
+        highlight(b.dataset.c); renderCipher();
+      }));
+    }
+    function highlight(c) {
+      if (!c) { hl.innerHTML = ''; return; }
+      const ci = A.indexOf(c), pi = (ci - curR() + 26) % 26;
+      const [x, y] = letterPos(pi, 103), [x2, y2] = letterPos(pi, 76);
+      hl.innerHTML = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10" fill="none" stroke="#b3261e" stroke-width="2"/><circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="10" fill="none" stroke="#ffd27a" stroke-width="2"/>`;
+    }
+    const angleAt = e => { const rc = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (rc.top + rc.height/2), e.clientX - (rc.left + rc.width/2)) * 180 / Math.PI; };
+    let lastStep = curR();
+    if (!solved) {
+      svg.addEventListener('pointerdown', e => { e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (_) {} drag = {a: angleAt(e), rot0: rotDeg}; svg.classList.add('dragging'); });
+      svg.addEventListener('pointermove', e => {
+        if (!drag) return;
+        let d = angleAt(e) - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360;
+        drag.a = angleAt(e); drag.rot0 -= d; rotDeg = drag.rot0; applyRot();
+        const s = curR(); if (s !== lastStep) { lastStep = s; playSound('gear', 25); renderCipher(); if (selected !== null) highlight(enc.replace(/ /g,'')[selected]); }
+      });
+      const end = () => { if (!drag) return; drag = null; svg.classList.remove('dragging'); rotDeg = Math.round(rotDeg / STEP) * STEP; applyRot(); renderCipher(); };
+      svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+      g.handleKey = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); rotDeg += (e.key === 'ArrowRight' ? -1 : 1) * STEP; applyRot(); playSound('gear', 25); renderCipher(); } };
+    }
+    applyRot(); renderCipher();
+    if (solved) { svg.classList.add('ar-glow'); solvedHint(desk, 'd2'); return; }
+    lockButton(desk, 'Scheibe einrasten 🔒', () => {
+      if (curR() !== k) return 'Die Scheibe rastet nicht ein – die Botschaft ergibt so noch keinen Sinn.';
+      // Erfolg: Botschaft in Gold entschlüsseln
+      day8Progress.d2 = true; saveDay8Progress();
+      playSound('unlock');
+      svg.classList.add('ar-glow');
+      const btnWrap = desk.querySelector('.ar-btn')?.parentElement; if (btnWrap) btnWrap.remove();
+      const letters = [...cipherEl.querySelectorAll('.ar-letter')], plain = AR.plain.replace(/ /g, '');
+      letters.forEach((b, j) => g.later(() => { b.querySelector('i').textContent = plain[j]; b.classList.add('solved'); if (j % 3 === 0) playSound('tick'); }, j * 55));
+      g.later(() => { playSound('drawer'); revealNote(desk, 'd2', P().d1 ? '<p style="margin-top:.5rem"><b>Beide Hinweise gefunden!</b> Das Siegel der dritten Schublade lässt sich jetzt lösen.</p>' : ''); }, letters.length * 55 + 600);
+      return true;
+    }, 3000);
+  }
+
+  // ---------- Siegel der dritten Schublade (Hinweis I + II) ----------
+  function showSeal() {
+    setView('seal3');
+    const desk = viewShell('III · Das Siegel des Formenarchivs', `
+      <div class="ar-brass"><h4>Ein Siegel aus Messing</h4>Ein Zeichen und eine Zahl. Beides haben dir die ersten beiden Schubladen verraten. <i>(Deine Notizen findest du oben unter 📜.)</i></div>
+      <div class="ar-drums" id="arSeal"></div>`);
+    const holder = desk.querySelector('#arSeal');
+    const sym = arDrum(AR_SYMBOLS, 0, null), num = arDrum([0,1,2,3,4,5,6,7,8,9], 0, null);
+    holder.appendChild(sym.el); holder.insertAdjacentHTML('beforeend', '<span style="font-size:1.6rem;color:#c99a48">·</span>'); holder.appendChild(num.el);
+    lockButton(desk, 'Siegel lösen 🔓', () => {
+      if (sym.value() !== AR.seal.symbol || num.value() !== AR.seal.number) return 'Das Siegel hält – Zeichen oder Zahl stimmen nicht.';
+      sym.setLocked(true); num.setLocked(true); holder.classList.add('ar-glow');
+      playSound('unlock');
+      day8Progress.s3 = true; saveDay8Progress();
+      g.later(() => { playSound('drawer'); showShapes(); }, 1500);
+      return true;
+    });
+  }
+
+  // ---------- Schublade III: Das Formenarchiv ----------
+  function showShapes() {
+    setView('d3');
+    const solved = P().d3;
+    const desk = viewShell('III · Das Formenarchiv', `
+      <div class="ar-brass" style="padding:.55rem .85rem"><h4>Fünf Formen, ein verborgenes Muster</h4>${g.coarse ? 'Ziehe die Formen auf das Brett, tippe eine Form an, um sie zu drehen.' : 'Ziehe die Formen auf das Brett, klicke eine Form an, um sie zu drehen.'} Nur in der richtigen Lage fügt sich das eingravierte Muster zusammen.</div>
+      <svg class="ar-shapes" id="arShapes" aria-label="Legespiel"></svg>
+      <p class="ar-feedback" id="arD3fb"></p>`);
+    const svg = desk.querySelector('#arShapes'), fb = desk.querySelector('#arD3fb');
+    const C = 60, NS = 'http://www.w3.org/2000/svg';
+    const vbody = body.querySelector('.ar-vbody');
+    const landscape = vbody.clientWidth > vbody.clientHeight * 1.15;
+    // Brett links/oben, Ablage rechts/unten (Einheiten: Felder)
+    const BX = landscape ? 0.3 : 0.55, BY = 0.3;
+    const TX = landscape ? 6.1 : 0.2, TY = landscape ? 0.2 : 5.75;
+    const VBW = landscape ? 12.4 : 6.2, VBH = landscape ? 5.6 : 10.3;
+    const TRAY_S = 0.55; // Formen liegen verkleinert in der Ablage
+    svg.setAttribute('viewBox', `0 0 ${VBW*C} ${VBH*C}`);
+    // Mittelpunkte der Ablageplätze (in Feldern, relativ zur Ablage)
+    const traySpots = landscape ? [[1.1,1.45],[3.05,1.45],[5.0,1.45],[1.95,3.75],[4.15,3.75]] : [[1.0,1.35],[2.9,1.35],[4.8,1.35],[1.9,3.15],[3.9,3.15]];
+    // Muster (in Brett-Koordinaten): drei Zeichen in einem Ring
+    const patternSvg = `<g>
+      <circle cx="150" cy="150" r="128" fill="none" stroke="#ffd98a" stroke-width="3" opacity=".8"/>
+      <circle cx="150" cy="150" r="116" fill="none" stroke="#ffd98a" stroke-width="1" stroke-dasharray="3 6" opacity=".7"/>
+      <text x="62" y="160" text-anchor="middle" dominant-baseline="central" font-size="72" fill="#ffe4a0" font-family="serif">☾</text>
+      <text x="150" y="160" text-anchor="middle" dominant-baseline="central" font-size="72" fill="#ffe4a0" font-family="serif">✦</text>
+      <text x="238" y="160" text-anchor="middle" dominant-baseline="central" font-size="66" fill="#ffe4a0" font-family="serif">❄</text>
+      <path d="M40 60 Q150 20 260 60" fill="none" stroke="#ffd98a" stroke-width="2" opacity=".7"/>
+      <path d="M40 240 Q150 280 260 240" fill="none" stroke="#ffd98a" stroke-width="2" opacity=".7"/>
+    </g>`;
+    svg.innerHTML = `<defs><filter id="arPShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".55"/></filter>
+        <linearGradient id="arBoard" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1a0c"/><stop offset="1" stop-color="#140b04"/></linearGradient></defs>
+      <rect x="${(BX-.15)*C}" y="${(BY-.15)*C}" width="${5.3*C}" height="${5.3*C}" rx="10" fill="#6e4a18"/>
+      <rect x="${BX*C}" y="${BY*C}" width="${5*C}" height="${5*C}" fill="url(#arBoard)"/>
+      ${Array.from({length:6}, (_, i) => `<line x1="${(BX+i)*C}" y1="${BY*C}" x2="${(BX+i)*C}" y2="${(BY+5)*C}" stroke="rgba(214,170,90,.18)"/><line x1="${BX*C}" y1="${(BY+i)*C}" x2="${(BX+5)*C}" y2="${(BY+i)*C}" stroke="rgba(214,170,90,.18)"/>`).join('')}
+      <rect x="${TX*C}" y="${TY*C}" width="${(landscape ? 6.1 : 5.8)*C}" height="${(landscape ? 5.2 : 4.3)*C}" rx="10" fill="rgba(0,0,0,.25)" stroke="rgba(214,170,90,.3)" stroke-dasharray="6 6"/>
+      <text x="${(TX+.2)*C}" y="${(TY+.35)*C}" font-size="16" fill="rgba(241,228,200,.5)" font-family="Nunito,sans-serif">Ablage</text>
+      <g id="arPieces"></g>`;
+    const layerG = svg.querySelector('#arPieces');
+    const rotCell = ([x, y], rot) => { let p = [x, y]; for (let i = 0; i < rot; i++) p = [-p[1], p[0]]; return p; };
+    const pieces = AR_PIECES.map((def, idx) => {
+      const minX = Math.min(...def.cells.map(c => c[0])), minY = Math.min(...def.cells.map(c => c[1]));
+      const base = def.cells.map(([x, y]) => [x - minX, y - minY]);
+      const w = Math.max(...base.map(c => c[0])) + 1, h = Math.max(...base.map(c => c[1])) + 1;
+      const pc = {def, idx, base, w, h, home:[minX, minY], rot: solved ? 0 : def.start, x:0, y:0, s:1, placed:null, el:null};
+      const g2 = document.createElementNS(NS, 'g');
+      g2.setAttribute('class', 'ar-piece');
+      const clipId = 'arClip' + def.id;
+      g2.innerHTML = `<clipPath id="${clipId}">${base.map(([x, y]) => `<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}"/>`).join('')}</clipPath>
+        <g filter="url(#arPShadow)">${base.map(([x, y]) => `<rect x="${x*C+1}" y="${y*C+1}" width="${C-2}" height="${C-2}" rx="5" fill="${def.color}" stroke="#2a1806" stroke-width="2"/>`).join('')}</g>
+        <g clip-path="url(#${clipId})"><g transform="translate(${-minX*C} ${-minY*C})">${patternSvg}</g></g>
+        ${base.map(([x, y]) => `<rect x="${x*C+4}" y="${y*C+4}" width="${C-8}" height="${C-8}" rx="4" fill="none" stroke="rgba(255,230,180,.12)"/>`).join('')}`;
+      layerG.appendChild(g2);
+      pc.el = g2;
+      return pc;
+    });
+    // Mittelpunkt der Form in lokalen Koordinaten (Drehpunkt)
+    const center = pc => [pc.w * C / 2, pc.h * C / 2];
+    function transformOf(pc) { const [cx, cy] = center(pc); return `translate(${pc.x} ${pc.y}) scale(${pc.s}) rotate(${pc.rot * 90} ${cx} ${cy})`; }
+    function render(pc) { pc.el.setAttribute('transform', transformOf(pc)); }
+    // Absolute Mittelpunkte der Zellen einer Form (für das Einrasten)
+    function cellCenters(pc) {
+      const [cx, cy] = center(pc);
+      return pc.base.map(([x, y]) => {
+        const lx = x*C + C/2 - cx, ly = y*C + C/2 - cy;
+        const [rx, ry] = rotCell([lx, ly], pc.rot);
+        return [pc.x + pc.s * (cx + rx), pc.y + pc.s * (cy + ry)];
+      });
+    }
+    function occupied(except) { const s = new Set(); pieces.forEach(p => { if (p !== except && p.placed) p.placed.forEach(c => s.add(c)); }); return s; }
+    function toTray(pc) {
+      const [sx0, sy0] = traySpots[pc.idx], [cx, cy] = center(pc);
+      pc.s = TRAY_S;
+      pc.x = (TX + sx0) * C - pc.s * cx; pc.y = (TY + sy0) * C - pc.s * cy; pc.placed = null; render(pc);
+    }
+    function trySnap(pc) {
+      const cs = cellCenters(pc);
+      const gx = Math.round((cs[0][0] - BX*C - C/2) / C), gy = Math.round((cs[0][1] - BY*C - C/2) / C);
+      const dx = (BX*C + gx*C + C/2) - cs[0][0], dy = (BY*C + gy*C + C/2) - cs[0][1];
+      const cells = cs.map(([x, y]) => [Math.round((x + dx - BX*C - C/2) / C), Math.round((y + dy - BY*C - C/2) / C)]);
+      const occ = occupied(pc);
+      const ok = cells.every(([x, y]) => x >= 0 && x < 5 && y >= 0 && y < 5 && !occ.has(x + ',' + y));
+      if (!ok) return false;
+      pc.x += dx; pc.y += dy; pc.placed = cells.map(([x, y]) => x + ',' + y); render(pc);
+      return true;
+    }
+    const overBoard = pc => { const cs = cellCenters(pc); const inside = cs.filter(([x, y]) => x > BX*C && x < (BX+5)*C && y > BY*C && y < (BY+5)*C).length; return inside >= 3; };
+    function checkSolved() {
+      if (P().d3) return;
+      const full = pieces.every(p => p.placed);
+      const right = pieces.every(p => p.placed && p.rot % 4 === 0 && p.placed.slice().sort().join('|') === p.def.cells.map(([x, y]) => x + ',' + y).sort().join('|'));
+      if (right) {
+        day8Progress.d3 = true; saveDay8Progress();
+        svg.classList.add('ar-glow');
+        fb.innerHTML = '<span class="ar-feedback ok">✨ Das Muster leuchtet auf: ☾ ✦ ❄</span>';
+        playSound('unlock');
+        g.later(() => { playSound('drawer'); revealNote(desk, 'd3'); }, 1600);
+      } else if (full) {
+        fb.textContent = 'Die Formen füllen das Brett – doch das Muster ergibt noch keinen Sinn.';
+        playSound('starWrong');
+      } else fb.textContent = '';
+    }
+    pieces.forEach(pc => {
+      if (solved) { pc.s = 1; pc.x = (BX + pc.home[0]) * C; pc.y = (BY + pc.home[1]) * C; pc.placed = pc.def.cells.map(([x, y]) => x + ',' + y); render(pc); }
+      else toTray(pc);
+    });
+    g.shapes = {pieces, cellCenters, svg, C, BX, BY}; // nur zum Testen/Debuggen
+    if (solved) { svg.classList.add('ar-glow'); fb.innerHTML = '<span class="ar-feedback ok">☾ ✦ ❄</span>'; solvedHint(desk, 'd3'); return; }
+    // Ziehen / Drehen
+    let drag = null;
+    const toSvg = e => { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : {x:0, y:0}; };
+    pieces.forEach(pc => {
+      pc.el.addEventListener('pointerdown', e => {
+        if (P().d3 || drag) return;
+        e.preventDefault(); e.stopPropagation();
+        const p = toSvg(e);
+        drag = {pc, id:e.pointerId, sx:p.x, sy:p.y, x0:pc.x, y0:pc.y, moved:false, cx:e.clientX, cy:e.clientY, wasPlaced:pc.placed};
+        layerG.appendChild(pc.el); // nach oben
+        pc.el.classList.add('drag');
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+      });
+    });
+    function move(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      const pc = drag.pc;
+      if (!drag.moved && Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) > 6) {
+        drag.moved = true; pc.placed = null;
+        const p = toSvg(e);
+        if (pc.s !== 1) { // aus der Ablage greifen: auf volle Größe, gegriffener Punkt bleibt unter dem Finger
+          const lx = (drag.sx - pc.x) / pc.s, ly = (drag.sy - pc.y) / pc.s; // Punkt, an dem gegriffen wurde
+          pc.s = 1; pc.x = p.x - lx; pc.y = p.y - ly;
+        }
+        drag.x0 = pc.x; drag.y0 = pc.y; drag.sx = p.x; drag.sy = p.y;
+      }
+      if (!drag.moved) return;
+      const p = toSvg(e);
+      pc.x = Math.max(-C*2, Math.min(VBW*C - C, drag.x0 + p.x - drag.sx));
+      pc.y = Math.max(-C*2, Math.min(VBH*C - C, drag.y0 + p.y - drag.sy));
+      render(pc);
+    }
+    function up(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+      const d = drag, pc = d.pc; drag = null; pc.el.classList.remove('drag');
+      if (!d.moved) { // Antippen = drehen
+        pc.rot = (pc.rot + 1) % 4; playSound('gear');
+        if (d.wasPlaced) { pc.placed = null; if (!trySnap(pc)) toTray(pc); } else render(pc);
+      } else if (overBoard(pc)) {
+        if (trySnap(pc)) playSound('placePiece'); else { toTray(pc); g.toast('Dort ist kein Platz für diese Form.'); }
+      } else toTray(pc);
+      checkSolved();
+    }
+    g.cleanupView = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+  }
+
+  // ---------- Symbolschloss der vierten Schublade (Hinweis III) ----------
+  function showSymbolLock() {
+    setView('seal4');
+    const desk = viewShell('IV · Das Symbolschloss', `
+      <div class="ar-brass"><h4>Drei Ringe, drei Zeichen</h4>Das Formenarchiv hat dir ein Muster gezeigt. Stelle seine Zeichen in der richtigen Reihenfolge ein – von links nach rechts.</div>
+      <div class="ar-drums" id="arSym"></div>`);
+    const holder = desk.querySelector('#arSym');
+    const rings = [0, 0, 0].map((_, i) => arDrum(AR_SYMBOLS, [4, 6, 0][i], null));
+    rings.forEach(r => holder.appendChild(r.el));
+    lockButton(desk, 'Schloss öffnen 🔓', () => {
+      if (!rings.every((r, i) => r.value() === AR.lock4[i])) return 'Das Schloss bleibt verschlossen.';
+      rings.forEach(r => r.setLocked(true)); holder.classList.add('ar-glow');
+      playSound('unlock');
+      day8Progress.s4 = true; saveDay8Progress();
+      g.later(() => { playSound('drawer'); showLetters(); }, 1500);
+      return true;
+    });
+  }
+
+  // ---------- Schublade IV: Die Buchstabenordnung ----------
+  function showLetters() {
+    setView('d4');
+    const solved = P().d4;
+    const desk = viewShell('IV · Die Buchstabenordnung', `
+      <div class="ar-brass"><h4>Ein Rätsel auf Messing</h4>
+        <i>„Beide Zeiger weisen nach oben, der alte Tag vergeht, ein neuer beginnt – und die Glocken schlagen so oft wie nie sonst. Ordne die Buchstaben zu meiner Stunde.“</i><br>
+        <span style="font-size:.85em">${g.coarse ? 'Ziehe einen Buchstaben an eine neue Stelle – oder tippe zwei Buchstaben nacheinander an, um sie zu tauschen.' : 'Ziehe einen Buchstaben an eine neue Stelle – oder klicke zwei Buchstaben nacheinander an, um sie zu tauschen.'}</span>
+      </div>
+      <div class="ar-tiles" id="arTiles"></div>
+      <p class="ar-feedback" id="arD4fb"></p>`);
+    const tilesEl = desk.querySelector('#arTiles'), fb = desk.querySelector('#arD4fb');
+    let order = (solved ? AR.word : AR.scramble).split('');
+    let sel = null;
+    function render() {
+      tilesEl.innerHTML = order.map((c, i) => `<button type="button" class="ar-tile${sel === i ? ' sel' : ''}" data-i="${i}">${c}</button>`).join('');
+      if (solved || P().d4) { tilesEl.classList.add('solved'); return; }
+      tilesEl.querySelectorAll('.ar-tile').forEach(t => attach(t));
+    }
+    function check() {
+      if (order.join('') === AR.word && !P().d4) {
+        day8Progress.d4 = true; saveDay8Progress();
+        sel = null; render();
+        tilesEl.classList.add('ar-glow');
+        fb.innerHTML = '<span class="ar-feedback ok">✨ MITTERNACHT – die Schublade öffnet sich!</span>';
+        playSound('unlock');
+        g.later(() => { playSound('drawer'); revealNote(desk, 'd4', '<p style="margin-top:.5rem"><b>Alle vier Schubladen sind offen!</b> Jetzt wartet das Hauptfach.</p>'); }, 1500);
+      }
+    }
+    function attach(tile) {
+      tile.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        try { tile.setPointerCapture(e.pointerId); } catch (_) {}
+        const i = Number(tile.dataset.i);
+        const d = {i, id:e.pointerId, x:e.clientX, y:e.clientY, moved:false, float:null, target:null};
+        const move = ev => {
+          if (ev.pointerId !== d.id) return;
+          if (!d.moved && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) > 7) {
+            d.moved = true;
+            d.float = tile.cloneNode(true); d.float.classList.add('float'); d.float.classList.remove('sel');
+            const rc = tile.getBoundingClientRect(); d.float.style.width = rc.width + 'px'; d.float.style.height = rc.height + 'px';
+            document.body.appendChild(d.float); tile.classList.add('ghost');
+          }
+          if (!d.moved) return;
+          d.float.style.left = (ev.clientX - d.float.offsetWidth/2) + 'px'; d.float.style.top = (ev.clientY - d.float.offsetHeight/2) + 'px';
+          // Einfügeposition bestimmen
+          const tiles = [...tilesEl.querySelectorAll('.ar-tile')];
+          let best = order.length, bestD = Infinity;
+          tiles.forEach((t, j) => {
+            const r = t.getBoundingClientRect();
+            const dl = Math.hypot(ev.clientX - r.left, ev.clientY - (r.top + r.height/2));
+            if (dl < bestD) { bestD = dl; best = j; }
+            const dr = Math.hypot(ev.clientX - r.right, ev.clientY - (r.top + r.height/2));
+            if (dr < bestD) { bestD = dr; best = j + 1; }
+          });
+          d.target = best;
+          tiles.forEach((t, j) => t.classList.toggle('drop-before', j === best && j !== d.i && j !== d.i + 1));
+        };
+        const up = ev => {
+          if (ev.pointerId !== d.id) return;
+          tile.removeEventListener('pointermove', move); tile.removeEventListener('pointerup', up); tile.removeEventListener('pointercancel', up);
+          if (d.float) d.float.remove();
+          if (d.moved) {
+            if (d.target !== null && d.target !== d.i && d.target !== d.i + 1) {
+              const [c] = order.splice(d.i, 1);
+              order.splice(d.target > d.i ? d.target - 1 : d.target, 0, c);
+              playSound('placePiece');
+            }
+            sel = null; render(); check();
+          } else { // Antippen: auswählen bzw. tauschen
+            if (sel === null) { sel = i; playSound('tick'); render(); }
+            else if (sel === i) { sel = null; render(); }
+            else { [order[sel], order[i]] = [order[i], order[sel]]; sel = null; playSound('placePiece'); render(); check(); }
+          }
+        };
+        tile.addEventListener('pointermove', move); tile.addEventListener('pointerup', up); tile.addEventListener('pointercancel', up);
+      });
+    }
+    render();
+    if (solved) { fb.innerHTML = '<span class="ar-feedback ok">MITTERNACHT</span>'; solvedHint(desk, 'd4'); }
+    g.cleanupView = () => document.querySelectorAll('.ar-tile.float').forEach(f => f.remove());
+  }
+
+  // ---------- Hauptschloss ----------
+  function showMainLock() {
+    setView('main');
+    const desk = viewShell('Das Hauptschloss', `
+      <div class="ar-brass"><h4>Vier Räder aus Messing</h4>Jede Schublade hat dir eine Ziffer verraten. Kombiniere deine vier Notizen und stelle die Räder in der richtigen Reihenfolge ein – I, II, III, IV.</div>
+      <div class="ar-drums" id="arMainDrums"></div>
+      <button type="button" class="ar-btn ghost" id="arNotes2">📜 Notizen ansehen</button>`);
+    desk.querySelector('#arNotes2').addEventListener('click', showNotebook);
+    const holder = desk.querySelector('#arMainDrums');
+    const wheels = [0, 1, 2, 3].map(i => arDrum([0,1,2,3,4,5,6,7,8,9], [1, 8, 0, 6][i], null));
+    wheels.forEach((w, i) => { holder.appendChild(w.el); if (i < 3) holder.insertAdjacentHTML('beforeend', arGearSvg(8 + i)); });
+    lockButton(desk, 'Entriegeln 🗝️', () => {
+      if (!wheels.every((w, i) => w.value() === AR.main[i])) return 'Das Hauptschloss gibt nicht nach.';
+      wheels.forEach(w => w.setLocked(true)); holder.classList.add('ar-glow');
+      playSound('unlock');
+      day8Progress.main = true; saveDay8Progress();
+      g.later(openMainCompartment, 1300);
+      return true;
+    }, 3000);
+  }
+  function openMainCompartment() {
+    showCabinet();
+    const main = body.querySelector('#arMain');
+    main.classList.remove('opened');
+    void main.offsetWidth;
+    playSound('archiveOpen');
+    g.later(() => main.classList.add('opened'), 200);
+    g.later(() => showFinal(false), 2200);
+  }
+  function showFinal(replay) {
+    const frag = arFragmentText();
+    const ov = document.createElement('div');
+    ov.className = 'ar-overlay ar-fade'; ov.dataset.closable = '1';
+    ov.innerHTML = `<div class="ar-final">
+      <div style="font-size:2.4rem">✉️</div>
+      <p class="ar-text" style="margin-top:.4rem">${AR_FINAL_TEXT}</p>
+      <div class="ar-frag"><small>Neues Textfragment</small>„${frag.replace(/</g, '&lt;')}“</div>
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+        <button type="button" class="ar-btn ghost" data-close>Im Archiv bleiben</button>
+        <button type="button" class="ar-btn" id="arDone">Zurück zum Türchen</button>
+      </div>
+    </div>`;
+    ov.addEventListener('click', e => { if (e.target.closest('[data-close]')) { ov.remove(); playSound('paper'); } });
+    layer.appendChild(ov);
+    ov.querySelector('#arDone').addEventListener('click', closeArchiveGame);
+    playSound(replay ? 'paper' : 'finale');
+    if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Archiv geöffnet');
+  }
+
+  showCabinet();
+}
+
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
   'Ein weiteres Teil ist als winziges ✦ unterhalb des Kalenders versteckt. Es erscheint, sobald du Türchen 5 geöffnet hast.',
@@ -3081,7 +4140,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -3196,6 +4255,7 @@ function closeMessageModal(silent=false){
   if (modal.classList.contains('hidden')) return;
   stopCatchGame();
   stopStarGame();
+  stopArchiveGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
