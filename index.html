@@ -75,8 +75,10 @@ body::before{
 /* Schnee */
 .snow-container{position:fixed;inset:0;pointer-events:none;z-index:1}
 .snowflake{position:absolute;top:-10px;color:#fff;font-size:1.2em;user-select:none;animation:fall linear infinite;text-shadow:0 0 8px rgba(255,255,255,.6)}
-.falling-star{position:absolute;top:-52px;left:var(--star-left,50vw);z-index:35;pointer-events:auto;cursor:pointer;border:0;background:transparent;padding:10px;font-size:2rem;line-height:1;text-shadow:0 0 8px #ffd27a,0 0 18px rgba(255,210,122,.9);filter:drop-shadow(0 0 5px rgba(255,210,122,.8));animation:starFall 11s linear infinite;animation-delay:-3s;transition:filter .2s,transform .2s}
-.falling-star:hover{filter:drop-shadow(0 0 12px #ffd27a);transform:scale(1.2)}
+.falling-star{position:fixed;top:-80px;left:var(--star-left,50vw);z-index:45;pointer-events:auto;cursor:pointer;border:0;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.18) 0%,rgba(255,210,122,0) 70%);padding:24px;margin-left:-40px;touch-action:manipulation;-webkit-user-select:none;user-select:none;font-size:2.2rem;line-height:1;text-shadow:0 0 8px #ffd27a,0 0 18px rgba(255,210,122,.9);filter:drop-shadow(0 0 5px rgba(255,210,122,.8));animation:starFall 15s linear infinite;animation-delay:-4s;transition:filter .2s,transform .2s}
+/* Beim Draufzeigen bleibt der Stern stehen und leuchtet – so ist er leicht zu treffen. */
+.falling-star:hover,.falling-star:focus-visible{filter:drop-shadow(0 0 14px #ffd27a);animation-play-state:paused}
+.falling-star:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 @keyframes fall{0%{transform:translateY(-10vh) translateX(0) rotate(0);opacity:1}50%{transform:translateY(50vh) translateX(20px) rotate(180deg)}100%{transform:translateY(110vh) translateX(-8px) rotate(360deg);opacity:0}}
 @keyframes starFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}5%{opacity:1}45%{transform:translate3d(24px,48vh,0) rotate(160deg)}90%{opacity:1}100%{transform:translate3d(-12px,112vh,0) rotate(360deg);opacity:0}}
 .qr-fragment-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(3,18,13,.82);backdrop-filter:blur(7px)}
@@ -244,8 +246,11 @@ input[type=checkbox]{accent-color:#1fa463}
 <button onclick="resetCurrentProgress()" class="btn btn-danger">Gesamten Fortschritt zurücksetzen</button>
 </div>
 
-<div class="snow-container" id="snowContainer"><button id="thirdQrFragmentButton" type="button" onclick="revealThirdQrFragment()" class="falling-star hidden" aria-label="Herabfallenden Stern anklicken – QR-Fragment 3 entdecken" title="Ein besonderer Stern">⭐</button></div>
-<div id="thirdQrFragmentModal" class="qr-fragment-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="thirdQrModalTitle" onclick="if(event.target===this) closeThirdQrFragmentModal()">
+<div class="snow-container" id="snowContainer"></div>
+<!-- Der Stern liegt bewusst außerhalb des Schnee-Containers in einer eigenen Ebene
+     über dem Kalender, damit er überall auf dem Bildschirm anklickbar ist. -->
+<button id="thirdQrFragmentButton" type="button" class="falling-star hidden" aria-label="Herabfallenden Stern anklicken – QR-Fragment 3 entdecken" title="Ein besonderer Stern">⭐</button>
+<div id="thirdQrFragmentModal" class="qr-fragment-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="thirdQrModalTitle" onclick="if(event.target===this && performance.now()-thirdQrModalOpenedAt>400) closeThirdQrFragmentModal()">
   <div class="qr-fragment-window modal-enter">
     <button type="button" class="qr-fragment-close" onclick="closeThirdQrFragmentModal()" aria-label="Fenster schließen">×</button>
     <div class="text-center">
@@ -1415,11 +1420,33 @@ function updateThirdQrFragmentAccess() {
   if (!button) return;
   // Der Stern fällt erst nach dem Öffnen von Türchen 5 zusammen mit den Schneeflocken.
   const doorFiveOpened = openedDoors.includes(5);
+  const wasHidden = button.classList.contains('hidden');
   button.classList.toggle('hidden', !doorFiveOpened || qr3Found);
   if (reopenButton) reopenButton.classList.toggle('hidden', !doorFiveOpened || !qr3Found);
-  if (doorFiveOpened && !qr3Found) {
-    button.style.setProperty('--star-left', (8 + Math.random() * 84) + 'vw');
+  // Neue Position nur, wenn der Stern gerade erst erscheint – sonst würde er
+  // bei jedem Neuzeichnen des Kalenders mitten im Fall wegspringen.
+  if (doorFiveOpened && !qr3Found && (wasHidden || !button.style.getPropertyValue('--star-left'))) {
+    randomizeStarPosition();
   }
+}
+function randomizeStarPosition() {
+  const button = document.getElementById('thirdQrFragmentButton');
+  if (button) button.style.setProperty('--star-left', (12 + Math.random() * 76) + 'vw');
+}
+let thirdQrModalOpenedAt = 0;
+function setupFallingStar() {
+  const button = document.getElementById('thirdQrFragmentButton');
+  if (!button) return;
+  // pointerdown statt click: Der Stern bewegt sich, und ein Klick zählt im Browser
+  // nur, wenn Drücken und Loslassen auf demselben Element passieren.
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    revealThirdQrFragment();
+  });
+  // Tastatur (Enter/Leertaste) löst weiterhin ein normales click-Event aus.
+  button.addEventListener('click', () => revealThirdQrFragment());
+  // Erst wenn der Stern unten aus dem Bild gefallen ist, oben an neuer Stelle starten.
+  button.addEventListener('animationiteration', randomizeStarPosition);
 }
 function openThirdQrFragmentModal() {
   const modal = document.getElementById('thirdQrFragmentModal');
@@ -1428,7 +1455,7 @@ function openThirdQrFragmentModal() {
   const download = modal.querySelector('a[download]');
   if (image) image.src = DAY5_QR_FRAGMENT_3_DATA;
   if (download) download.href = DAY5_QR_FRAGMENT_3_DATA;
-  if (modal.classList.contains('hidden')) playSound('modalOpen');
+  if (modal.classList.contains('hidden')) { playSound('modalOpen'); thirdQrModalOpenedAt = performance.now(); }
   modal.classList.remove('hidden');
   document.body.classList.add('modal-open');
 }
@@ -1890,6 +1917,7 @@ async function signInWithGoogle() {
 
 document.addEventListener('DOMContentLoaded',()=>{
   createSnowflakes();
+  setupFallingStar();
   applyVolumes();
   musicVol.addEventListener('input',applyVolumes);
   sfxVol.addEventListener('input',applyVolumes);
