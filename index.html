@@ -468,7 +468,7 @@ Finde mithilfe der Hinweise heraus, welcher Gegenstand im goldenen Päckchen lie
 
 Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Farben von links nach rechts. Danach kannst du die Gegenstände zuordnen. Jeder Gegenstand kommt genau einmal vor.",solution:"Rot (Position 1) enthält den Schlüssel, Blau (Position 2) die Glocke, Grün (Position 3) das Geschenkband. Im goldenen Päckchen (Position 4) bleibt deshalb der Stern.",answerMode:"text",correctAnswer:"stern",choices:[],explanation:"Um ihre wahre Bedeutung zu erkennen, musst du lernen, die Sprache der Zeichen zu lesen."},
 4:{emoji:"🎵",text:"Ein Weihnachtslied hat sich versteckt! Hör genau hin und finde heraus, wie das Lied heißt. Der Titel wird dir nicht verraten.\n\nDrücke auf Play und gib anschließend den Titel des Liedes ein.",hint:"Achte auf die Melodie und den Refrain. Du findest das Lied auch in unserer Weihnachtsplaylist.",solution:"Gesucht ist ‘Snowman’ von Sia.",answerMode:"text",correctAnswer:"snowman",choices:[],explanation:"Jedes Zeichen steht für eine bestimmte Ziffer."},
-5:{emoji:"🌟",text:"Eine geheime Nachricht wartet auf dich. Doch du musst sie dir erst zusammensetzen.\n\nSammle die vier Fragmente des QR-Codes. Das erste bekommst du direkt hier. Scanne den fertigen Code und lausche aufmerksam der Übertragung. Die Nachricht ist nicht gesprochen – sie wird dir mit Tönen übermittelt. Entschlüssele sie und gib die englische Botschaft hier ein.",hint:"Achte auf kurze und lange Töne. Sie stehen für Punkte und Striche im Morsecode. Die Pausen helfen dir, einzelne Buchstaben und Wörter voneinander zu trennen.",solution:"Die Morse-Nachricht lautet: FOLLOW THE STAR.",answerMode:"text",correctAnswer:"FOLLOW THE STAR",choices:[],explanation:"Beginne mit dem Stern: Er steht für die Orientierung, die dir den Weg weist."},
+5:{emoji:"🌟",text:"Eine geheime Nachricht wartet auf dich. Doch du musst sie dir erst zusammensetzen.\n\nSammle die vier Fragmente des QR-Codes. Das erste bekommst du direkt hier. Scanne den fertigen Code und lausche aufmerksam der Übertragung. Die Nachricht ist nicht gesprochen – sie wird dir mit Tönen übermittelt. Entschlüssele sie und gib die englische Botschaft hier ein.",hint:"Höre genau auf die Länge der Töne: kurze Töne sind Punkte, lange Töne sind Striche. Achte außerdem auf die Pausen – sie trennen Buchstaben und Wörter voneinander. Schreibe die Morsezeichen am besten mit und übersetze sie anschließend Buchstabe für Buchstabe.",solution:"Die Morse-Nachricht lautet: FOLLOW THE STAR.",answerMode:"text",correctAnswer:"FOLLOW THE STAR",choices:[],explanation:"Beginne mit dem Stern: Er steht für die Orientierung, die dir den Weg weist."},
 6:{emoji:"🎅",text:"Einen wunderschönen Nikolaustag, mein Engel!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 7:{emoji:"❤️",text:"Ich bin so dankbar, dass es dich gibt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 8:{emoji:"🎶",text:"Deine Stimme ist mein Lieblingsgeräusch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -1186,7 +1186,16 @@ function openDoor(day) {
   setTimeout(()=>showMessageModal(day),350);
 }
 function showMessageModal(day) {
-  const p=appData.puzzles[day];
+  // Türchen 5 wird bewusst lokal fest vorgegeben. So können ältere Firebase-
+  // Veröffentlichungen weder den entfernten Liebesspruch noch fehlende
+  // Hinweise oder das Lösungseingabefeld wieder einblenden.
+  let p=appData.puzzles[day];
+  if (day===5) {
+    p={...p, ...defaultMessages[5], answerMode:'text', correctAnswer:'FOLLOW THE STAR',
+      answerHash:'070dd5554c460a52e6f37d6483ce21a2bebe1a1994e812f112c0e3f3a7a11216',
+      released:true};
+    appData.puzzles[5]=p;
+  }
   document.getElementById('messageDay').textContent='Türchen '+day;
   const messageTextEl=document.getElementById('messageText');
   messageTextEl.textContent=p.text;
@@ -1236,7 +1245,7 @@ function showMessageModal(day) {
   const hintWrap=document.getElementById('messageHintWrap');
   const hintControl=document.getElementById('messageHintControl');
   const showHintBtn=document.getElementById('showHintBtn');
-  const hasHint=!!(p.hint && p.hint.trim());
+  const hasHint=day===5 || !!(p.hint && p.hint.trim());
   hintControl.classList.toggle('hidden',!hasHint);
   hintWrap.classList.add('hidden');
   showHintBtn.textContent='💡 Hinweis anzeigen';
@@ -1314,7 +1323,7 @@ function setupAnswerUI(day,p) {
   const feedback=document.getElementById('answerFeedback');
   const alreadySolved=solvedDays.includes(day);
   const isPlayer=!isAdmin || previewMode;
-  area.classList.toggle('hidden',!isPlayer || !p.correctAnswer && !p.answerHash);
+  area.classList.toggle('hidden',!isPlayer || (day!==5 && !p.correctAnswer && !p.answerHash));
   inputWrap.innerHTML=''; feedback.textContent='';
   document.getElementById('playerSolutionWrap').classList.toggle('hidden',!alreadySolved);
   document.getElementById('playerSolution').textContent=p.explanation || p.solution || 'Gut gemacht! Du hast das Rätsel gelöst.';
