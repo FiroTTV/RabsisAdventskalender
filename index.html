@@ -417,6 +417,8 @@ input[type=checkbox]{accent-color:#1fa463}
 const CALENDAR_YEAR = 2026;
 // Der vierstellige Endcode – kann später angepasst werden.
 const FINAL_CODE = '1204';
+// QR-Fragment 1/4 für Türchen 5 (direkt in der HTML-Datei eingebettet).
+const DAY5_QR_FRAGMENT_DATA = 'data:image/png;base64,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';
 const ADMIN_EMAIL = 'finn.rogozinskizwei@gmail.com'.toLowerCase();
 const PLAYER_EMAIL = 'stolzra08@gmail.com'.toLowerCase();
 const DOOR_LAYOUT = [17,4,22,9,12,1,15,8,24,5,19,2,11,7,21,14,3,20,6,18,10,23,13,16];
@@ -1171,6 +1173,43 @@ function showMessageModal(day) {
       </div>
       <div class="text-xs mt-2" style="color:#7a6450">Du kannst den Ausschnitt beliebig oft anhören. Wie heißt das Lied?</div>`;
     messageTextEl.insertAdjacentElement('afterend',music);
+  }
+  const oldQrFragment=document.getElementById('day5QrFragment');
+  if (oldQrFragment) oldQrFragment.remove();
+  if (day===5) {
+    const fragment=document.createElement('section');
+    fragment.id='day5QrFragment';
+    fragment.className='mt-4 mb-3 rounded-2xl p-4 text-left';
+    fragment.style.cssText='background:#fffaf0;border:1px solid rgba(168,134,79,.45);color:#3a2b25';
+    fragment.innerHTML=`
+      <div class="text-center">
+        <div style="font-size:2rem">🧩</div>
+        <h3 class="font-bold text-lg" style="color:#6b1d27">QR-Fragment 1 von 4</h3>
+        <p class="text-sm mt-1">Dein erstes Fragment ist gefunden! Lade es herunter und bewahre es auf. Die drei übrigen Teile warten in weiteren Rätseln auf dich.</p>
+        <img src="${DAY5_QR_FRAGMENT_DATA}" alt="Erstes Viertel des QR-Codes" class="mx-auto my-3" style="display:block;width:min(100%,250px);height:auto;image-rendering:pixelated;border:1px solid #d8c8a9;background:#fff" />
+        <a href="${DAY5_QR_FRAGMENT_DATA}" download="QR-Fragment-1-oben-links.png" class="inline-block rounded-xl px-4 py-2 font-bold mt-1" style="background:#6b1d27;color:#fff;text-decoration:none">⬇️ Fragment 1 herunterladen</a>
+      </div>
+      <div class="mt-4 pt-3" style="border-top:1px solid #e4d7c2">
+        <h4 class="font-bold" style="color:#6b1d27">So setzt du später alle vier Fragmente zusammen</h4>
+        <p class="text-sm mt-1">Wenn du alle vier Teile gesammelt hast, öffne Paint.NET und erstelle eine neue Leinwand mit <strong>1000 × 1000 Pixeln</strong>.</p>
+        <ol class="text-sm list-decimal pl-5 mt-2 space-y-1">
+          <li>Füge jedes Fragment als eigene Ebene ein. Jedes Teil ist <strong>500 × 500 Pixel</strong> groß.</li>
+          <li>Platziere die Fragmente exakt an diesen Positionen:</li>
+        </ol>
+        <div class="overflow-x-auto mt-2">
+          <table class="w-full text-sm" style="border-collapse:collapse">
+            <thead><tr><th style="text-align:left;padding:5px;border-bottom:1px solid #d8c8a9">Fragment</th><th style="padding:5px;border-bottom:1px solid #d8c8a9">X</th><th style="padding:5px;border-bottom:1px solid #d8c8a9">Y</th></tr></thead>
+            <tbody>
+              <tr><td style="padding:5px">Oben links</td><td style="text-align:center">0</td><td style="text-align:center">0</td></tr>
+              <tr><td style="padding:5px">Oben rechts</td><td style="text-align:center">500</td><td style="text-align:center">0</td></tr>
+              <tr><td style="padding:5px">Unten links</td><td style="text-align:center">0</td><td style="text-align:center">500</td></tr>
+              <tr><td style="padding:5px">Unten rechts</td><td style="text-align:center">500</td><td style="text-align:center">500</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-sm mt-2">Skaliere die Teile nicht und lasse keine Lücken oder Überlappungen. Wenn alle vier richtig liegen, kannst du den fertigen QR-Code mit deinem Handy scannen.</p>
+      </div>`;
+    messageTextEl.insertAdjacentElement('afterend',fragment);
   }
 
   messageTextEl.classList.toggle('whitespace-pre-wrap',day===2);
