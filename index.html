@@ -455,7 +455,7 @@ Finde mithilfe der Hinweise heraus, welcher Gegenstand im goldenen Päckchen lie
 
 Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Farben von links nach rechts. Danach kannst du die Gegenstände zuordnen. Jeder Gegenstand kommt genau einmal vor.",solution:"Rot (Position 1) enthält den Schlüssel, Blau (Position 2) die Glocke, Grün (Position 3) das Geschenkband. Im goldenen Päckchen (Position 4) bleibt deshalb der Stern.",answerMode:"text",correctAnswer:"stern",choices:[],explanation:"Um ihre wahre Bedeutung zu erkennen, musst du lernen, die Sprache der Zeichen zu lesen."},
 4:{emoji:"🎵",text:"Ein Weihnachtslied hat sich versteckt! Hör genau hin und finde heraus, wie das Lied heißt. Der Titel wird dir nicht verraten.\n\nDrücke auf Play und gib anschließend den Titel des Liedes ein.",hint:"Achte auf die Melodie und den Refrain. Du findest das Lied auch in unserer Weihnachtsplaylist.",solution:"Gesucht ist ‘Snowman’ von Sia.",answerMode:"text",correctAnswer:"snowman",choices:[],explanation:"Jedes Zeichen steht für eine bestimmte Ziffer."},
-5:{emoji:"🌟",text:"Du bist mein Lieblingsgedanke am Morgen.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+5:{emoji:"🌟",text:"Eine geheime Nachricht wartet auf dich. Doch du musst sie dir erst zusammensetzen.\n\nSammle die vier Fragmente des QR-Codes. Das erste bekommst du direkt hier. Scanne den fertigen Code und lausche aufmerksam der Übertragung. Die Nachricht ist nicht gesprochen – sie wird dir mit Tönen übermittelt. Entschlüssele sie und gib die englische Botschaft hier ein.",hint:"Achte auf kurze und lange Töne. Sie stehen für Punkte und Striche im Morsecode. Die Pausen helfen dir, einzelne Buchstaben und Wörter voneinander zu trennen.",solution:"Die Morse-Nachricht lautet: FOLLOW THE STAR.",answerMode:"text",correctAnswer:"FOLLOW THE STAR",choices:[],explanation:"Beginne mit dem Stern: Er steht für die Orientierung, die dir den Weg weist."},
 6:{emoji:"🎅",text:"Einen wunderschönen Nikolaustag, mein Engel!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 7:{emoji:"❤️",text:"Ich bin so dankbar, dass es dich gibt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 8:{emoji:"🎶",text:"Deine Stimme ist mein Lieblingsgeräusch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -1003,15 +1003,16 @@ async function startCloudForUser(user) {
               };
             }
           });
-          // Built-in fallback for the first two puzzles if they have not yet
+          // Built-in fallback for the first five puzzles if they have not yet
           // been published to Firestore. Answers are checked by SHA-256 hashes.
           const builtIn = {
             1: {answerHash:'b9a5c718eeb70e0989e456c5a83ce70ab253d6f1a4afb31f1ac8762fa2d60a02'},
             2: {answerHash:'a7e57671a2ae61acfdd527e9d7c6b43aedb3bf48347e00659e876d452fa5dbc6'},
             3: {answerHash:'242870a148442709821ee4748e29d5c7bed9626e8cb4fd5a1c39d4bd42c42237'},
-            4: {answerHash:'4ac134964872c4b0e2027c2be20aa440fa4e699ba9c5b9f1929bdab52824e424'}
+            4: {answerHash:'4ac134964872c4b0e2027c2be20aa440fa4e699ba9c5b9f1929bdab52824e424'},
+            5: {answerHash:'070dd5554c460a52e6f37d6483ce21a2bebe1a1994e812f112c0e3f3a7a11216'}
           };
-          [1,2,3,4].forEach(day => {
+          [1,2,3,4,5].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten für Türchen 2/3 dürfen
@@ -1189,25 +1190,8 @@ function showMessageModal(day) {
         <img src="${DAY5_QR_FRAGMENT_DATA}" alt="Erstes Viertel des QR-Codes" class="mx-auto my-3" style="display:block;width:min(100%,250px);height:auto;image-rendering:pixelated;border:1px solid #d8c8a9;background:#fff" />
         <a href="${DAY5_QR_FRAGMENT_DATA}" download="QR-Fragment-1-oben-links.png" class="inline-block rounded-xl px-4 py-2 font-bold mt-1" style="background:#6b1d27;color:#fff;text-decoration:none">⬇️ Fragment 1 herunterladen</a>
       </div>
-      <div class="mt-4 pt-3" style="border-top:1px solid #e4d7c2">
-        <h4 class="font-bold" style="color:#6b1d27">So setzt du später alle vier Fragmente zusammen</h4>
-        <p class="text-sm mt-1">Wenn du alle vier Teile gesammelt hast, öffne Paint.NET und erstelle eine neue Leinwand mit <strong>1000 × 1000 Pixeln</strong>.</p>
-        <ol class="text-sm list-decimal pl-5 mt-2 space-y-1">
-          <li>Füge jedes Fragment als eigene Ebene ein. Jedes Teil ist <strong>500 × 500 Pixel</strong> groß.</li>
-          <li>Platziere die Fragmente exakt an diesen Positionen:</li>
-        </ol>
-        <div class="overflow-x-auto mt-2">
-          <table class="w-full text-sm" style="border-collapse:collapse">
-            <thead><tr><th style="text-align:left;padding:5px;border-bottom:1px solid #d8c8a9">Fragment</th><th style="padding:5px;border-bottom:1px solid #d8c8a9">X</th><th style="padding:5px;border-bottom:1px solid #d8c8a9">Y</th></tr></thead>
-            <tbody>
-              <tr><td style="padding:5px">Oben links</td><td style="text-align:center">0</td><td style="text-align:center">0</td></tr>
-              <tr><td style="padding:5px">Oben rechts</td><td style="text-align:center">500</td><td style="text-align:center">0</td></tr>
-              <tr><td style="padding:5px">Unten links</td><td style="text-align:center">0</td><td style="text-align:center">500</td></tr>
-              <tr><td style="padding:5px">Unten rechts</td><td style="text-align:center">500</td><td style="text-align:center">500</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="text-sm mt-2">Skaliere die Teile nicht und lasse keine Lücken oder Überlappungen. Wenn alle vier richtig liegen, kannst du den fertigen QR-Code mit deinem Handy scannen.</p>
+      <div class="mt-4 pt-3 text-sm" style="border-top:1px solid #e4d7c2">
+        Bewahre dieses Fragment gut auf. Die Anleitung zum Zusammensetzen bekommst du, sobald du alle vier Teile gefunden hast.
       </div>`;
     messageTextEl.insertAdjacentElement('afterend',fragment);
   }
