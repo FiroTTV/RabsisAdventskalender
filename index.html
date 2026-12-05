@@ -1099,7 +1099,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 3 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1116,7 +1116,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 3 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1141,9 +1141,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Nur Türchen 2 und 3 werden bei veralteter
+  // Gezielte Migrationen: Nur Türchen 2, 3 und 6 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1230,7 +1230,7 @@ async function startCloudForUser(user) {
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 3 : 1;
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : 1;
             const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
