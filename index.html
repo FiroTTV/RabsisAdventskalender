@@ -75,7 +75,10 @@ body::before{
 /* Schnee */
 .snow-container{position:fixed;inset:0;pointer-events:none;z-index:1}
 .snowflake{position:absolute;top:-10px;color:#fff;font-size:1.2em;user-select:none;animation:fall linear infinite;text-shadow:0 0 8px rgba(255,255,255,.6)}
+.falling-star{position:absolute;top:-52px;left:var(--star-left,50vw);z-index:35;pointer-events:auto;cursor:pointer;border:0;background:transparent;padding:10px;font-size:2rem;line-height:1;text-shadow:0 0 8px #ffd27a,0 0 18px rgba(255,210,122,.9);filter:drop-shadow(0 0 5px rgba(255,210,122,.8));animation:starFall 11s linear infinite;animation-delay:-3s;transition:filter .2s,transform .2s}
+.falling-star:hover{filter:drop-shadow(0 0 12px #ffd27a);transform:scale(1.2)}
 @keyframes fall{0%{transform:translateY(-10vh) translateX(0) rotate(0);opacity:1}50%{transform:translateY(50vh) translateX(20px) rotate(180deg)}100%{transform:translateY(110vh) translateX(-8px) rotate(360deg);opacity:0}}
+@keyframes starFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}5%{opacity:1}45%{transform:translate3d(24px,48vh,0) rotate(160deg)}90%{opacity:1}100%{transform:translate3d(-12px,112vh,0) rotate(360deg);opacity:0}}
 
 /* Lichterkette */
 .garland{width:100%;max-width:640px;margin:0 auto .75rem;display:block;overflow:visible}
@@ -229,7 +232,7 @@ input[type=checkbox]{accent-color:#1fa463}
 <button onclick="resetCurrentProgress()" class="btn btn-danger">Fortschritt zurücksetzen</button>
 </div>
 
-<div class="snow-container" id="snowContainer"></div>
+<div class="snow-container" id="snowContainer"><button id="thirdQrFragmentButton" type="button" onclick="revealThirdQrFragment()" class="falling-star hidden" aria-label="Herabfallenden Stern anklicken – QR-Fragment 3 entdecken" title="Ein besonderer Stern">⭐</button></div>
 
 <section id="loginSection" class="relative z-20 w-full max-w-md panel !p-8 !rounded-3xl text-center mt-20">
 <div class="text-5xl mb-3">🎄</div>
@@ -370,7 +373,6 @@ input[type=checkbox]{accent-color:#1fa463}
 </div>
 
 <div id="thirdQrFragmentArea" class="w-full flex flex-col items-end mt-1 px-2">
-  <button id="thirdQrFragmentButton" type="button" onclick="revealThirdQrFragment()" class="hidden rounded-full px-3 py-1 text-xl transition-all hover:scale-125" style="color:#f4dfb0;background:rgba(255,255,255,.07);border:1px solid rgba(244,223,176,.22);text-shadow:0 0 12px rgba(255,210,122,.8)" aria-label="Goldener Stern – QR-Fragment 3">⭐</button>
   <div id="thirdQrFragmentCard" class="hidden w-full max-w-sm panel mt-2 text-center">
     <div class="text-3xl mb-2">⭐</div>
     <h3 class="panel-title text-lg">QR-Fragment 3 von 4</h3>
@@ -1162,27 +1164,34 @@ function updateHiddenQrFragmentAccess() {
 }
 function updateThirdQrFragmentAccess() {
   const button = document.getElementById('thirdQrFragmentButton');
+  const card = document.getElementById('thirdQrFragmentCard');
   if (!button) return;
-  // Der Stern erscheint unmittelbar nach dem Öffnen von Türchen 5 – unabhängig davon, ob das Rätsel gelöst wurde.
-  button.classList.toggle('hidden', !openedDoors.includes(5));
+  // Der Stern fällt erst dann zwischen den Schneeflocken, wenn Türchen 5 geöffnet wurde.
+  // Nach dem Anklicken bleibt das Fragment sichtbar und der Stern verschwindet.
+  const doorFiveOpened = openedDoors.includes(5);
+  button.classList.toggle('hidden', !doorFiveOpened || qr3Found);
+  if (qr3Found && card) card.classList.remove('hidden');
+  if (doorFiveOpened && !qr3Found) {
+    button.style.setProperty('--star-left', (8 + Math.random() * 84) + 'vw');
+  }
 }
 async function revealThirdQrFragment() {
-  if (!openedDoors.includes(5)) return;
+  if (!openedDoors.includes(5) || qr3Found) return;
+  const button = document.getElementById('thirdQrFragmentButton');
   const card = document.getElementById('thirdQrFragmentCard');
+  qr3Found = true;
+  if (button) button.classList.add('hidden');
   if (card) {
-    card.classList.toggle('hidden');
-    if (!card.classList.contains('hidden')) card.scrollIntoView({behavior:'smooth', block:'center'});
+    card.classList.remove('hidden');
+    card.scrollIntoView({behavior:'smooth', block:'center'});
   }
-  if (!qr3Found) {
-    qr3Found = true;
-    saveProgress();
-    if (currentUser && !isAdmin && !previewMode) {
-      try {
-        await db.collection('users').doc(currentUser.uid).collection('progress').doc('5')
-          .set({qr3Found:true, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
-      } catch (e) {
-        console.error('Fund von QR-Fragment 3 konnte nicht synchronisiert werden:', e);
-      }
+  saveProgress();
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc('5')
+        .set({qr3Found:true, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    } catch (e) {
+      console.error('Fund von QR-Fragment 3 konnte nicht synchronisiert werden:', e);
     }
   }
 }
