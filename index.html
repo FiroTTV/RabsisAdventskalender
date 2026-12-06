@@ -533,7 +533,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 // Türchen 10: Mini-Spiel „Geschenke-Jagd“. Das Textfragment (explanation) wird
 // freigeschaltet, sobald das Level geschafft ist. Der Türchentext kann im Admin-Editor angepasst werden.
 10:{emoji:"🛷",text:"Heute wartet ein kleines Spiel auf dich! 🛷\n\nHilf dem Weihnachtsmann, die Geschenke einzusammeln – aber Vorsicht vor der Kohle! Schaffst du das Level, schaltest du das Textfragment dieses Türchens frei.",hint:"Bleib in Bewegung und weiche der Kohle aus. Geschenke, die du verpasst, kosten dich nichts – nur die Kohle kostet ein Leben. Goldene Sterne zählen doppelt!",solution:"Level geschafft: 20 Geschenke fangen, bevor die drei Leben aufgebraucht sind.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Mond erinnert dich an den Anfang einer neuen Nacht."},
-11:{emoji:"💖",text:"Du machst mein Leben komplett.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+// Türchen 11: musikalisches Gedächtnisspiel „Die Melodie der Erinnerung“ (Spiel weiter unten, MUSIC_DAY).
+11:{emoji:"🎶",text:"Die Melodie der Erinnerung 🎁\n\nAuf einem verschneiten Holztisch steht eine alte, verstaubte Spieluhr. Einst spielte sie eine ganz besondere Melodie – doch sie hat sie vergessen. Vielleicht kannst du ihr helfen, sich zu erinnern.",hint:"Hör genau zu und merke dir die Reihenfolge der vier Klänge. Pro Versuch darfst du dir die Melodie zweimal zusätzlich anhören. Ein Fehler ist nicht schlimm: Die Runde beginnt einfach von vorn, geschaffte Runden bleiben erhalten.",solution:"Acht Runden: TBK · KBTB · TBKSK · SKBKTB · BKSKBTB · TTBKKSKB · KSKBTBKBT · TBKSKBTBKSKB (T = Tannenbaum, B = Glocke, K = Eiskristall, S = Sternenlicht).",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Schlüssel schließlich verrät dir seine Zahl durch das, was er öffnet: Ein Schloss."},
 12:{emoji:"🎄",text:"Halbzeit! Bald ist Weihnachten, Schatz.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 13:{emoji:"😘",text:"Ich schicke dir tausend Küsse!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 14:{emoji:"🌠",text:"Du bist mein größter Wunsch, der in Erfüllung ging.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -608,6 +609,8 @@ let day7Progress = {compass:false, found:{fox:0, swan:0, crown:0, key:0}};
 let day8Progress = {d1:false, d2:false, s3:false, d3:false, s4:false, d4:false, main:false};
 // Spielstand Türchen 9 (Labor: Fragmente, Zeichen-Zuordnung, Kessel)
 let day9Progress = {f1:false, f2:false, f3:false, assign:{}, decoded:false, cauldron:[], brewed:false};
+// Spielstand Türchen 11 (Spieluhr: Runde, Vorspielstatus, Wiederholungen)
+let day11Progress = {round:0, heard:false, replays:2, done:false, seq:'r1'};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -651,6 +654,7 @@ function loadProgress() {
     day7Progress = defaultDay7Progress();
     day8Progress = defaultDay8Progress();
     day9Progress = defaultDay9Progress();
+    day11Progress = defaultDay11Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -662,15 +666,16 @@ function loadProgress() {
     day7Progress = sanitizeDay7(saved.day7);
     day8Progress = sanitizeDay8(saved.day8);
     day9Progress = sanitizeDay9(saved.day9);
+    day11Progress = sanitizeDay11(saved.day11);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -700,6 +705,7 @@ async function clearCloudProgress() {
     day7Progress = defaultDay7Progress();
     day8Progress = defaultDay8Progress();
     day9Progress = defaultDay9Progress();
+    day11Progress = defaultDay11Progress();
     saveProgress();
     return;
   }
@@ -716,6 +722,7 @@ async function clearCloudProgress() {
   day7Progress = defaultDay7Progress();
   day8Progress = defaultDay8Progress();
   day9Progress = defaultDay9Progress();
+  day11Progress = defaultDay11Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -861,6 +868,7 @@ function playSound(name, minGap=0) {
   if (starGame && starGame.muted) return; // Ton im Sternbild-Rätsel ausgeschaltet
   if (archiveGame && archiveGame.muted) return; // Ton im Archiv ausgeschaltet
   if (labGame && labGame.muted) return; // Ton im Labor ausgeschaltet
+  if (musicGame && musicGame.muted) return; // Ton in der Spieluhr ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1145,7 +1153,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1162,7 +1170,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1187,9 +1195,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9 und 10 werden bei veralteter
+  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9, 10 und 11 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,4]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,4],[11,2]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1273,15 +1281,16 @@ async function startCloudForUser(user) {
             7: {answerHash:''},
             8: {answerHash:''},
             9: {answerHash:''},
-            10: {answerHash:''}
+            10: {answerHash:''},
+            11: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,9,10].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10,11].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10) && publishedVersion < requiredVersion);
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1315,6 +1324,7 @@ async function startCloudForUser(user) {
           day7Progress = defaultDay7Progress();
           day8Progress = defaultDay8Progress();
           day9Progress = defaultDay9Progress();
+          day11Progress = defaultDay11Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1325,6 +1335,7 @@ async function startCloudForUser(user) {
               if (day === 7 && doc.data().day7) day7Progress = sanitizeDay7(doc.data().day7);
               if (day === 8 && doc.data().day8) day8Progress = sanitizeDay8(doc.data().day8);
               if (day === 9 && doc.data().day9) day9Progress = sanitizeDay9(doc.data().day9);
+              if (day === 11 && doc.data().day11) day11Progress = sanitizeDay11(doc.data().day11);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1433,7 +1444,8 @@ async function resetSingleDoor(day) {
   const extra = day === 5 ? '\n\nAchtung: Dabei werden auch die gefundenen QR-Fragmente (Stern und Fragment 4) wieder versteckt.'
     : day === 7 ? '\n\nAchtung: Auch die Kompass-Ausrichtung und alle gefundenen Sterne werden zurückgesetzt.'
     : day === 8 ? '\n\nAchtung: Alle Schubladen, Schlösser und das Hauptfach des Archivs werden wieder verschlossen.'
-    : day === 9 ? '\n\nAchtung: Gefundene Fragmente, die Entschlüsselung und der Trank im Labor werden zurückgesetzt.' : '';
+    : day === 9 ? '\n\nAchtung: Gefundene Fragmente, die Entschlüsselung und der Trank im Labor werden zurückgesetzt.'
+    : day === 11 ? '\n\nAchtung: Alle geschafften Runden der Spieluhr werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1441,6 +1453,7 @@ async function resetSingleDoor(day) {
   const oldDay7 = day7Progress;
   const oldDay8 = day8Progress;
   const oldDay9 = day9Progress;
+  const oldDay11 = day11Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1453,6 +1466,7 @@ async function resetSingleDoor(day) {
   if (day === 7) day7Progress = defaultDay7Progress();
   if (day === 8) day8Progress = defaultDay8Progress();
   if (day === 9) day9Progress = defaultDay9Progress();
+  if (day === 11) day11Progress = defaultDay11Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1468,6 +1482,7 @@ async function resetSingleDoor(day) {
     if (day === 7) day7Progress = oldDay7;
     if (day === 8) day8Progress = oldDay8;
     if (day === 9) day9Progress = oldDay9;
+    if (day === 11) day11Progress = oldDay11;
     renderCalendar();
     throw e;
   }
@@ -1729,6 +1744,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',labSection);
     buildLabCard(labSection, day);
   }
+  // Türchen 11: Spieluhr (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopMusicGame();
+  const oldMusicCard=document.getElementById('day11Game');
+  if (oldMusicCard) oldMusicCard.remove();
+  if (day===MUSIC_DAY) {
+    const musicSection=document.createElement('section');
+    musicSection.id='day11Game';
+    musicSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',musicSection);
+    buildMusicCard(musicSection, day);
+  }
   // Türchen 10: Mini-Spiel einbauen.
   stopCatchGame();
   const oldGame=document.getElementById('day10Game');
@@ -1741,7 +1767,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -3117,7 +3143,7 @@ function ensureArchiveStyles() {
   background:radial-gradient(ellipse at 50% 18%,#3b2515 0%,#1d120a 55%,#0b0604 100%)}
 #arLayer button{font-family:inherit;cursor:pointer}
 #arLayer::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 70px),repeating-linear-gradient(0deg,rgba(255,220,160,.025) 0 1px,transparent 1px 9px)}
-.ar-head{position:relative;z-index:3;display:flex;align-items:center;gap:.5rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(12,7,3,.88);border-bottom:1px solid rgba(214,170,90,.3);flex:0 0 auto}
+.ar-head{position:relative;z-index:25;display:flex;align-items:center;gap:.5rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(12,7,3,.88);border-bottom:1px solid rgba(214,170,90,.3);flex:0 0 auto}
 .ar-title{font-family:'Playfair Display',serif;font-style:italic;color:#e8c47c;font-size:clamp(1rem,2.4vmin,1.45rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ar-iconbtn{height:2.4rem;min-width:2.4rem;padding:0 .6rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(214,170,90,.4);color:#f1e4c8;font-size:1rem;line-height:1;flex:0 0 auto;white-space:nowrap}
 .ar-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
@@ -4214,7 +4240,7 @@ function ensureLabStyles() {
 #lbLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;color:#efe3c6;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
   background:radial-gradient(ellipse at 50% 30%,#2c2418 0%,#15100a 55%,#070503 100%)}
 #lbLayer button{font-family:inherit;cursor:pointer}
-.lb-head{position:relative;z-index:3;display:flex;align-items:center;gap:.5rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(10,7,3,.9);border-bottom:1px solid rgba(150,200,140,.25);flex:0 0 auto}
+.lb-head{position:relative;z-index:25;display:flex;align-items:center;gap:.5rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(10,7,3,.9);border-bottom:1px solid rgba(150,200,140,.25);flex:0 0 auto}
 .lb-title{font-family:'Playfair Display',serif;font-style:italic;color:#b9e2a8;font-size:clamp(1rem,2.4vmin,1.45rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-iconbtn{height:2.4rem;min-width:2.4rem;padding:0 .6rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(150,200,140,.4);color:#efe3c6;font-size:1rem;line-height:1;flex:0 0 auto;white-space:nowrap}
 .lb-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
@@ -5012,6 +5038,574 @@ function openLabGame(day) {
   else showScene();
 }
 
+// =====================================================================
+// Türchen 11: „Die Melodie der Erinnerung“ – musikalisches Gedächtnisspiel (Vollbild)
+// Vier Klangsymbole (C-Dur): Tannenbaum G4 · Glocke C5 · Eiskristall E5 · Sternenlicht G5
+// Acht fest komponierte Tonfolgen (3,4,5,6,7,8,9,12 Töne). Pro Versuch: einmal regulär
+// vorgespielt + 2 zusätzliche Wiederholungen. Fehler → Runde neu (Wiederholungen aufgefüllt).
+// Spielstand in Firebase: users/{uid}/progress/11 → Feld „day11“ (Admin/Vorschau: lokal)
+// =====================================================================
+const MUSIC_DAY = 11;
+// Symbol-Index: 0 Eiskristall, 1 Sternenlicht, 2 Tannenbaum, 3 Weihnachtsglocke
+const MB_SYMBOLS = [
+  {id:'ice',  name:'Eiskristall',      freq:659.25, color:'#8fd8ff', glow:'rgba(143,216,255,.9)'},
+  {id:'star', name:'Sternenlicht',     freq:783.99, color:'#fff1b8', glow:'rgba(255,236,170,.95)'},
+  {id:'tree', name:'Tannenbaum',       freq:392.00, color:'#5fd08a', glow:'rgba(95,208,138,.9)'},
+  {id:'bell', name:'Weihnachtsglocke', freq:523.25, color:'#ffc35a', glow:'rgba(255,195,90,.95)'}
+];
+// Eigene Komposition: T = Tannenbaum (G4), B = Glocke (C5), K = Eiskristall (E5), S = Sternenlicht (G5)
+const MB_NOTE = {K:0, S:1, T:2, B:3};
+const MB_PHRASES = [
+  'TBK',            // 3
+  'KBTB',           // 4
+  'TBKSK',          // 5
+  'SKBKTB',         // 6
+  'BKSKBTB',        // 7
+  'TTBKKSKB',       // 8
+  'KSKBTBKBT',      // 9
+  'TBKSKBTBKSKB'    // 12 – das Thema der Spieluhr
+].map(p => p.split('').map(c => MB_NOTE[c]));
+const MB_ROUNDS = MB_PHRASES.length;
+const MB_REPLAYS = 2;
+const MB_FRAGMENT = 'Der Schlüssel schließlich verrät dir seine Zahl durch das, was er öffnet: Ein Schloss.';
+const MB_INTRO = ['Manche Erinnerungen verblassen mit der Zeit. Doch es gibt Melodien, die für immer in unseren Herzen bleiben.',
+  'Diese alte Spieluhr bewahrt eine ganz besondere Melodie. Doch ihre Erinnerung ist verblasst.',
+  'Lausche den Klängen, merke dir ihre Reihenfolge und hilf der Spieluhr, ihre Melodie wiederzufinden.',
+  'Vielleicht offenbart sie dir dann, was sie schon so lange verborgen hält.'];
+
+let musicGame = null;
+
+function defaultDay11Progress() { return {round:0, heard:false, replays:MB_REPLAYS, done:false, seq:'r1'}; }
+function sanitizeDay11(d) {
+  const p = defaultDay11Progress();
+  if (!d || typeof d !== 'object') return p;
+  const r = Number(d.round); p.round = Number.isFinite(r) ? Math.max(0, Math.min(MB_ROUNDS, Math.floor(r))) : 0;
+  const rp = Number(d.replays); p.replays = Number.isFinite(rp) ? Math.max(0, Math.min(MB_REPLAYS, Math.floor(rp))) : MB_REPLAYS;
+  p.heard = d.heard === true;
+  p.done = d.done === true || p.round >= MB_ROUNDS;
+  p.seq = 'r' + Math.min(p.round + 1, MB_ROUNDS);
+  return p;
+}
+async function saveDay11Progress() {
+  day11Progress.seq = 'r' + Math.min(day11Progress.round + 1, MB_ROUNDS);
+  const data = {...day11Progress};
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(MUSIC_DAY))
+        .set({opened:true, day11:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    } catch (e) {
+      console.error('Spielstand von Türchen 11 konnte nicht gespeichert werden:', e);
+      if (musicGame) musicGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
+    }
+  } else saveProgress();
+}
+function mbFragmentText() {
+  const t = String(appData.puzzles[MUSIC_DAY]?.explanation || defaultMessages[MUSIC_DAY]?.explanation || '').trim();
+  return t || MB_FRAGMENT;
+}
+
+function mbSymbolSvg(id) {
+  const s = {
+    ice: `<g stroke="#e8f8ff" stroke-width="5" stroke-linecap="round" fill="none">${[0,60,120].map(a => `<g transform="rotate(${a} 50 50)"><line x1="50" y1="14" x2="50" y2="86"/><path d="M40 24 L50 32 L60 24 M40 76 L50 68 L60 76"/></g>`).join('')}</g><circle cx="50" cy="50" r="6" fill="#e8f8ff"/>`,
+    star: `<path d="M50 10 L59 38 L89 38 L65 56 L74 86 L50 68 L26 86 L35 56 L11 38 L41 38 Z" fill="#fff6d0" stroke="#fffbe8" stroke-width="2" stroke-linejoin="round"/><circle cx="50" cy="52" r="8" fill="#fffbe8" opacity=".9"/>`,
+    tree: `<path d="M50 8 L72 38 L62 38 L80 62 L66 62 L86 86 L14 86 L34 62 L20 62 L38 38 L28 38 Z" fill="#2f8f52" stroke="#bff2cf" stroke-width="2.5" stroke-linejoin="round"/><rect x="44" y="86" width="12" height="9" fill="#7a4a24"/><circle cx="46" cy="50" r="3.5" fill="#ffd27a"/><circle cx="58" cy="70" r="3.5" fill="#ff7b8b"/><circle cx="38" cy="74" r="3.5" fill="#8fd8ff"/><path d="M50 2 l2.5 5 5.5 .8 -4 3.8 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.8 5.5 -.8 Z" fill="#ffe27a"/>`,
+    bell: `<path d="M50 14 Q30 16 28 44 Q27 64 16 74 L84 74 Q73 64 72 44 Q70 16 50 14 Z" fill="#f2b84a" stroke="#fff0c0" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="82" r="7" fill="#f2b84a" stroke="#fff0c0" stroke-width="2"/><path d="M38 30 Q36 44 36 54" stroke="#fff4d0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/><path d="M44 10 Q50 4 56 10" stroke="#c0392b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M20 74 L80 74" stroke="#c0392b" stroke-width="4"/>`
+  };
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${s[id]}</svg>`;
+}
+
+function ensureMusicStyles() {
+  if (document.getElementById('mbStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'mbStyles';
+  st.textContent = `
+#mbLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;color:#f6ecd6;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(ellipse at 50% 35%,#163a3a 0%,#0b1f2c 50%,#050b12 100%);transition:background 2s}
+#mbLayer.golden{background:radial-gradient(ellipse at 50% 40%,#6a4a1a 0%,#2a2410 45%,#0b0a06 100%)}
+#mbLayer button{font-family:inherit;cursor:pointer}
+.mb-head{position:relative;z-index:25;display:flex;align-items:center;gap:.5rem;padding:.55rem max(.8rem,env(safe-area-inset-right)) .55rem max(.8rem,env(safe-area-inset-left));padding-top:max(.55rem,env(safe-area-inset-top));background:rgba(4,12,18,.88);border-bottom:1px solid rgba(240,200,120,.25);flex:0 0 auto}
+.mb-title{font-family:'Playfair Display',serif;font-style:italic;color:#f2d38c;font-size:clamp(1rem,2.4vmin,1.45rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-iconbtn{height:2.4rem;min-width:2.4rem;padding:0 .6rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(240,200,120,.4);color:#f6ecd6;font-size:1rem;line-height:1;flex:0 0 auto}
+.mb-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
+.mb-snow{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.mb-snow i{position:absolute;top:-10px;color:#fff;opacity:.6;font-style:normal;animation:mbFall linear infinite}
+@keyframes mbFall{to{transform:translateY(110vh) translateX(30px) rotate(360deg)}}
+.mb-candle{position:absolute;bottom:18%;width:clamp(12px,2vw,20px);height:clamp(50px,9vh,90px);border-radius:4px 4px 2px 2px;background:linear-gradient(90deg,#d9c9a6,#f6ecd2 45%,#c8b48c);z-index:1;pointer-events:none}
+.mb-candle::before{content:'';position:absolute;left:50%;top:-24px;width:12px;height:22px;transform:translateX(-50%);border-radius:50% 50% 45% 45%;background:radial-gradient(ellipse at 50% 70%,#fff6d0 0%,#ffcb5c 40%,rgba(255,120,30,0) 75%);animation:mbFlame 2.3s ease-in-out infinite}
+.mb-candle::after{content:'';position:absolute;left:50%;top:-80px;width:200px;height:200px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,190,90,.2),rgba(255,160,60,0) 65%)}
+@keyframes mbFlame{0%,100%{transform:translateX(-50%) scale(1,1)}35%{transform:translateX(-53%) scale(.92,1.08)}65%{transform:translateX(-47%) scale(1.05,.95)}}
+.mb-fir{position:absolute;bottom:0;width:clamp(120px,24vw,260px);height:auto;z-index:1;pointer-events:none;opacity:.9}
+.mb-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:.8rem .8rem 1rem;z-index:3}
+.mb-center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.4rem,1.6vh,.9rem)}
+.mb-fade{animation:mbFade .6s ease both}
+@keyframes mbFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mb-card{width:min(94vw,36rem);padding:1.3rem 1.4rem;border-radius:14px;text-align:center;background:rgba(6,20,28,.86);border:1px solid rgba(240,200,120,.4);box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.mb-text{font-family:'Playfair Display',serif;font-style:italic;line-height:1.75;font-size:clamp(1rem,2.3vmin,1.22rem)}
+.mb-text p+p{margin-top:.7rem}
+.mb-btn{display:inline-block;padding:.75rem 1.4rem;border-radius:999px;font-weight:800;font-size:1rem;color:#2b1a08;border:1px solid rgba(255,240,200,.7);background:linear-gradient(180deg,#f6d996,#cf9a45);box-shadow:0 6px 16px rgba(207,154,69,.35)}
+.mb-btn:disabled{opacity:.45;cursor:not-allowed}
+.mb-btn.ghost{background:rgba(255,255,255,.07);color:#f6ecd6;border-color:rgba(240,200,120,.45);box-shadow:none}
+.mb-status{display:flex;flex-direction:column;align-items:center;gap:.35rem}
+.mb-round{font-family:'Playfair Display',serif;font-style:italic;color:#f2d38c;font-size:clamp(1.05rem,2.6vmin,1.4rem)}
+.mb-rounds{display:flex;gap:.3rem}
+.mb-rounds i{width:.62rem;height:.62rem;border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(240,200,120,.4)}
+.mb-rounds i.done{background:#f2d38c;box-shadow:0 0 8px rgba(242,211,140,.8)}
+.mb-rounds i.cur{background:transparent;border-color:#f2d38c;box-shadow:0 0 0 2px rgba(242,211,140,.35)}
+.mb-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:.28rem;max-width:22rem;min-height:.9rem}
+.mb-dots i{width:.78rem;height:.78rem;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);transition:background .2s,box-shadow .2s}
+.mb-dots i.ok{background:#9ff0c0;box-shadow:0 0 8px rgba(159,240,192,.8)}
+.mb-msg{min-height:1.4em;font-size:clamp(.9rem,2.2vmin,1.05rem);text-align:center;color:#e8dcc0}
+.mb-msg.bad{color:#ffb4a4}
+.mb-box{width:min(62vw,30vh,320px);height:auto;display:block;overflow:visible;transition:filter 1s}
+.mb-box.glow{filter:drop-shadow(0 0 18px rgba(255,210,120,.75))}
+.mb-box.bright{filter:drop-shadow(0 0 50px rgba(255,225,150,1)) brightness(1.2)}
+.mb-lid{transition:transform 3s cubic-bezier(.3,.7,.2,1)}
+.mb-crank{animation:mbCrank 2.6s linear infinite;transform-box:fill-box;transform-origin:50% 50%;animation-play-state:paused}
+.mb-box.playing .mb-crank{animation-play-state:running}
+@keyframes mbCrank{to{transform:rotate(360deg)}}
+.mb-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.5rem,2vw,1.1rem);width:min(96vw,640px,88vh)}
+@media (max-aspect-ratio:4/5){.mb-pads{grid-template-columns:repeat(2,minmax(0,1fr));width:min(92vw,46vh,420px)}}
+.mb-pad{position:relative;aspect-ratio:1;border-radius:22%;border:2px solid rgba(255,255,255,.18);touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;color:#f6ecd6;
+  background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.14),rgba(255,255,255,.03) 60%),linear-gradient(180deg,rgba(20,44,56,.9),rgba(8,20,28,.95));box-shadow:0 8px 18px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12);transition:transform .12s,box-shadow .2s,border-color .2s,filter .2s}
+.mb-pad svg{width:58%;height:auto;filter:drop-shadow(0 0 6px var(--glow));transition:filter .15s,transform .15s}
+.mb-pad span{font-size:clamp(.62rem,2vw,.82rem);font-weight:800;opacity:.85}
+.mb-pad span{max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-height:520px){.mb-box{width:min(40vw,24vh,220px)}.mb-pads{width:min(96vw,74vh)}.mb-pad span{display:none}.mb-controls .mb-btn{padding:.4rem .9rem;font-size:.85rem}.mb-center{gap:.3rem}.mb-scroll{padding-top:.4rem;padding-bottom:.4rem}.mb-round{font-size:1rem}}
+.mb-pad:disabled{cursor:default;filter:saturate(.75) brightness(.85)}
+.mb-pad.lit{transform:scale(1.07);border-color:var(--col);box-shadow:0 0 0 3px var(--col),0 0 34px var(--glow),inset 0 0 26px var(--glow);filter:none}
+.mb-pad.lit svg{filter:drop-shadow(0 0 16px var(--glow)) brightness(1.3);transform:scale(1.08)}
+.mb-pad.bad{border-color:#ff6b6b;box-shadow:0 0 0 3px #ff6b6b,0 0 26px rgba(255,90,90,.8)}
+.mb-controls{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;justify-content:center}
+.mb-flakes{display:flex;gap:.25rem;font-size:1.2rem}
+.mb-flakes i{font-style:normal;color:#bfe9ff;text-shadow:0 0 10px rgba(160,220,255,.95);transition:opacity .3s}
+.mb-flakes i.used{opacity:.18;text-shadow:none}
+.mb-note{position:absolute;z-index:4;pointer-events:none;font-size:1.6rem;color:#ffe2a0;text-shadow:0 0 10px rgba(255,210,120,.9);animation:mbNote 3s ease-out forwards}
+@keyframes mbNote{0%{transform:translate(0,0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),-42vh) scale(1.2) rotate(var(--rot));opacity:0}}
+.mb-toast{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);z-index:30;background:rgba(6,20,28,.95);border:1px solid rgba(240,200,120,.5);color:#f6ecd6;padding:.45rem .95rem;border-radius:999px;font-size:.88rem;pointer-events:none;opacity:0;transition:opacity .3s;max-width:92%;text-align:center}
+.mb-toast.show{opacity:1}
+.mb-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(10,8,2,.55);overflow-y:auto}
+.mb-frag{margin-top:1rem;padding:.95rem 1.1rem;border-radius:12px;border:1px solid rgba(242,211,140,.7);background:linear-gradient(180deg,rgba(242,211,140,.22),rgba(242,211,140,.06));font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.05rem,2.6vmin,1.38rem);color:#ffe9b8}
+.mb-frag small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#d9c79d;margin-bottom:.3rem}
+`;
+  document.head.appendChild(st);
+}
+
+function buildMusicCard(section, day) {
+  const p = day11Progress;
+  let status = '', btn = 'Spieluhr ansehen 🎶';
+  if (solvedDays.includes(day) || p.done) { status = '✓ Die Spieluhr hat ihre Melodie wiedergefunden.'; btn = 'Melodie nochmal hören 🎶'; }
+  else if (p.round > 0) { status = `Runde ${p.round + 1} von ${MB_ROUNDS} – ${p.round} geschafft`; btn = 'Weiterspielen 🎶'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,#1d4848,#0b1f2c 75%);border:3px solid #cf9a45;color:#f6ecd6;box-shadow:0 6px 16px rgba(0,0,0,.25)">
+      <div style="font-size:2.6rem;line-height:1">🎶🎁</div>
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:#f2d38c;margin-top:.3rem">Die Melodie der Erinnerung</p>
+      <p class="text-sm mt-2 leading-relaxed">Eine alte Spieluhr hat ihre Melodie vergessen. Hör genau zu – und gib ihr die Erinnerung zurück.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#ffe0a0">${status}</p>` : ''}
+      <button type="button" id="mbStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#d6e2e4">Mit Ton spielen! Das Spiel öffnet sich im Vollbild, dein Fortschritt wird gespeichert.</p>
+    </div>`;
+  section.querySelector('#mbStartBtn').addEventListener('click', () => openMusicGame(day));
+}
+
+function stopMusicGame() {
+  if (!musicGame) return;
+  const g = musicGame;
+  g.alive = false;
+  g.timers.forEach(t => clearTimeout(t));
+  clearInterval(g.padTimer);
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  try { if (g.master) { const ctx = getAudioContext(); g.master.gain.setTargetAtTime(0.0001, ctx.currentTime, .15); const m = g.master; setTimeout(() => { try { m.disconnect(); } catch (_) {} }, 900); } } catch (_) {}
+  if (g.layer) g.layer.remove();
+  musicGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  const section = document.getElementById('day11Game');
+  if (section && activePuzzleDay === MUSIC_DAY) buildMusicCard(section, MUSIC_DAY);
+}
+function closeMusicGame() {
+  if (!musicGame) return;
+  stopMusicGame();
+  playSound('modalClose');
+}
+
+function openMusicGame(day) {
+  stopMusicGame();
+  stopLabGame(); stopArchiveGame(); stopStarGame(); stopCatchGame();
+  ensureMusicStyles();
+  audioUnlocked = true; // Öffnen geschieht durch einen Klick → Audio darf starten
+  const ctx = getAudioContext();
+  const layer = document.createElement('div');
+  layer.id = 'mbLayer';
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-modal', 'true');
+  layer.setAttribute('aria-label', 'Die Melodie der Erinnerung');
+  const firSvg = flip => `<svg class="mb-fir" style="${flip ? 'right:-10px;transform:scaleX(-1)' : 'left:-10px'}" viewBox="0 0 260 140" aria-hidden="true">
+    <path d="M0 140 Q60 90 130 70 Q190 52 260 40" stroke="#2a5a3a" stroke-width="7" fill="none"/>
+    ${Array.from({length:22}, (_, i) => { const t = i / 21, x = t * 250, y = 140 - 100 * t + 8 * Math.sin(t*3); return `<path d="M${x} ${y} l-18 ${12 - (i%2)*24} M${x} ${y} l14 ${-14 + (i%2)*28}" stroke="${i%3 ? '#1f6a3c' : '#2f8a50'}" stroke-width="4" stroke-linecap="round"/>`; }).join('')}
+    <circle cx="96" cy="94" r="8" fill="#c0392b"/><circle cx="170" cy="70" r="7" fill="#f2b84a"/><circle cx="214" cy="54" r="5" fill="#c0392b"/></svg>`;
+  layer.innerHTML = `
+    <div class="mb-snow" id="mbSnow"></div>
+    ${firSvg(false)}${firSvg(true)}
+    <div class="mb-candle" style="left:7%" aria-hidden="true"></div>
+    <div class="mb-candle" style="right:7%;animation-delay:-1s" aria-hidden="true"></div>
+    <div class="mb-head">
+      <span class="mb-title">🎶 Die Melodie der Erinnerung</span>
+      <button type="button" class="mb-iconbtn" id="mbMuteBtn" aria-label="Ton aus" title="Musik und Effekte an/aus">🔊</button>
+      <button type="button" class="mb-iconbtn" id="mbCloseBtn" aria-label="Spiel schließen" title="Schließen">✕</button>
+    </div>
+    <div class="mb-body" id="mbBody"></div>
+    <div class="mb-toast" id="mbToast" aria-live="polite"></div>`;
+  document.body.appendChild(layer);
+  const snow = layer.querySelector('#mbSnow');
+  for (let i = 0; i < (window.innerWidth < 600 ? 18 : 34); i++) {
+    const f = document.createElement('i');
+    f.textContent = ['❄','❅','❆'][i % 3];
+    f.style.left = Math.random()*100 + 'vw'; f.style.fontSize = (.6 + Math.random()*1) + 'rem';
+    f.style.animationDuration = (9 + Math.random()*10) + 's'; f.style.animationDelay = (-Math.random()*18) + 's';
+    snow.appendChild(f);
+  }
+  const body = layer.querySelector('#mbBody');
+  const toastEl = layer.querySelector('#mbToast');
+  let toastTimer = 0;
+  const g = {
+    layer, body, day, alive:true, timers:[], muted:false, padTimer:0, master:null, phase:'idle', idx:0,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
+    toast(text) { toastEl.textContent = text; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+  };
+  musicGame = g;
+
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  // ---------- Klangerzeugung (eigene Master-Lautstärke → Stummschalten ohne Einfluss auf die Logik) ----------
+  const vol = () => Math.max(0, Number(sfxVol.value));
+  if (ctx) { g.master = ctx.createGain(); g.master.gain.value = 1; g.master.connect(ctx.destination); }
+  function env(node, t0, peak, attack, decay) {
+    node.gain.setValueAtTime(0.0001, t0);
+    node.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t0 + attack);
+    node.gain.exponentialRampToValueAtTime(0.0001, t0 + attack + decay);
+  }
+  function osc(type, freq, t0, dur, peak, attack, decay, dest, detune = 0) {
+    if (!ctx || !g.master || peak <= 0) return;
+    const o = ctx.createOscillator(), gn = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t0); if (detune) o.detune.value = detune;
+    env(gn, t0, peak, attack, decay);
+    o.connect(gn); gn.connect(dest || g.master);
+    o.start(t0); o.stop(t0 + attack + decay + .05);
+    return o;
+  }
+  // Die vier festen Stimmen
+  function voice(i, when = 0, scale = 1) {
+    if (!ctx || !g.master) return;
+    const t0 = ctx.currentTime + when, v = vol() * scale, f = MB_SYMBOLS[i].freq;
+    if (v <= 0) return;
+    if (i === 0) { // Eiskristall: heller Glockenton
+      osc('sine', f, t0, 0, v*.18, .005, 1.3); osc('sine', f*2, t0, 0, v*.07, .005, .7); osc('sine', f*3.01, t0, 0, v*.035, .005, .4); osc('sine', f*4.2, t0, 0, v*.02, .002, .25);
+    } else if (i === 1) { // Sternenlicht: sanft, hoch, leicht schwebend
+      const o = osc('sine', f, t0, 0, v*.16, .06, 1.5); osc('sine', f*2, t0, 0, v*.03, .08, .9);
+      if (o) { const l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = 5.5; lg.gain.value = 4; l.connect(lg); lg.connect(o.frequency); l.start(t0); l.stop(t0 + 1.7); }
+    } else if (i === 2) { // Tannenbaum: warm und tiefer (klavierartig)
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; lp.connect(g.master);
+      osc('triangle', f, t0, 0, v*.22, .006, 1.4, lp); osc('sine', f*2, t0, 0, v*.07, .006, .9, lp); osc('sine', f/2, t0, 0, v*.06, .01, 1.2, lp);
+    } else { // Weihnachtsglocke: klar und kräftig
+      osc('sine', f, t0, 0, v*.24, .003, 2.0); osc('sine', f*2.0, t0, 0, v*.1, .003, 1.2); osc('sine', f*2.76, t0, 0, v*.05, .002, .8); osc('sine', f*5.4, t0, 0, v*.025, .002, .35); osc('triangle', f/2, t0, 0, v*.05, .003, 1.4);
+    }
+  }
+  function piano(freq, when, scale = 1, len = 1.2) {
+    if (!ctx || !g.master) return;
+    const t0 = ctx.currentTime + when, v = vol() * scale;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.connect(g.master);
+    osc('triangle', freq, t0, 0, v*.07, .005, len, lp); osc('sine', freq*2, t0, 0, v*.025, .005, len*.6, lp);
+  }
+  function strings(freqs, when, dur, scale = 1) {
+    if (!ctx || !g.master) return;
+    const t0 = ctx.currentTime + when, v = vol() * scale;
+    if (v <= 0) return;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(g.master);
+    freqs.forEach(f => [-7, 7].forEach(dt => {
+      const o = ctx.createOscillator(), gn = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt;
+      gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(v*.012, t0 + dur*.35); gn.gain.linearRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(gn); gn.connect(lp); o.start(t0); o.stop(t0 + dur + .05);
+    }));
+  }
+  function thud() { if (!ctx || !g.master) return; const t0 = ctx.currentTime, v = vol(); osc('triangle', 150, t0, 0, v*.14, .005, .35); osc('sine', 110, t0, 0, v*.1, .005, .4); }
+  // Leiser winterlicher Klangteppich: C – Am – F – G
+  const CHORDS = [[130.81,164.81,196.0],[110.0,130.81,164.81],[87.31,110.0,130.81],[98.0,123.47,146.83]];
+  let chordIdx = 0;
+  function padStep() { if (!g.alive || g.muted) return; strings(CHORDS[chordIdx % 4], 0, 6.2, .55); chordIdx++; }
+  padStep(); g.padTimer = setInterval(padStep, 6000);
+
+  layer.querySelector('#mbMuteBtn').addEventListener('click', e => {
+    g.muted = !g.muted;
+    e.currentTarget.textContent = g.muted ? '🔇' : '🔊';
+    if (g.master && ctx) g.master.gain.setTargetAtTime(g.muted ? 0.0001 : 1, ctx.currentTime, .05);
+  });
+  layer.querySelector('#mbCloseBtn').addEventListener('click', closeMusicGame);
+  g.onKeyDown = e => {
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); e.preventDefault(); closeMusicGame(); return; }
+    if (g.handleKey) g.handleKey(e);
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  let wasFullscreen = false;
+  g.onFsChange = () => {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl === layer) wasFullscreen = true;
+    else if (wasFullscreen && musicGame === g) closeMusicGame();
+  };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  const P = () => day11Progress;
+
+  // ---------- Spieluhr (SVG) ----------
+  function boxSvg() {
+    const dust = Math.max(0, 1 - P().round / MB_ROUNDS);
+    return `<svg class="mb-box glow" id="mbBox" viewBox="0 0 300 260" aria-label="Alte Spieluhr">
+      <defs>
+        <linearGradient id="mbWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a3a2a"/><stop offset="1" stop-color="#4a1a12"/></linearGradient>
+        <linearGradient id="mbGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe7b0"/><stop offset=".5" stop-color="#d4a24e"/><stop offset="1" stop-color="#7a5420"/></linearGradient>
+        <radialGradient id="mbInner" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#fff2c0"/><stop offset="1" stop-color="#c9953f"/></radialGradient>
+      </defs>
+      <ellipse cx="150" cy="248" rx="128" ry="10" fill="rgba(0,0,0,.45)"/>
+      <!-- Innenraum (sichtbar, wenn der Deckel offen ist) -->
+      <rect x="40" y="112" width="220" height="30" fill="url(#mbInner)"/>
+      <g id="mbDancer" opacity="0"><circle cx="150" cy="96" r="7" fill="#fff4d6"/><path d="M150 103 L138 128 L162 128 Z" fill="#ffd27a"/><line x1="150" y1="128" x2="150" y2="138" stroke="#c9953f" stroke-width="3"/></g>
+      <!-- Korpus -->
+      <rect x="30" y="130" width="240" height="110" rx="10" fill="url(#mbWood)" stroke="#2a0c06" stroke-width="3"/>
+      <rect x="40" y="140" width="220" height="90" rx="6" fill="none" stroke="url(#mbGold)" stroke-width="3"/>
+      <path d="M150 158 l6 12 13 2 -9 9 2 13 -12 -6 -12 6 2 -13 -9 -9 13 -2 Z" fill="url(#mbGold)"/>
+      ${[[56,156],[244,156],[56,214],[244,214]].map(([x,y]) => `<circle cx="${x}" cy="${y}" r="5" fill="url(#mbGold)"/>`).join('')}
+      <path d="M70 214 Q110 196 150 214 Q190 232 230 214" stroke="url(#mbGold)" stroke-width="2.5" fill="none"/>
+      <rect x="30" y="232" width="20" height="14" rx="3" fill="url(#mbGold)"/><rect x="250" y="232" width="20" height="14" rx="3" fill="url(#mbGold)"/>
+      <!-- Kurbel -->
+      <g transform="translate(276 186)"><rect x="-2" y="-4" width="14" height="8" fill="url(#mbGold)"/><g class="mb-crank" transform="translate(16 0)"><rect x="-3" y="-20" width="6" height="40" rx="3" fill="url(#mbGold)"/><circle cx="0" cy="-20" r="5" fill="url(#mbGold)"/></g></g>
+      <!-- Deckel -->
+      <g class="mb-lid" id="mbLid" style="transform-origin:30px 132px">
+        <path d="M26 132 L274 132 L262 96 Q150 78 38 96 Z" fill="url(#mbWood)" stroke="#2a0c06" stroke-width="3"/>
+        <path d="M44 124 L256 124 L248 102 Q150 88 52 102 Z" fill="none" stroke="url(#mbGold)" stroke-width="2.5"/>
+        <g transform="translate(150 112)">${[0,1,2].map(i => `<circle cx="${(i-1)*26}" cy="0" r="4" fill="url(#mbGold)"/>`).join('')}</g>
+        <path d="M120 96 Q150 70 180 96" stroke="url(#mbGold)" stroke-width="3" fill="none"/>
+      </g>
+      <!-- Staub (verschwindet mit dem Fortschritt) -->
+      <g id="mbDust" opacity="${(dust * .55).toFixed(2)}">${Array.from({length:26}, (_, i) => `<circle cx="${40 + (i*37)%220}" cy="${100 + (i*53)%140}" r="${2 + (i%3)}" fill="#b8b0a0"/>`).join('')}<rect x="30" y="96" width="240" height="144" rx="10" fill="rgba(150,140,120,.35)"/></g>
+    </svg>`;
+  }
+  function spawnNote(char) {
+    const box = layer.querySelector('#mbBox'); if (!box) return;
+    const r = box.getBoundingClientRect(), lr = layer.getBoundingClientRect();
+    const n = document.createElement('div');
+    n.className = 'mb-note'; n.textContent = char || ['♪','♫','♬','♩'][Math.floor(Math.random()*4)];
+    n.style.left = (r.left - lr.left + r.width * (.3 + Math.random()*.4)) + 'px';
+    n.style.top = (r.top - lr.top + r.height * .35) + 'px';
+    n.style.setProperty('--dx', (Math.random()*120 - 60) + 'px'); n.style.setProperty('--rot', (Math.random()*60 - 30) + 'deg');
+    layer.appendChild(n); setTimeout(() => n.remove(), 3100);
+  }
+
+  // ---------- Einleitung ----------
+  function showIntro() {
+    g.phase = 'intro';
+    body.innerHTML = `<div class="mb-scroll"><div class="mb-center"><div class="mb-card mb-fade">
+      <div style="font-size:2.4rem">🎁🎶</div>
+      <div class="mb-text" style="margin-top:.5rem">${MB_INTRO.map(t => `<p>${t}</p>`).join('')}</div>
+      <button type="button" class="mb-btn" id="mbGo" style="margin-top:1.1rem">Spieluhr aufziehen ✨</button>
+    </div></div></div>`;
+    body.querySelector('#mbGo').addEventListener('click', () => { getAudioContext(); showGame(); });
+  }
+
+  // ---------- Spiel ----------
+  let pads = [], boxEl = null, msgEl = null, dotsEl = null, replayBtn = null, flakesEl = null, roundEl = null, roundsEl = null;
+  function seq() { return MB_PHRASES[Math.min(P().round, MB_ROUNDS - 1)]; }
+  const noteGap = () => (P().round < 3 ? .62 : P().round < 6 ? .55 : .5);
+  function showGame(skipStart = false) {
+    g.phase = 'ready';
+    body.innerHTML = `<div class="mb-scroll"><div class="mb-center mb-fade">
+      <div class="mb-status">
+        <div class="mb-round" id="mbRound"></div>
+        <div class="mb-rounds" id="mbRounds"></div>
+      </div>
+      ${boxSvg()}
+      <div class="mb-msg" id="mbMsg" aria-live="polite"></div>
+      <div class="mb-dots" id="mbDots" aria-label="Fortschritt in dieser Runde"></div>
+      <div class="mb-pads" id="mbPads">${MB_SYMBOLS.map((s, i) => `<button type="button" class="mb-pad" data-i="${i}" style="--col:${s.color};--glow:${s.glow}" aria-label="${s.name}" disabled>${mbSymbolSvg(s.id)}<span>${s.name}</span></button>`).join('')}</div>
+      <div class="mb-controls">
+        <button type="button" class="mb-btn ghost" id="mbReplay">🔁 Melodie nochmal anhören</button>
+        <span class="mb-flakes" id="mbFlakes" aria-label="Verbleibende Wiederholungen"></span>
+      </div>
+    </div></div>`;
+    pads = [...body.querySelectorAll('.mb-pad')];
+    boxEl = body.querySelector('#mbBox'); msgEl = body.querySelector('#mbMsg'); dotsEl = body.querySelector('#mbDots');
+    replayBtn = body.querySelector('#mbReplay'); flakesEl = body.querySelector('#mbFlakes');
+    roundEl = body.querySelector('#mbRound'); roundsEl = body.querySelector('#mbRounds');
+    pads.forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(Number(b.dataset.i)); }));
+    pads.forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(Number(b.dataset.i)); } }));
+    replayBtn.addEventListener('click', useReplay);
+    g.handleKey = e => { const map = {'1':0,'2':1,'3':2,'4':3}; if (map[e.key] !== undefined) press(map[e.key]); };
+    if (!skipStart) startRound();
+  }
+  function renderStatus() {
+    const r = P().round;
+    roundEl.textContent = `Runde ${Math.min(r + 1, MB_ROUNDS)} von ${MB_ROUNDS} · ${seq().length} Töne`;
+    roundsEl.innerHTML = Array.from({length:MB_ROUNDS}, (_, i) => `<i class="${i < r ? 'done' : i === r ? 'cur' : ''}"></i>`).join('');
+    dotsEl.innerHTML = seq().map((_, i) => `<i class="${i < g.idx ? 'ok' : ''}"></i>`).join('');
+    flakesEl.innerHTML = Array.from({length:MB_REPLAYS}, (_, i) => `<i class="${i < P().replays ? '' : 'used'}">❄</i>`).join('');
+    const canReplay = g.phase === 'input' && g.idx === 0 && P().replays > 0;
+    replayBtn.disabled = !canReplay;
+    replayBtn.textContent = P().replays > 0 ? '🔁 Melodie nochmal anhören' : '🔁 Keine Wiederholung mehr';
+  }
+  function setInput(on) { pads.forEach(b => { b.disabled = !on; }); }
+  function flash(i, ms = 380, cls = 'lit') { const b = pads[i]; if (!b) return; b.classList.add(cls); g.later(() => b.classList.remove(cls), ms); }
+  function startRound() {
+    g.idx = 0;
+    if (!P().heard) { playSequence(true); }
+    else {
+      g.phase = 'input'; setInput(true);
+      msgEl.className = 'mb-msg';
+      msgEl.textContent = P().replays > 0 ? 'Jetzt du! Spiele die Melodie nach – oder hör sie dir noch einmal an.' : 'Jetzt du! Spiele die Melodie aus dem Gedächtnis nach.';
+      renderStatus();
+    }
+  }
+  function playSequence(regular) {
+    g.phase = 'playing'; setInput(false); g.idx = 0;
+    msgEl.className = 'mb-msg'; msgEl.textContent = '🎵 Hör genau zu …';
+    boxEl.classList.add('playing');
+    renderStatus();
+    const s = seq(), gap = noteGap();
+    if (regular) { day11Progress.heard = true; saveDay11Progress(); } // regulär vorgespielt – zählt sofort, auch bei Neuladen
+    s.forEach((n, k) => g.later(() => { voice(n); flash(n, gap * 800); spawnNote(); }, 700 + k * gap * 1000));
+    g.later(() => {
+      boxEl.classList.remove('playing');
+      g.phase = 'input'; setInput(true); g.idx = 0;
+      msgEl.textContent = 'Jetzt du! Spiele die Melodie nach.';
+      renderStatus();
+    }, 700 + s.length * gap * 1000 + 250);
+  }
+  function useReplay() {
+    if (g.phase !== 'input' || g.idx !== 0 || P().replays <= 0) return;
+    lastSfxAt = performance.now();
+    day11Progress.replays = P().replays - 1;
+    saveDay11Progress();
+    playSequence(false);
+  }
+  function press(i) {
+    if (g.phase !== 'input' || !pads[i] || pads[i].disabled) return;
+    lastSfxAt = performance.now(); // kein zusätzlicher Klick-Sound über dem Ton
+    const s = seq();
+    voice(i); flash(i, 260);
+    if (s[g.idx] === i) {
+      g.idx++;
+      renderStatus();
+      if (g.idx >= s.length) roundWon();
+    } else {
+      g.phase = 'wrong'; setInput(false);
+      pads[i].classList.add('bad'); g.later(() => pads[i].classList.remove('bad'), 700);
+      g.later(thud, 120);
+      msgEl.className = 'mb-msg bad'; msgEl.textContent = 'Die Melodie verklingt … hör noch einmal ganz genau zu.';
+      // neuer Versuch: Wiederholungen werden aufgefüllt, die Tonfolge erneut vorgespielt
+      day11Progress.replays = MB_REPLAYS; day11Progress.heard = false; saveDay11Progress();
+      g.later(() => playSequence(true), 1700);
+    }
+  }
+  function roundWon() {
+    g.phase = 'won'; setInput(false);
+    const r = P().round;
+    // kleiner Erfolgsakkord
+    [523.25, 659.25, 783.99].forEach((f, k) => piano(f, k * .08, 1.2, 1));
+    pads.forEach((b, k) => g.later(() => flash(k, 300), k * 70));
+    spawnNote('♫'); spawnNote('♪');
+    day11Progress.round = r + 1; day11Progress.replays = MB_REPLAYS; day11Progress.heard = false;
+    if (day11Progress.round >= MB_ROUNDS) day11Progress.done = true;
+    saveDay11Progress();
+    const dust = body.querySelector('#mbDust'); if (dust) dust.setAttribute('opacity', (Math.max(0, 1 - day11Progress.round / MB_ROUNDS) * .55).toFixed(2));
+    msgEl.className = 'mb-msg'; msgEl.textContent = day11Progress.done ? '✨ Die Spieluhr erinnert sich!' : `✨ Wunderschön! Runde ${r + 1} geschafft.`;
+    g.idx = 0; renderStatus();
+    if (day11Progress.done) g.later(finale, 1400);
+    else g.later(startRound, 1800);
+  }
+
+  // ---------- Abschluss: die vollständige Melodie der Spieluhr ----------
+  // Eigene Komposition in C-Dur (Thema der Runden 8 + Fortsetzung), mit Klavier und Streichern
+  const FINALE = (() => {
+    const N = {G4:392.0, A4:440.0, C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.0, C6:1046.5};
+    // [Ton, Dauer in Schlägen]; Thema TBKS KBTB KSKB = G C E G | E C G C | E G E C
+    const mel = [['G4',1],['C5',1],['E5',1],['G5',1], ['E5',1],['C5',1],['G4',1],['C5',1], ['E5',1],['G5',1],['E5',1],['C5',1],
+                 ['A4',1],['C5',1],['F5',1],['A5',1], ['G5',1.5],['F5',.5],['E5',1],['D5',1], ['E5',1],['G5',1],['C6',1],['A5',1], ['G5',2],['E5',1],['D5',1], ['C5',4]];
+    const chords = [[130.81,164.81,196.0],[130.81,164.81,196.0],[110.0,130.81,164.81],[87.31,110.0,174.61],[98.0,123.47,146.83],[130.81,164.81,196.0],[98.0,123.47,174.61],[130.81,164.81,196.0]];
+    return {N, mel, chords};
+  })();
+  function playFinaleMusic() {
+    const beat = .46;
+    let t = .3;
+    const sym = {392:2, 523.25:3, 659.25:0, 783.99:1};
+    FINALE.mel.forEach(([n, d]) => {
+      const f = FINALE.N[n];
+      const at = t;
+      if (sym[f] !== undefined) voice(sym[f], at, .9); else if (ctx) { piano(f, at, 1.6, 1.2); osc('sine', f, ctx.currentTime + at, 0, vol()*.08, .005, 1.1); }
+      g.later(() => spawnNote(), at * 1000);
+      t += d * beat;
+    });
+    // Begleitung: je Takt ein Akkord (Klavier-Arpeggio + Streicher)
+    const bar = 4 * beat;
+    FINALE.chords.forEach((c, k) => {
+      const at = .3 + k * bar;
+      strings(c, at, bar + .3, 1.2);
+      [0, 1, 2, 1].forEach((ci, j) => piano(c[ci] * 2, at + j * beat, .9, .9));
+    });
+    return .3 + FINALE.chords.length * bar;
+  }
+  function finale() {
+    g.phase = 'finale'; setInput(false);
+    clearInterval(g.padTimer);
+    replayBtn.style.display = 'none';
+    boxEl.classList.remove('glow'); boxEl.classList.add('bright', 'playing');
+    layer.classList.add('golden');
+    playSound('finale');
+    g.later(() => {
+      const lid = body.querySelector('#mbLid'); if (lid) lid.style.transform = 'rotate(-62deg)';
+      const dancer = body.querySelector('#mbDancer'); if (dancer) { dancer.style.transition = 'opacity 2s'; dancer.setAttribute('opacity', '1'); }
+      msgEl.textContent = '🎶 Die Spieluhr spielt ihre Melodie …';
+      const len = playFinaleMusic();
+      const spark = setInterval(() => { if (!g.alive) return clearInterval(spark); spawnNote(Math.random() < .3 ? '❄' : null); }, 380);
+      g.later(() => { clearInterval(spark); showFinal(); }, len * 1000 + 600);
+    }, 1200);
+  }
+  function showFinal() {
+    boxEl.classList.remove('playing');
+    const ov = document.createElement('div');
+    ov.className = 'mb-overlay mb-fade';
+    ov.innerHTML = `<div class="mb-card">
+      <div style="font-size:2.4rem">🎁✨</div>
+      <p class="mb-text" style="margin-top:.4rem">Die letzte Note verklingt. Im Inneren der Spieluhr, unter dem kleinen tanzenden Figürchen, liegt ein zusammengefaltetes Stück Papier – das Geheimnis, das sie so lange bewahrt hat.</p>
+      <div class="mb-frag"><small>Neues Textfragment</small>„${mbFragmentText().replace(/</g, '&lt;')}“</div>
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem">
+        <button type="button" class="mb-btn ghost" id="mbAgain">🎶 Melodie nochmal hören</button>
+        <button type="button" class="mb-btn" id="mbDone">Zurück zum Türchen</button>
+      </div></div>`;
+    layer.appendChild(ov);
+    ov.querySelector('#mbDone').addEventListener('click', closeMusicGame);
+    ov.querySelector('#mbAgain').addEventListener('click', () => {
+      ov.remove(); boxEl.classList.add('playing');
+      const len = playFinaleMusic();
+      const spark = setInterval(() => { if (!g.alive) return clearInterval(spark); spawnNote(); }, 420);
+      g.later(() => { clearInterval(spark); showFinal(); }, len * 1000 + 600);
+    });
+    if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Melodie wiedergefunden');
+  }
+  // Bereits abgeschlossen: direkt die geöffnete Spieluhr mit Melodie
+  function showDone() {
+    showGame(true);
+    setInput(false); g.phase = 'finale';
+    renderStatus();
+    finale();
+  }
+
+  if (P().done || solvedDays.includes(day)) showDone();
+  else if (P().round === 0 && !P().heard) showIntro();
+  else showGame();
+}
+
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
   'Ein weiteres Teil ist als winziges ✦ unterhalb des Kalenders versteckt. Es erscheint, sobald du Türchen 5 geöffnet hast.',
@@ -5119,7 +5713,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -5236,6 +5830,7 @@ function closeMessageModal(silent=false){
   stopStarGame();
   stopArchiveGame();
   stopLabGame();
+  stopMusicGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
