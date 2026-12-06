@@ -537,7 +537,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 11:{emoji:"🎶",text:"Die Melodie der Erinnerung 🎁\n\nAuf einem verschneiten Holztisch steht eine alte, verstaubte Spieluhr. Einst spielte sie eine ganz besondere Melodie – doch sie hat sie vergessen. Vielleicht kannst du ihr helfen, sich zu erinnern.",hint:"Hör genau zu und merke dir die Reihenfolge der vier Klänge. Pro Versuch darfst du dir die Melodie zweimal zusätzlich anhören. Ein Fehler ist nicht schlimm: Die Runde beginnt einfach von vorn, geschaffte Runden bleiben erhalten.",solution:"Acht Runden: TBK · KBTB · TBKSK · SKBKTB · BKSKBTB · TTBKKSKB · KSKBTBKBT · TBKSKBTBKSKB (T = Tannenbaum, B = Glocke, K = Eiskristall, S = Sternenlicht).",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Schlüssel schließlich verrät dir seine Zahl durch das, was er öffnet: Ein Schloss."},
 // Türchen 12: Eislabyrinth „Das Geheimnis des Eispalastes“ (Spiel weiter unten, ICE_DAY).
 12:{emoji:"🏰",text:"Das Geheimnis des Eispalastes ❄️\n\nTief im Winter liegt ein Palast aus Eis, dessen Gänge in völliger Dunkelheit liegen. Nur ein kleiner Lichtfunke kann dir den Weg zeigen – zu drei verborgenen Kristallen und dem schlafenden Licht in seinem Herzen.",hint:"Erkunde das Labyrinth Schritt für Schritt – die Karte merkt sich jeden Gang. Auf blankem Eis rutschst du, bis dich etwas aufhält: plane deine Züge. Im Runenraum verrät eine Steintafel die Reihenfolge der Platten. Ungewöhnliche Lichtspuren in den Wänden verraten Geheimgänge.",solution:"Runenplatten: ☾ → ❄ → ✦ → ☀ (oben rechts, unten rechts, oben links, unten links). Kristall der Klarheit im Eisfeld links, Kristall der Erinnerung hinter der Runenbarriere rechts, Kristall des Mutes im verschlungenen Labyrinth unten rechts. Danach öffnet sich das Tor zur Kristallkammer oben in der Mitte.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Wenn du alle vier Zeichen entschlüsselt hast, setze sie zusammen. Dann hast du den Schlüssel zum letzten Schatz."},
-13:{emoji:"😘",text:"Ich schicke dir tausend Küsse!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+// Türchen 13: Detektivabenteuer „Die geheime Weihnachtspost“ (Spiel weiter unten, POST_DAY). Kein Textfragment.
+13:{emoji:"✉️",text:"Die geheime Weihnachtspost 🕯️\n\nIn einem alten Weihnachtspostzimmer wartet ein Brief auf dich – ohne Absender, verschlossen mit einem rätselhaften Wachssiegel. Jemand hat Spuren hinterlassen. Folge ihnen.",hint:"Untersuche alles im Postzimmer genau und schau regelmäßig ins Inventar. Im Spiel gibt dir 💡 Tipp jederzeit einen kleinen Hinweis, ohne die Lösung zu verraten.",solution:"Siegel = Posthorn mit Tannenzweig (Notizbuch) → linke Schreibtischschublade → Windmühlen-Briefmarke auf Mühlental der Karte → hinter dem Kranz die Notiz → zusammensetzen → Chiffrierscheibe aus dem Regal, Verschiebung 13 (Kalender) → „DIE KOMMODE KENNT DIE ZAHL DER MUEHLE“ → Kommode 2412 → Schlüssel → Schatulle aus dem Briefkasten → Kerze an das Siegel halten.",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 14:{emoji:"🌠",text:"Du bist mein größter Wunsch, der in Erfüllung ging.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 15:{emoji:"🦋",text:"Du gibst mir immer noch Schmetterlinge im Bauch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 16:{emoji:"🎁",text:"Du bist das beste Geschenk meines Lebens.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -614,6 +615,8 @@ let day9Progress = {f1:false, f2:false, f3:false, assign:{}, decoded:false, caul
 let day11Progress = {round:0, heard:false, replays:2, done:false, seq:'r1'};
 // Spielstand Türchen 12 (Eispalast: Position, erkundete Felder, Kristalle, Runen, Tor, Geheimgänge)
 let day12Progress = {pos:null, exp:'', crys:{c:false, m:false, k:false}, rune:0, runes:false, gate:false, sec:[], done:false};
+// Spielstand Türchen 13 (Postzimmer: gefundene Gegenstände, geöffnete Behälter, gelöste Rätsel)
+let day13Progress = {nb:false, sealId:false, drawer:false, stamp:false, mapDone:false, wreath:false, noteDone:false, disc:false, decoded:false, kommode:false, box:false, boxOpen:false, done:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -659,6 +662,7 @@ function loadProgress() {
     day9Progress = defaultDay9Progress();
     day11Progress = defaultDay11Progress();
     day12Progress = defaultDay12Progress();
+    day13Progress = defaultDay13Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -672,15 +676,16 @@ function loadProgress() {
     day9Progress = sanitizeDay9(saved.day9);
     day11Progress = sanitizeDay11(saved.day11);
     day12Progress = sanitizeDay12(saved.day12);
+    day13Progress = sanitizeDay13(saved.day13);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -712,6 +717,7 @@ async function clearCloudProgress() {
     day9Progress = defaultDay9Progress();
     day11Progress = defaultDay11Progress();
     day12Progress = defaultDay12Progress();
+    day13Progress = defaultDay13Progress();
     saveProgress();
     return;
   }
@@ -730,6 +736,7 @@ async function clearCloudProgress() {
   day9Progress = defaultDay9Progress();
   day11Progress = defaultDay11Progress();
   day12Progress = defaultDay12Progress();
+  day13Progress = defaultDay13Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -879,6 +886,7 @@ function playSound(name, minGap=0) {
   if (labGame && labGame.muted) return; // Ton im Labor ausgeschaltet
   if (musicGame && musicGame.muted) return; // Ton in der Spieluhr ausgeschaltet
   if (iceGame && iceGame.muted) return; // Ton im Eispalast ausgeschaltet
+  if (postGame && postGame.muted) return; // Ton im Postzimmer ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1163,7 +1171,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : day === 13 ? 2 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1180,7 +1188,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : day === 13 ? 2 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1205,9 +1213,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9, 10, 11 und 12 werden bei veralteter
+  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9, 10, 11, 12 und 13 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,4],[11,2],[12,2]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,4],[11,2],[12,2],[13,2]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1293,15 +1301,16 @@ async function startCloudForUser(user) {
             9: {answerHash:''},
             10: {answerHash:''},
             11: {answerHash:''},
-            12: {answerHash:''}
+            12: {answerHash:''},
+            13: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,9,10,11,12].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10,11,12,13].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12) && publishedVersion < requiredVersion);
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : day === 13 ? 2 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1337,6 +1346,7 @@ async function startCloudForUser(user) {
           day9Progress = defaultDay9Progress();
           day11Progress = defaultDay11Progress();
           day12Progress = defaultDay12Progress();
+          day13Progress = defaultDay13Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1349,6 +1359,7 @@ async function startCloudForUser(user) {
               if (day === 9 && doc.data().day9) day9Progress = sanitizeDay9(doc.data().day9);
               if (day === 11 && doc.data().day11) day11Progress = sanitizeDay11(doc.data().day11);
               if (day === 12 && doc.data().day12) day12Progress = sanitizeDay12(doc.data().day12);
+              if (day === 13 && doc.data().day13) day13Progress = sanitizeDay13(doc.data().day13);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1459,7 +1470,8 @@ async function resetSingleDoor(day) {
     : day === 8 ? '\n\nAchtung: Alle Schubladen, Schlösser und das Hauptfach des Archivs werden wieder verschlossen.'
     : day === 9 ? '\n\nAchtung: Gefundene Fragmente, die Entschlüsselung und der Trank im Labor werden zurückgesetzt.'
     : day === 11 ? '\n\nAchtung: Alle geschafften Runden der Spieluhr werden zurückgesetzt.'
-    : day === 12 ? '\n\nAchtung: Position, erkundete Karte, Kristalle, Runen und Geheimgänge im Eispalast werden zurückgesetzt.' : '';
+    : day === 12 ? '\n\nAchtung: Position, erkundete Karte, Kristalle, Runen und Geheimgänge im Eispalast werden zurückgesetzt.'
+    : day === 13 ? '\n\nAchtung: Alle Fundstücke, geöffneten Behälter und gelösten Rätsel im Postzimmer werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1469,6 +1481,7 @@ async function resetSingleDoor(day) {
   const oldDay9 = day9Progress;
   const oldDay11 = day11Progress;
   const oldDay12 = day12Progress;
+  const oldDay13 = day13Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1483,6 +1496,7 @@ async function resetSingleDoor(day) {
   if (day === 9) day9Progress = defaultDay9Progress();
   if (day === 11) day11Progress = defaultDay11Progress();
   if (day === 12) day12Progress = defaultDay12Progress();
+  if (day === 13) day13Progress = defaultDay13Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1500,6 +1514,7 @@ async function resetSingleDoor(day) {
     if (day === 9) day9Progress = oldDay9;
     if (day === 11) day11Progress = oldDay11;
     if (day === 12) day12Progress = oldDay12;
+    if (day === 13) day13Progress = oldDay13;
     renderCalendar();
     throw e;
   }
@@ -1783,6 +1798,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',iceSection);
     buildIceCard(iceSection, day);
   }
+  // Türchen 13: Postzimmer (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopPostGame();
+  const oldPostCard=document.getElementById('day13Game');
+  if (oldPostCard) oldPostCard.remove();
+  if (day===POST_DAY) {
+    const postSection=document.createElement('section');
+    postSection.id='day13Game';
+    postSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',postSection);
+    buildPostCard(postSection, day);
+  }
   // Türchen 10: Mini-Spiel einbauen.
   stopCatchGame();
   const oldGame=document.getElementById('day10Game');
@@ -1795,7 +1821,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -6326,6 +6352,938 @@ function openIceGame(day) {
   g.debug = {get pos() { return pos; }, tryMove, isWallAt, grid, get busy() { return busy; }};
 }
 
+// =====================================================================
+// Türchen 13: „Die geheime Weihnachtspost“ – Point-and-Click-Detektivabenteuer (Vollbild)
+// Hinweiskette (Reihenfolge der Erkundung frei, Schritte bauen aufeinander auf):
+//  1 Brief: Wachssiegel = Posthorn mit Tannenzweig → im Notizbuch bestimmen → „Briefmarkenfach“
+//  2 Schreibtischschublade (öffnet nach Bestimmung) → goldene Windmühlen-Briefmarke
+//  3 Briefmarke auf die Windmühle der Wandkarte ziehen → „Mühlental 2412 · Sieh hinter den Kranz“
+//  4 Kranz über dem Kamin → zerrissene Notiz → Stücke zusammensetzen
+//  5 Verschlüsselte Zeile mit der Chiffrierscheibe (Regal) lesen; Kalender: 13 → Verschiebung 13
+//    „DIE KOMMODE KENNT DIE ZAHL DER MUEHLE“ → Kommode-Zahlenschloss 2412 → Schlüssel
+//  6 Schatulle (im Briefkasten) mit dem Schlüssel öffnen → letzte Nachricht: Kerzenwärme
+//  7 Kerze an das Siegel halten → Siegel schmilzt → Botschaft
+// Spielstand in Firebase: users/{uid}/progress/13 → Feld „day13“ (Admin/Vorschau: lokal)
+// =====================================================================
+const POST_DAY = 13;
+const PP_FLAGS = ['nb','sealId','drawer','stamp','mapDone','wreath','noteDone','disc','decoded','kommode','box','boxOpen','done'];
+const PP_CIPHER = 'QVR XBZZBQR XRAAG QVR MNUY QRE ZHRUYR';
+const PP_SHIFT = 13;
+const PP_CODE = [2, 4, 1, 2];
+const PP_FINAL = 'Manche Botschaften finden ihren Weg genau dorthin, wo sie gebraucht werden. Wer ich bin, wirst du vielleicht eines Tages erfahren. Bis dahin soll dieses kleine Geheimnis bei dir bleiben.';
+// Postzeichen im Notizbuch (Index 2 = Siegel des Briefs)
+const PP_SIGNS = [
+  {name:'Posthorn mit Stern',        meaning:'Eilzustellung – noch in derselben Nacht.'},
+  {name:'Glocke mit Schleife',       meaning:'Paket mit zerbrechlichem Inhalt.'},
+  {name:'Posthorn mit Tannenzweig',  meaning:'Sonderpost des Weihnachtsamts. Begleitbriefmarken liegen im <b>Briefmarkenfach – linke Schublade des Schreibtischs</b>.'},
+  {name:'Schlüssel im Kreis',        meaning:'Einschreiben – nur gegen Unterschrift.'},
+  {name:'Schneeflocke mit Punkt',    meaning:'Zustellung verzögert wegen Schneefall.'},
+  {name:'Krone über Posthorn',       meaning:'Hofpost – nur für den königlichen Hof.'}
+];
+const PP_STAMPS = [
+  {id:'crown',  label:'Krone, 10 Pfennig',     motif:'crown'},
+  {id:'tree',   label:'Tannenbaum, 20 Pfennig', motif:'tree'},
+  {id:'mill',   label:'Windmühle mit Goldrand', motif:'mill', special:true},
+  {id:'angel',  label:'Engel, 5 Pfennig',       motif:'angel'},
+  {id:'crown2', label:'Krone, 15 Pfennig',      motif:'crown'},
+  {id:'bell',   label:'Glocke, 25 Pfennig',     motif:'bell'}
+];
+const PP_PLACES = [
+  {id:'church', name:'Kirchdorf',    x:120, y:90,  motif:'church'},
+  {id:'light',  name:'Leuchtbucht',  x:300, y:70,  motif:'light'},
+  {id:'mill',   name:'Mühlental',    x:240, y:190, motif:'mill'},
+  {id:'bridge', name:'Steinbrück',   x:90,  y:210, motif:'bridge'},
+  {id:'castle', name:'Burgberg',     x:330, y:200, motif:'castle'},
+  {id:'forest', name:'Tannenwald',   x:180, y:120, motif:'forest'}
+];
+
+let postGame = null;
+
+function defaultDay13Progress() { const p = {}; PP_FLAGS.forEach(f => { p[f] = false; }); return p; }
+function sanitizeDay13(d) { const p = defaultDay13Progress(); if (d && typeof d === 'object') PP_FLAGS.forEach(f => { p[f] = d[f] === true; }); return p; }
+async function saveDay13Progress() {
+  const data = {...day13Progress};
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(POST_DAY))
+        .set({opened:true, day13:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    } catch (e) {
+      console.error('Spielstand von Türchen 13 konnte nicht gespeichert werden:', e);
+      if (postGame) postGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
+    }
+  } else saveProgress();
+}
+function ppRot(text, k) { return text.replace(/[A-Z]/g, c => String.fromCharCode((c.charCodeAt(0) - 65 + k + 26) % 26 + 65)); }
+
+// Kleine Zeichnungen (Postzeichen, Briefmarkenmotive)
+function ppSignSvg(i, size = 64, col = '#5a2a12') {
+  const horn = `<path d="M18 58 Q30 38 52 40 Q64 41 70 32 L74 52 Q60 50 50 56 Q36 64 18 58 Z" fill="none" stroke="${col}" stroke-width="4" stroke-linejoin="round"/><circle cx="72" cy="42" r="8" fill="none" stroke="${col}" stroke-width="4"/>`;
+  const parts = [
+    horn + `<path d="M50 8 l4 9 10 1 -8 6 3 10 -9 -5 -9 5 3 -10 -8 -6 10 -1 Z" fill="${col}"/>`,
+    `<path d="M50 18 Q34 20 33 44 Q32 58 24 66 L76 66 Q68 58 67 44 Q66 20 50 18 Z" fill="none" stroke="${col}" stroke-width="4"/><circle cx="50" cy="72" r="5" fill="${col}"/><path d="M38 14 Q50 26 62 14 M50 20 L44 8 M50 20 L56 8" stroke="${col}" stroke-width="3" fill="none"/>`,
+    horn + `<path d="M50 34 L50 8 M50 14 L40 8 M50 14 L60 8 M50 22 L38 16 M50 22 L62 16 M50 30 L40 25 M50 30 L60 25" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`,
+    `<circle cx="50" cy="45" r="32" fill="none" stroke="${col}" stroke-width="4"/><circle cx="38" cy="45" r="9" fill="none" stroke="${col}" stroke-width="4"/><path d="M47 45 L72 45 M64 45 L64 55 M70 45 L70 52" stroke="${col}" stroke-width="4"/>`,
+    `${[0,60,120].map(a => `<g transform="rotate(${a} 50 45)"><line x1="50" y1="13" x2="50" y2="77" stroke="${col}" stroke-width="4"/><path d="M42 21 L50 28 L58 21 M42 69 L50 62 L58 69" stroke="${col}" stroke-width="3" fill="none"/></g>`).join('')}<circle cx="78" cy="16" r="5" fill="${col}"/>`,
+    horn + `<path d="M34 24 L38 8 L46 18 L50 4 L54 18 L62 8 L66 24 Z" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round"/>`
+  ];
+  return `<svg viewBox="0 0 100 90" width="${size}" height="${size * .9}" aria-hidden="true">${parts[i]}</svg>`;
+}
+function ppMotifSvg(m, col = '#3a2a18') {
+  const s = {
+    crown: `<path d="M20 60 L24 30 L38 46 L50 24 L62 46 L76 30 L80 60 Z" fill="#c9953f" stroke="${col}" stroke-width="2.5"/><rect x="20" y="60" width="60" height="8" fill="#a67a2c" stroke="${col}" stroke-width="2"/>`,
+    tree: `<path d="M50 14 L70 44 L60 44 L76 66 L24 66 L40 44 L30 44 Z" fill="#2f7a4a" stroke="${col}" stroke-width="2"/><rect x="45" y="66" width="10" height="8" fill="#6b4626"/>`,
+    mill: `<rect x="40" y="40" width="20" height="34" fill="#efe2c4" stroke="${col}" stroke-width="2.5"/><path d="M36 42 L50 26 L64 42 Z" fill="#a8432a" stroke="${col}" stroke-width="2.5"/><g transform="translate(50 32)" stroke="${col}" stroke-width="3">${[20,110,200,290].map(a => `<line x1="0" y1="0" x2="${(Math.cos(a*Math.PI/180)*26).toFixed(1)}" y2="${(Math.sin(a*Math.PI/180)*26).toFixed(1)}"/>`).join('')}</g><circle cx="50" cy="32" r="3.5" fill="${col}"/><rect x="47" y="60" width="6" height="14" fill="#6b4626"/>`,
+    angel: `<circle cx="50" cy="26" r="8" fill="#f6dfb0" stroke="${col}" stroke-width="2"/><path d="M50 34 L36 70 L64 70 Z" fill="#fff4dc" stroke="${col}" stroke-width="2"/><path d="M44 40 Q20 30 22 56 Q34 50 44 50 Z M56 40 Q80 30 78 56 Q66 50 56 50 Z" fill="#dfe8f2" stroke="${col}" stroke-width="2"/><ellipse cx="50" cy="15" rx="10" ry="3" fill="none" stroke="#c9953f" stroke-width="2.5"/>`,
+    bell: `<path d="M50 20 Q34 22 33 44 Q32 58 24 66 L76 66 Q68 58 67 44 Q66 22 50 20 Z" fill="#e3b24a" stroke="${col}" stroke-width="2.5"/><circle cx="50" cy="72" r="5" fill="#e3b24a" stroke="${col}" stroke-width="2"/>`,
+    church: `<rect x="34" y="40" width="32" height="30" fill="#efe2c4" stroke="${col}" stroke-width="2.5"/><path d="M30 42 L50 26 L70 42 Z" fill="#a8432a" stroke="${col}" stroke-width="2.5"/><rect x="46" y="12" width="8" height="16" fill="#efe2c4" stroke="${col}" stroke-width="2"/><path d="M50 4 L50 12 M46 7 L54 7" stroke="${col}" stroke-width="2"/>`,
+    light: `<path d="M42 72 L46 26 L54 26 L58 72 Z" fill="#fff" stroke="${col}" stroke-width="2.5"/><rect x="44" y="40" width="12" height="7" fill="#c0392b"/><rect x="44" y="56" width="12" height="7" fill="#c0392b"/><rect x="43" y="18" width="14" height="9" fill="#ffd27a" stroke="${col}" stroke-width="2"/><path d="M57 22 L78 14 M57 22 L78 30" stroke="#ffd27a" stroke-width="2"/>`,
+    bridge: `<path d="M14 60 Q50 20 86 60" fill="none" stroke="${col}" stroke-width="4"/><path d="M14 60 L86 60" stroke="${col}" stroke-width="4"/><path d="M30 60 L30 44 M50 60 L50 38 M70 60 L70 44" stroke="${col}" stroke-width="2.5"/>`,
+    castle: `<path d="M22 72 L22 36 L30 36 L30 42 L38 42 L38 36 L46 36 L46 42 L54 42 L54 36 L62 36 L62 42 L70 42 L70 36 L78 36 L78 72 Z" fill="#cfc4ae" stroke="${col}" stroke-width="2.5"/><path d="M44 72 L44 56 Q50 48 56 56 L56 72" fill="#6b4626"/>`,
+    forest: `<path d="M30 20 L44 50 L16 50 Z M52 14 L70 50 L34 50 Z M72 24 L86 52 L58 52 Z" fill="#2f7a4a" stroke="${col}" stroke-width="2"/><path d="M28 50 L28 60 M52 50 L52 62 M72 52 L72 60" stroke="#6b4626" stroke-width="4"/>`
+  };
+  return `<svg viewBox="0 0 100 80" aria-hidden="true">${s[m]}</svg>`;
+}
+function ppItemIcon(id) {
+  const i = {letter:'✉️', notebook:'📓', stamp:'🎟️', disc:'🧭', note:'📜', key:'🗝️', box:'🎁', message:'💌'};
+  return i[id] || '•';
+}
+
+function ensurePostStyles() {
+  if (document.getElementById('ppStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'ppStyles';
+  st.textContent = `
+#ppLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;color:#f4e6cc;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;background:radial-gradient(ellipse at 50% 30%,#3a2416 0%,#1a0f08 60%,#080402 100%)}
+#ppLayer button{font-family:inherit;cursor:pointer}
+.pp-head{position:relative;z-index:25;display:flex;align-items:center;gap:.45rem;padding:.5rem max(.7rem,env(safe-area-inset-right)) .5rem max(.7rem,env(safe-area-inset-left));padding-top:max(.5rem,env(safe-area-inset-top));background:rgba(16,8,3,.9);border-bottom:1px solid rgba(226,170,90,.3);flex:0 0 auto}
+.pp-title{font-family:'Playfair Display',serif;font-style:italic;color:#f0c879;font-size:clamp(.95rem,2.3vmin,1.4rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-iconbtn{height:2.3rem;min-width:2.3rem;padding:0 .6rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(226,170,90,.45);color:#f4e6cc;font-size:.95rem;line-height:1;flex:0 0 auto;white-space:nowrap}
+.pp-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.pp-scroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:.8rem .7rem 1rem}
+.pp-center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem}
+.pp-fade{animation:ppFade .45s ease both}
+@keyframes ppFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pp-scene{width:100%;max-width:min(1100px,calc((100dvh - 13rem) * 1.43));height:auto;display:block}
+@media (max-aspect-ratio: 4/5){#ppLayer .pp-roomscroll{overflow-x:auto;touch-action:pan-x pan-y}#ppLayer .pp-roomscroll .pp-center{align-items:flex-start;width:max-content}#ppLayer .pp-roomscroll .pp-scene{width:170vw;max-width:none;flex:0 0 auto}#ppLayer .pp-roomscroll .pp-roomtip{position:sticky;left:0;width:calc(100vw - 1.4rem);margin:0}}
+.pp-hot{cursor:pointer}
+.pp-hot .pp-hl{opacity:0;transition:opacity .2s}
+.pp-hot:hover .pp-hl,.pp-hot:focus .pp-hl,.pp-hot.tap .pp-hl{opacity:1}
+.pp-inv{flex:0 0 auto;display:flex;gap:.45rem;align-items:center;padding:.45rem max(.7rem,env(safe-area-inset-left));padding-bottom:max(.45rem,env(safe-area-inset-bottom));background:rgba(16,8,3,.92);border-top:1px solid rgba(226,170,90,.3);overflow-x:auto;position:relative;z-index:25}
+.pp-inv-label{font-size:.75rem;color:#d9b98a;white-space:nowrap}
+.pp-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.05rem;min-width:3.6rem;padding:.25rem .35rem;border-radius:10px;border:1px solid rgba(226,170,90,.4);background:linear-gradient(180deg,rgba(90,56,28,.75),rgba(40,24,10,.85));color:#f4e6cc;touch-action:none}
+.pp-item b{font-size:1.4rem;line-height:1.1}
+.pp-item span{font-size:.62rem;font-weight:800;white-space:nowrap}
+.pp-item.new{animation:ppNew 1.2s ease 2}
+@keyframes ppNew{50%{box-shadow:0 0 0 3px rgba(255,210,120,.7),0 0 18px rgba(255,210,120,.8)}}
+.pp-view{position:absolute;inset:0;display:flex;flex-direction:column}
+.pp-vbar{display:flex;align-items:center;gap:.6rem;padding:.45rem .8rem;background:rgba(20,10,4,.8);border-bottom:1px solid rgba(226,170,90,.25);flex:0 0 auto}
+.pp-vtitle{font-family:'Playfair Display',serif;font-style:italic;color:#f0c879;font-size:clamp(1rem,2.5vmin,1.3rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-vbody{position:relative;flex:1 1 auto;min-height:0}
+.pp-paper{width:100%;max-width:36rem;padding:1rem 1.1rem;border-radius:4px;color:#3a2a18;line-height:1.6;font-size:clamp(.95rem,2.4vmin,1.08rem);background:linear-gradient(180deg,#f5e9cc,#e5d2a4);box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 0 30px rgba(140,100,40,.25)}
+.pp-paper h4{font-family:'Playfair Display',serif;font-style:italic;color:#6b3a12;margin:0 0 .4rem;font-size:1.12em}
+.pp-paper.zoomed{font-size:clamp(1.15rem,3.2vmin,1.35rem);max-width:44rem}
+.pp-btn{display:inline-block;padding:.65rem 1.25rem;border-radius:999px;font-weight:800;font-size:.98rem;color:#2b1a08;border:1px solid rgba(255,240,200,.75);background:linear-gradient(180deg,#f3d58f,#c48f3c);box-shadow:0 6px 16px rgba(196,143,60,.3)}
+.pp-btn:disabled{opacity:.5;cursor:not-allowed}
+.pp-btn.ghost{background:rgba(255,255,255,.07);color:#f4e6cc;border-color:rgba(226,170,90,.45);box-shadow:none}
+.pp-btn.red{background:linear-gradient(180deg,#e2584f,#a3241c);color:#fff;border-color:rgba(255,200,190,.6)}
+.pp-row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.pp-feedback{min-height:1.4em;font-size:.92rem;color:#f2b9a4;text-align:center}
+.pp-feedback.ok{color:#ffe0a0}
+.pp-signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin-top:.5rem}
+.pp-sign{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.4rem .2rem;border-radius:8px;border:1px solid rgba(107,58,18,.3);background:rgba(255,255,255,.25);color:#3a2a18;font-size:.78rem;font-weight:700;text-align:center;line-height:1.2}
+.pp-sign.pick{cursor:pointer}
+.pp-sign.pick:hover{background:rgba(255,230,170,.6)}
+.pp-sign.right{background:rgba(255,215,120,.6);border-color:#a8762a}
+.pp-stamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;width:min(92vw,30rem)}
+.pp-stamp{position:relative;padding:.45rem;border-radius:4px;background:#fdf6e4;border:3px dashed #c9b38a;box-shadow:0 4px 10px rgba(0,0,0,.4);color:#3a2a18;display:flex;flex-direction:column;align-items:center;gap:.2rem;font-size:.68rem;font-weight:700;text-align:center;touch-action:none}
+.pp-stamp svg{width:100%;height:auto}
+.pp-stamp.special{border:3px solid #d4a24e;box-shadow:0 0 0 2px #f6d996,0 4px 12px rgba(0,0,0,.45),0 0 14px rgba(255,210,120,.55)}
+.pp-stamp.taken{opacity:.25}
+.pp-map{width:min(94vw,560px);height:auto;display:block;touch-action:none}
+.pp-float{position:fixed;z-index:400;pointer-events:none;width:72px;transform:translate(-50%,-50%) rotate(-6deg) scale(1.1);filter:drop-shadow(0 10px 12px rgba(0,0,0,.6))}
+.pp-jig{position:relative;width:min(92vw,520px);aspect-ratio:1.1;touch-action:none}
+.pp-frame{position:absolute;left:4%;top:4%;width:62%;height:45.47%;border:2px dashed rgba(240,200,121,.5);border-radius:4px;background:rgba(0,0,0,.25)}
+.pp-piece{position:absolute;touch-action:none;cursor:grab;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:filter .2s}
+.pp-piece.placed{cursor:default;filter:none}
+.pp-piece.drag{cursor:grabbing;z-index:5;filter:drop-shadow(0 12px 14px rgba(0,0,0,.6))}
+.pp-piece svg{width:100%;height:100%;display:block}
+.pp-disc{width:min(80vw,44vh,340px);height:auto;touch-action:none;cursor:grab;display:block}
+.pp-code{font-family:'Courier New',monospace;font-size:clamp(1rem,3.4vmin,1.35rem);letter-spacing:.12em;text-align:center;word-spacing:.35em}
+.pp-code.decoded{color:#7a4208;font-weight:800}
+.pp-dials{display:flex;gap:.7rem;justify-content:center;padding:.8rem 1rem;border-radius:12px;background:linear-gradient(180deg,#3a2412,#1c1006);box-shadow:inset 0 3px 10px rgba(0,0,0,.7),0 0 0 2px #8a5a24}
+.pp-dial{display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.pp-dial button{width:2.6rem;height:1.7rem;border-radius:6px;border:1px solid rgba(214,170,90,.45);background:linear-gradient(180deg,#5a3a1e,#3a2412);color:#f3d58f}
+.pp-dial .pp-num{width:3rem;height:3.4rem;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-weight:700;font-size:1.9rem;color:#2b1a08;background:linear-gradient(180deg,#e9d7ae,#fbf1d8 50%,#e9d7ae);touch-action:none;cursor:ns-resize;box-shadow:inset 0 0 0 2px #8a5a24}
+.pp-toast{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);z-index:30;background:rgba(20,10,4,.96);border:1px solid rgba(226,170,90,.55);color:#f4e6cc;padding:.5rem 1rem;border-radius:999px;font-size:.9rem;pointer-events:none;opacity:0;transition:opacity .3s;max-width:92%;text-align:center}
+.pp-toast.show{opacity:1}
+.pp-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(6,3,1,.66);overflow-y:auto}
+.pp-card{width:min(94vw,36rem);padding:1.2rem 1.3rem;border-radius:14px;text-align:center;background:rgba(30,16,6,.94);border:1px solid rgba(226,170,90,.5);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.pp-text{font-family:'Playfair Display',serif;font-style:italic;line-height:1.7;font-size:clamp(1rem,2.3vmin,1.2rem)}
+.pp-glow{animation:ppGlow 1.4s ease-in-out 3}
+@keyframes ppGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,210,120,0))}50%{filter:drop-shadow(0 0 18px rgba(255,210,120,.95))}}
+.pp-letter{position:relative;width:min(92vw,520px);aspect-ratio:1.55;transition:transform 1.2s ease}
+.pp-seal{transition:opacity 1.6s ease,transform 1.6s ease,filter 1.6s ease}
+.pp-seal.melting{opacity:0;transform:translateY(18px) scaleY(.6);filter:blur(2px)}
+.pp-unfold{animation:ppUnfold 1.6s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
+@keyframes ppUnfold{from{transform:perspective(900px) rotateX(-85deg);opacity:0}to{transform:none;opacity:1}}
+.pp-candle{position:absolute;width:44px;height:110px;touch-action:none;cursor:grab;z-index:6}
+`;
+  document.head.appendChild(st);
+}
+
+function buildPostCard(section, day) {
+  const p = day13Progress;
+  let status = '', btn = 'Postzimmer betreten ✉️';
+  const steps = ['sealId','stamp','mapDone','noteDone','decoded','kommode','boxOpen'].filter(f => p[f]).length;
+  if (solvedDays.includes(day) || p.done) { status = '✓ Der Brief ist geöffnet.'; btn = 'Postzimmer nochmal betreten ✉️'; }
+  else if (steps || p.nb || p.disc || p.box) { status = `${steps} von 7 Spuren verfolgt`; btn = 'Weiter ermitteln ✉️'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,#5a2a1a,#1a0f08 75%);border:3px solid #c48f3c;color:#f4e6cc;box-shadow:0 6px 16px rgba(0,0,0,.25)">
+      <div style="font-size:2.6rem;line-height:1">✉️🕯️</div>
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:#f0c879;margin-top:.3rem">Die geheime Weihnachtspost</p>
+      <p class="text-sm mt-2 leading-relaxed">Ein alter Brief, an dich adressiert – ohne Absender, versiegelt mit einem seltsamen Zeichen.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#ffe0a0">${status}</p>` : ''}
+      <button type="button" id="ppStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#e0cfb0">Öffnet sich im Vollbild. Dein Fortschritt wird gespeichert.</p>
+    </div>`;
+  section.querySelector('#ppStartBtn').addEventListener('click', () => openPostGame(day));
+}
+
+function stopPostGame() {
+  if (!postGame) return;
+  const g = postGame;
+  g.alive = false;
+  g.timers.forEach(t => clearTimeout(t));
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.cleanupView) g.cleanupView();
+  g.stopAmbience();
+  document.querySelectorAll('.pp-float').forEach(f => f.remove());
+  if (g.layer) g.layer.remove();
+  postGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  const section = document.getElementById('day13Game');
+  if (section && activePuzzleDay === POST_DAY) buildPostCard(section, POST_DAY);
+}
+function closePostGame() { if (!postGame) return; stopPostGame(); playSound('modalClose'); }
+
+function openPostGame(day) {
+  stopPostGame();
+  stopIceGame(); stopMusicGame(); stopLabGame(); stopArchiveGame(); stopStarGame(); stopCatchGame();
+  ensurePostStyles();
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const layer = document.createElement('div');
+  layer.id = 'ppLayer';
+  layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Die geheime Weihnachtspost');
+  layer.innerHTML = `
+    <div class="pp-head">
+      <span class="pp-title">✉️ Die geheime Weihnachtspost</span>
+      <button type="button" class="pp-iconbtn" id="ppHintBtn" title="Kleiner Tipp">💡 <span class="hidden sm:inline">Tipp</span></button>
+      <button type="button" class="pp-iconbtn" id="ppMuteBtn" aria-label="Ton aus" title="Ton an/aus">🔊</button>
+      <button type="button" class="pp-iconbtn" id="ppCloseBtn" aria-label="Postzimmer verlassen" title="Schließen">✕</button>
+    </div>
+    <div class="pp-body" id="ppBody"></div>
+    <div class="pp-inv" id="ppInv" aria-label="Inventar"></div>
+    <div class="pp-toast" id="ppToast" aria-live="polite"></div>`;
+  document.body.appendChild(layer);
+  const body = layer.querySelector('#ppBody'), invEl = layer.querySelector('#ppInv'), toastEl = layer.querySelector('#ppToast');
+  let toastTimer = 0;
+  const g = {
+    layer, body, day, alive:true, timers:[], muted:false, coarse, cleanupView:null, view:'',
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
+    toast(text, ms = 2800) { toastEl.innerHTML = text; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms); },
+    stopAmbience() {}
+  };
+  postGame = g;
+  const P = () => day13Progress;
+  const set = (f, v = true) => { day13Progress[f] = v; saveDay13Progress(); renderInv(); };
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  // Hintergrund: knisterndes Kaminfeuer
+  (function startAmbience() {
+    if (!audioUnlocked) return;
+    const ctx = getAudioContext(); if (!ctx) return;
+    try {
+      const src = ctx.createBufferSource(); src.buffer = getNoiseBuffer(ctx); src.loop = true;
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 220;
+      const gain = ctx.createGain(); gain.gain.value = 0.0001;
+      src.connect(lp); lp.connect(gain); gain.connect(ctx.destination); src.start();
+      const target = () => (g.muted ? 0.0001 : Math.max(0.0001, Number(sfxVol.value) * .045));
+      gain.gain.setTargetAtTime(target(), ctx.currentTime, 1);
+      g.updateAmbience = () => gain.gain.setTargetAtTime(target(), ctx.currentTime, .3);
+      const crackle = setInterval(() => { if (!g.alive) return clearInterval(crackle); if (g.muted || Math.random() < .35) return; const v = Number(sfxVol.value); if (v > 0) playNoise(.04 + Math.random()*.06, v*.035, 2000 + Math.random()*2500, 900, 0, 2); }, 650);
+      g.stopAmbience = () => { clearInterval(crackle); try { gain.gain.setTargetAtTime(0.0001, ctx.currentTime, .2); src.stop(ctx.currentTime + .8); } catch (_) {} };
+    } catch (e) { console.warn('Postzimmer-Hintergrundklang nicht verfügbar', e); }
+  })();
+  layer.querySelector('#ppMuteBtn').addEventListener('click', e => { g.muted = !g.muted; e.currentTarget.textContent = g.muted ? '🔇' : '🔊'; if (g.updateAmbience) g.updateAmbience(); });
+  layer.querySelector('#ppCloseBtn').addEventListener('click', closePostGame);
+  layer.querySelector('#ppHintBtn').addEventListener('click', showHint);
+  g.onKeyDown = e => {
+    if (e.key !== 'Escape') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const ov = layer.querySelector('.pp-overlay'); if (ov) { ov.remove(); return; }
+    if (g.view !== 'room') { showRoom(); return; }
+    closePostGame();
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  let wasFullscreen = false;
+  g.onFsChange = () => { const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl === layer) wasFullscreen = true; else if (wasFullscreen && postGame === g) closePostGame(); };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  // ---------- Tipps (abhängig vom Fortschritt, ohne die Lösung zu verraten) ----------
+  function showHint() {
+    const p = P();
+    let tip;
+    if (!p.nb) tip = 'Auf dem Schreibtisch liegt mehr als nur der Brief. Vielleicht erklärt ein Buch die seltsamen Zeichen der Post?';
+    else if (!p.sealId) tip = 'Sieh dir das Wachssiegel des Briefs ganz genau an und vergleiche es mit den Zeichnungen im Notizbuch.';
+    else if (!p.stamp) tip = 'Das Notizbuch nennt ein Briefmarkenfach. Wo bewahrt man auf einem Schreibtisch Briefmarken auf? Eine Marke sieht besonders aus.';
+    else if (!p.mapDone) tip = 'Das Motiv der besonderen Briefmarke findest du auch an der Wand wieder. Zieh die Marke dorthin, wo sie hingehört.';
+    else if (!p.wreath) tip = 'Die Karte hat dir verraten, wo du suchen sollst: hinter einer ganz gewöhnlichen Dekoration.';
+    else if (!p.noteDone) tip = 'Die Papierstücke der Notiz gehören zusammen. Öffne sie im Inventar und setze sie im Rahmen wieder zusammen.';
+    else if (!p.disc) tip = 'Für die verschlüsselte Zeile brauchst du ein Werkzeug, mit dem man Buchstaben verschieben kann. Schau dich in den Regalen um.';
+    else if (!p.decoded) tip = 'Um wie viele Buchstaben die Scheibe verschoben werden muss, verrät dir etwas an der Wand, das Tage zählt.';
+    else if (!p.kommode) tip = 'Die entschlüsselte Zeile spricht von einer Zahl. Die Karte kennt sie – sie erschien, als du die Briefmarke angelegt hast.';
+    else if (!p.box) tip = 'Zu dem kleinen Schlüssel gehört etwas, das gut versteckt ist. Wo landen in einem Postamt alle Briefe zuerst?';
+    else if (!p.boxOpen) tip = 'Du hast den Schlüssel und die Schatulle. Öffne die Schatulle im Inventar.';
+    else tip = 'Die letzte Nachricht spricht von Wärme. Was im Raum spendet sanfte Wärme? Probiere es am Siegel des Briefs.';
+    playSound('hint');
+    g.toast('💡 ' + tip, 6000);
+  }
+
+  // ---------- Inventar ----------
+  let lastInv = '';
+  function invItems() {
+    const p = P(), items = [{id:'letter', name:'Brief'}];
+    if (p.nb) items.push({id:'notebook', name:'Notizbuch'});
+    if (p.stamp && !p.mapDone) items.push({id:'stamp', name:'Briefmarke'});
+    if (p.wreath) items.push({id:'note', name:'Notiz'});
+    if (p.disc) items.push({id:'disc', name:'Chiffrierscheibe'});
+    if (p.kommode && !p.boxOpen) items.push({id:'key', name:'Schlüssel'});
+    if (p.box && !p.boxOpen) items.push({id:'box', name:'Schatulle'});
+    if (p.boxOpen) items.push({id:'message', name:'Nachricht'});
+    return items;
+  }
+  function renderInv() {
+    const items = invItems();
+    const sig = items.map(i => i.id).join(',');
+    const prev = new Set(lastInv.split(','));
+    invEl.innerHTML = `<span class="pp-inv-label">🎒 Inventar</span>` + items.map(i => `<button type="button" class="pp-item${lastInv && !prev.has(i.id) ? ' new' : ''}" data-id="${i.id}"><b>${ppItemIcon(i.id)}</b><span>${i.name}</span></button>`).join('');
+    lastInv = sig;
+    invEl.querySelectorAll('.pp-item').forEach(b => b.addEventListener('click', () => openItem(b.dataset.id)));
+  }
+  function openItem(id) {
+    playSound('paper');
+    if (id === 'letter') showLetter();
+    else if (id === 'notebook') showNotebook();
+    else if (id === 'stamp') showStampItem();
+    else if (id === 'note') showNote();
+    else if (id === 'disc') showDisc();
+    else if (id === 'key') g.toast('🗝️ Ein winziger, verzierter Schlüssel. Er passt sicher nicht in eine große Tür …');
+    else if (id === 'box') showBox();
+    else if (id === 'message') showMessage();
+  }
+
+  function setView(name) {
+    if (g.cleanupView) { g.cleanupView(); g.cleanupView = null; }
+    document.querySelectorAll('.pp-float').forEach(f => f.remove());
+    g.view = name; body.innerHTML = '';
+  }
+  function viewShell(title, inner) {
+    body.innerHTML = `<div class="pp-view pp-fade">
+      <div class="pp-vbar"><button type="button" class="pp-iconbtn" id="ppBack">← Zum Zimmer</button><span class="pp-vtitle">${title}</span></div>
+      <div class="pp-vbody"><div class="pp-scroll"><div class="pp-center" id="ppDesk">${inner}</div></div></div>
+    </div>`;
+    body.querySelector('#ppBack').addEventListener('click', () => { playSound('paper'); showRoom(); });
+    return body.querySelector('#ppDesk');
+  }
+  function zoomable(el) { // Schriftstücke vergrößern
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pp-btn ghost'; b.textContent = '🔍 Vergrößern'; b.style.padding = '.35rem .9rem';
+    b.addEventListener('click', () => { el.classList.toggle('zoomed'); b.textContent = el.classList.contains('zoomed') ? '🔍 Verkleinern' : '🔍 Vergrößern'; });
+    el.after(b);
+  }
+
+  // ---------- Das Zimmer ----------
+  function showRoom() {
+    setView('room');
+    const p = P();
+    const snow = Array.from({length:14}, (_, i) => `<circle r="${1.5 + (i%3)}" fill="#fff" opacity=".85"><animate attributeName="cy" values="40;250" dur="${4 + (i%5)}s" begin="-${i*.7}s" repeatCount="indefinite"/><animate attributeName="cx" values="${420 + (i*13)%150};${430 + (i*13)%150}" dur="${3 + (i%3)}s" repeatCount="indefinite"/></circle>`).join('');
+    body.innerHTML = `<div class="pp-scroll pp-roomscroll"><div class="pp-center pp-fade">
+      <svg class="pp-scene" viewBox="0 0 1000 700" aria-label="Das Weihnachtspostzimmer – tippe Gegenstände an">
+        <defs>
+          <linearGradient id="ppWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2c18"/><stop offset="1" stop-color="#2a170b"/></linearGradient>
+          <linearGradient id="ppWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4a26"/><stop offset="1" stop-color="#432612"/></linearGradient>
+          <radialGradient id="ppGlowC"><stop offset="0" stop-color="rgba(255,200,110,.5)"/><stop offset="1" stop-color="rgba(255,170,60,0)"/></radialGradient>
+          <radialGradient id="ppFire"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#ff9a3a"/><stop offset="1" stop-color="rgba(200,60,10,0)"/></radialGradient>
+          <clipPath id="ppWin"><rect x="420" y="40" width="160" height="210" rx="70"/></clipPath>
+        </defs>
+        <rect width="1000" height="700" fill="url(#ppWall)"/>
+        ${Array.from({length:12}, (_, i) => `<line x1="${i*90}" y1="0" x2="${i*90}" y2="470" stroke="rgba(0,0,0,.22)" stroke-width="3"/>`).join('')}
+        <rect x="0" y="440" width="1000" height="30" fill="#3a2010"/>
+        <!-- Fenster mit Schnee -->
+        <g aria-hidden="true"><rect x="410" y="30" width="180" height="230" rx="80" fill="#5a3418"/><g clip-path="url(#ppWin)"><rect x="420" y="40" width="160" height="210" fill="#122a4a"/>${snow}<rect x="420" y="215" width="160" height="40" fill="#e6f0f8"/></g>
+          <line x1="500" y1="40" x2="500" y2="250" stroke="#5a3418" stroke-width="6"/><line x1="420" y1="150" x2="580" y2="150" stroke="#5a3418" stroke-width="6"/></g>
+        <g class="pp-hot" data-hot="window" tabindex="0" role="button" aria-label="Fenster"><rect class="pp-hl" x="405" y="25" width="190" height="240" rx="80" fill="rgba(255,220,150,.1)" stroke="rgba(255,220,150,.6)" stroke-width="2"/><rect x="405" y="25" width="190" height="240" fill="transparent"/></g>
+        <!-- Regal links -->
+        <g class="pp-hot" data-hot="shelf" tabindex="0" role="button" aria-label="Regal">
+          <rect class="pp-hl" x="30" y="40" width="250" height="300" rx="12" fill="rgba(255,220,150,.08)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="40" y="50" width="230" height="280" fill="#3a2010" stroke="#22120a" stroke-width="4"/>
+          ${[130, 220, 310].map(y => `<rect x="40" y="${y}" width="230" height="10" fill="url(#ppWood)"/>`).join('')}
+          ${[['#7a2a1a',50],['#2a4a6a',72],['#3a5a2a',92],['#6a4a1a',116],['#4a1a3a',138],['#7a5a2a',160]].map(([c, x], i) => `<rect x="${x}" y="${66 + (i%2)*6}" width="${18 + (i%3)*3}" height="${64 - (i%2)*6}" fill="${c}"/>`).join('')}
+          ${[['#5a2a1a',50],['#2a3a5a',74],['#6a5a3a',98],['#3a2a1a',190],['#7a3a2a',214]].map(([c, x], i) => `<rect x="${x}" y="${156 + (i%2)*6}" width="${20}" height="${64 - (i%2)*6}" fill="${c}"/>`).join('')}
+          ${p.disc ? '' : `<g transform="translate(205 260)"><circle r="26" fill="#c9a65e" stroke="#5a3a12" stroke-width="3"/><circle r="17" fill="#3a2410" stroke="#c9a65e" stroke-width="2"/><text text-anchor="middle" dominant-baseline="central" font-size="10" fill="#c9a65e">A–Z</text></g>`}
+          <rect x="60" y="250" width="80" height="58" fill="#d9c9a6" stroke="#5a3a12" stroke-width="2"/><text x="100" y="283" text-anchor="middle" font-size="11" fill="#5a3a12" font-family="serif">Postbuch</text>
+        </g>
+        <!-- Wandkarte -->
+        <g class="pp-hot" data-hot="map" tabindex="0" role="button" aria-label="Wandkarte">
+          <rect class="pp-hl" x="295" y="60" width="105" height="125" rx="10" fill="rgba(255,220,150,.1)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="305" y="70" width="85" height="105" fill="#e8d7ac" stroke="#6b4626" stroke-width="3"/>
+          <path d="M315 90 Q340 80 360 100 T385 110 M318 150 Q345 130 380 160" stroke="#8a6a3a" stroke-width="2" fill="none"/>
+          <circle cx="330" cy="120" r="4" fill="#a8432a"/><circle cx="365" cy="135" r="4" fill="#a8432a"/><circle cx="350" cy="95" r="4" fill="#a8432a"/>
+          ${p.mapDone ? '<rect x="355" y="128" width="16" height="18" fill="#fdf6e4" stroke="#d4a24e" stroke-width="2"/>' : ''}
+        </g>
+        <!-- Kalender -->
+        <g class="pp-hot" data-hot="calendar" tabindex="0" role="button" aria-label="Kalender">
+          <rect class="pp-hl" x="600" y="70" width="80" height="100" rx="8" fill="rgba(255,220,150,.1)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="610" y="80" width="60" height="80" fill="#f5ecd6" stroke="#6b4626" stroke-width="2"/><rect x="610" y="80" width="60" height="18" fill="#a3241c"/>
+          <text x="640" y="93" text-anchor="middle" font-size="9" fill="#fff" font-weight="700">DEZ</text>
+          <text x="640" y="135" text-anchor="middle" font-size="26" fill="#3a2a18" font-family="serif" font-weight="700">13</text>
+          <circle cx="640" cy="127" r="17" fill="none" stroke="#c0392b" stroke-width="2"/>
+        </g>
+        <!-- Kamin mit Kranz -->
+        <g aria-hidden="true">
+          <rect x="720" y="250" width="240" height="220" fill="#6a3a24" stroke="#2a140a" stroke-width="4"/>
+          <rect x="705" y="240" width="270" height="20" fill="url(#ppWood)"/>
+          <path d="M770 470 L770 340 Q840 290 910 340 L910 470 Z" fill="#1a0c06"/>
+          <ellipse cx="840" cy="440" rx="60" ry="40" fill="url(#ppFire)"><animate attributeName="ry" values="40;46;38;44;40" dur="1.8s" repeatCount="indefinite"/></ellipse>
+          <rect x="800" y="452" width="80" height="12" rx="5" fill="#4a2a14"/>
+          <path d="M862 300 L862 330 Q862 340 852 340 L846 340" stroke="#c0392b" stroke-width="10" stroke-linecap="round" fill="none"/>
+        </g>
+        <g class="pp-hot" data-hot="fireplace" tabindex="0" role="button" aria-label="Kamin"><rect class="pp-hl" x="760" y="300" width="160" height="170" rx="10" fill="rgba(255,220,150,.08)" stroke="rgba(255,220,150,.5)" stroke-width="2"/><rect x="760" y="300" width="160" height="170" fill="transparent"/></g>
+        <g class="pp-hot" data-hot="wreath" tabindex="0" role="button" aria-label="Weihnachtskranz">
+          <rect class="pp-hl" x="785" y="120" width="110" height="110" rx="55" fill="rgba(255,220,150,.1)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <g ${p.wreath ? 'transform="rotate(-24 840 120)"' : ''}>
+            <circle cx="840" cy="175" r="40" fill="none" stroke="#2f6a3a" stroke-width="18"/>
+            ${Array.from({length:12}, (_, i) => { const a = i / 12 * Math.PI * 2; return `<circle cx="${(840 + Math.cos(a)*40).toFixed(1)}" cy="${(175 + Math.sin(a)*40).toFixed(1)}" r="5" fill="${i%3 ? '#3f8a4a' : '#c0392b'}"/>`; }).join('')}
+            <path d="M826 210 L840 222 L854 210 L848 236 L840 228 L832 236 Z" fill="#c0392b"/>
+          </g>
+          ${p.wreath ? '<rect x="822" y="160" width="36" height="28" fill="#e9dcb8" opacity=".5"/>' : ''}
+        </g>
+        <!-- Kommode -->
+        <g class="pp-hot" data-hot="kommode" tabindex="0" role="button" aria-label="Kommode">
+          <rect class="pp-hl" x="585" y="300" width="125" height="175" rx="10" fill="rgba(255,220,150,.08)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="595" y="310" width="105" height="160" fill="url(#ppWood)" stroke="#22120a" stroke-width="3"/>
+          ${[0,1,2].map(i => `<rect x="603" y="${320 + i*48}" width="89" height="40" fill="#5a3418" stroke="#22120a" stroke-width="2" ${i === 1 && p.kommode ? 'transform="translate(0 6)"' : ''}/><circle cx="647" cy="${340 + i*48}" r="4" fill="#d4a24e"/>`).join('')}
+          <rect x="638" y="372" width="18" height="12" rx="2" fill="#c99a48"/>
+        </g>
+        <!-- Briefkasten -->
+        <g class="pp-hot" data-hot="mailbox" tabindex="0" role="button" aria-label="Alter Briefkasten">
+          <rect class="pp-hl" x="295" y="250" width="110" height="170" rx="10" fill="rgba(255,220,150,.08)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="310" y="270" width="80" height="120" rx="10" fill="#b8352a" stroke="#4a120c" stroke-width="3"/>
+          <rect x="322" y="290" width="56" height="10" rx="3" fill="#2a0c06"/>
+          <path d="M330 330 Q350 316 370 330 L370 340 Q350 330 330 340 Z" fill="#f2c75c"/>
+          <rect x="345" y="390" width="10" height="30" fill="#3a2010"/>
+        </g>
+        <!-- Schreibtisch -->
+        <rect x="80" y="500" width="700" height="34" fill="url(#ppWood)" stroke="#22120a" stroke-width="3"/>
+        <rect x="100" y="534" width="660" height="140" fill="#4a2a14" stroke="#22120a" stroke-width="3"/>
+        <g class="pp-hot" data-hot="drawer" tabindex="0" role="button" aria-label="Linke Schreibtischschublade">
+          <rect class="pp-hl" x="115" y="548" width="210" height="72" rx="8" fill="rgba(255,220,150,.1)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="125" y="${p.drawer ? 562 : 556}" width="190" height="56" fill="#5a3418" stroke="#22120a" stroke-width="2"/>
+          <rect x="200" y="${p.drawer ? 584 : 578}" width="40" height="8" rx="4" fill="#d4a24e"/>
+        </g>
+        <rect x="535" y="556" width="190" height="56" fill="#5a3418" stroke="#22120a" stroke-width="2"/><rect x="610" y="578" width="40" height="8" rx="4" fill="#d4a24e"/>
+        <!-- Dinge auf dem Tisch -->
+        ${[[150,478,-8],[200,486,6],[480,484,-4],[700,480,10]].map(([x, y, r]) => `<rect x="${x}" y="${y}" width="48" height="30" fill="#efe2c4" stroke="#8a6a3a" transform="rotate(${r} ${x+24} ${y+15})"/>`).join('')}
+        <g class="pp-hot" data-hot="notebook" tabindex="0" role="button" aria-label="Altes Notizbuch">
+          <rect class="pp-hl" x="245" y="455" width="110" height="60" rx="8" fill="rgba(255,220,150,.1)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="255" y="468" width="90" height="40" rx="3" fill="#2a3a5a" stroke="#101a2a" stroke-width="2" transform="rotate(-4 300 488)"/>
+          <rect x="295" y="468" width="5" height="40" fill="#c9a65e" transform="rotate(-4 300 488)"/>
+        </g>
+        <g class="pp-hot" data-hot="letter" tabindex="0" role="button" aria-label="Der geheimnisvolle Brief">
+          <rect class="pp-hl" x="365" y="445" width="130" height="70" rx="8" fill="rgba(255,220,150,.12)" stroke="rgba(255,220,150,.7)" stroke-width="2"/>
+          <rect x="375" y="455" width="110" height="52" fill="#f5ead0" stroke="#8a6a3a" stroke-width="2"/>
+          <path d="M375 455 L430 488 L485 455" fill="none" stroke="#b9a070" stroke-width="2"/>
+          <circle cx="430" cy="488" r="${p.done ? 0 : 10}" fill="#a3241c"/>
+          <text x="400" y="502" font-size="8" fill="#3a2a18" font-family="serif" font-style="italic">An Rabsi</text>
+        </g>
+        <g class="pp-hot" data-hot="candle" tabindex="0" role="button" aria-label="Kerze">
+          <circle cx="560" cy="440" r="70" fill="url(#ppGlowC)"/>
+          <rect class="pp-hl" x="530" y="400" width="60" height="105" rx="8" fill="rgba(255,220,150,.1)" stroke="rgba(255,220,150,.6)" stroke-width="2"/>
+          <rect x="548" y="440" width="24" height="62" rx="3" fill="#f2e6c8"/>
+          <path d="M560 440 Q550 424 560 404 Q570 424 560 440 Z" fill="#ffcf6a"><animate attributeName="d" values="M560 440 Q550 424 560 404 Q570 424 560 440 Z;M560 440 Q552 422 558 402 Q571 422 560 440 Z;M560 440 Q550 424 560 404 Q570 424 560 440 Z" dur="1.6s" repeatCount="indefinite"/></path>
+        </g>
+      </svg>
+      <p class="pp-roomtip" style="font-size:.85rem;color:#d9c39a;text-align:center;max-width:38rem">${p.done ? 'Der Brief ist geöffnet. Sein Geheimnis bleibt bei dir.' : 'Untersuche das Postzimmer – tippe Gegenstände an. Gefundenes landet unten im Inventar.' + (window.matchMedia('(max-aspect-ratio: 4/5)').matches ? ' Wische zur Seite, um das ganze Zimmer zu sehen.' : '')}</p>
+    </div></div>`;
+    const rs = body.querySelector('.pp-roomscroll');
+    if (rs && rs.scrollWidth > rs.clientWidth + 4) rs.scrollLeft = g.roomScrollX != null ? g.roomScrollX : (rs.scrollWidth - rs.clientWidth) / 2;
+    if (rs) rs.addEventListener('scroll', () => { g.roomScrollX = rs.scrollLeft; }, {passive:true});
+    body.querySelectorAll('.pp-hot').forEach(h => {
+      const open = () => { h.classList.add('tap'); setTimeout(() => h.classList.remove('tap'), 300); playSound('paper'); hot(h.dataset.hot); };
+      h.addEventListener('click', open);
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+  }
+  function hot(k) {
+    const p = P();
+    if (k === 'letter') showLetter();
+    else if (k === 'notebook') showNotebook();
+    else if (k === 'drawer') showDrawer();
+    else if (k === 'map') showMap();
+    else if (k === 'wreath') showWreath();
+    else if (k === 'shelf') showShelf();
+    else if (k === 'calendar') showCalendar();
+    else if (k === 'kommode') showKommode();
+    else if (k === 'mailbox') showMailbox();
+    else if (k === 'window') g.toast('Draußen fällt leise Schnee. Auf der Fensterbank liegt ein vergessener Fäustling – nichts Besonderes.');
+    else if (k === 'fireplace') g.toast('Das Feuer knistert gemütlich. Am Kaminsims hängt ein leerer roter Strumpf.');
+    else if (k === 'candle') g.toast(p.boxOpen ? 'Die Kerze brennt ruhig und warm … Vielleicht ist ihre Wärme genau das, was du brauchst.' : 'Eine ruhig brennende Kerze. Ihr Wachs riecht nach Zimt.');
+  }
+
+  // ---------- Der Brief ----------
+  function showLetter() {
+    setView('letter');
+    const p = P();
+    const desk = viewShell('Der geheimnisvolle Brief', `
+      <div class="pp-letter" id="ppLetter">
+        <svg viewBox="0 0 520 336" style="width:100%;height:100%" aria-label="Briefumschlag">
+          <rect x="6" y="6" width="508" height="324" rx="6" fill="#f3e6c6" stroke="#8a6a3a" stroke-width="3"/>
+          <path d="M6 6 L260 190 L514 6" fill="#eadab4" stroke="#b9a070" stroke-width="2"/>
+          <text x="60" y="270" font-family="Playfair Display, serif" font-style="italic" font-size="30" fill="#3a2a18">An Rabsi</text>
+          <text x="60" y="300" font-family="Nunito, sans-serif" font-size="14" fill="#8a6a3a">Absender: — unbekannt —</text>
+          <rect x="420" y="220" width="70" height="86" fill="#fdf6e4" stroke="#c9b38a" stroke-dasharray="4 3"/>
+          <text x="455" y="268" text-anchor="middle" font-size="11" fill="#8a6a3a">keine Marke</text>
+          <g class="pp-seal${p.done ? ' melting' : ''}" id="ppSeal" transform="translate(260 190)">
+            <circle r="46" fill="#a3241c"/><circle r="40" fill="#b8352a" stroke="#7a1810" stroke-width="2"/>
+            <g transform="translate(-30 -30) scale(.6)">${ppSignSvg(2, 100, '#5a0e06').replace(/<svg[^>]*>|<\/svg>/g, '')}</g>
+          </g>
+        </svg>
+      </div>
+      <div class="pp-row" id="ppLetterActions"></div>
+      <p class="pp-feedback" id="ppLetterFb"></p>`);
+    const actions = desk.querySelector('#ppLetterActions'), fb = desk.querySelector('#ppLetterFb');
+    if (p.done) { revealLetter(desk, true); return; }
+    actions.innerHTML = `<button type="button" class="pp-btn" id="ppSealLook">🔍 Siegel untersuchen</button><button type="button" class="pp-btn ghost" id="ppOpenTry">Brief öffnen</button>`;
+    desk.querySelector('#ppOpenTry').addEventListener('click', () => { playSound('locked'); fb.textContent = 'Das Wachssiegel hält den Umschlag fest verschlossen. Mit Gewalt würde der Brief zerreißen.'; });
+    desk.querySelector('#ppSealLook').addEventListener('click', () => showSealCompare(desk));
+    if (p.boxOpen) {
+      // Kerze an das Siegel halten
+      fb.className = 'pp-feedback ok';
+      fb.textContent = g.coarse ? 'Zieh die Kerze mit dem Finger an das Wachssiegel.' : 'Zieh die Kerze mit der Maus an das Wachssiegel.';
+      const wrap = desk.querySelector('#ppLetter');
+      const candle = document.createElement('div');
+      candle.className = 'pp-candle';
+      candle.style.cssText = 'right:-6px;bottom:-10px;position:absolute';
+      candle.innerHTML = `<svg viewBox="0 0 44 110" width="44" height="110"><circle cx="22" cy="18" r="20" fill="rgba(255,190,90,.35)"/><path d="M22 34 Q12 20 22 2 Q32 20 22 34 Z" fill="#ffcf6a"/><rect x="12" y="34" width="20" height="70" rx="3" fill="#f2e6c8" stroke="#c9b38a"/></svg>`;
+      wrap.appendChild(candle);
+      let drag = null, warm = 0, warmTimer = 0;
+      const seal = desk.querySelector('#ppSeal');
+      const sealCenter = () => { const r = seal.getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; };
+      candle.addEventListener('pointerdown', e => { e.preventDefault(); const r = candle.getBoundingClientRect(); drag = {dx:e.clientX - r.left, dy:e.clientY - r.top}; window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); });
+      const move = e => {
+        if (!drag) return;
+        const wr = wrap.getBoundingClientRect();
+        candle.style.left = (e.clientX - wr.left - drag.dx) + 'px'; candle.style.top = (e.clientY - wr.top - drag.dy) + 'px'; candle.style.right = 'auto'; candle.style.bottom = 'auto';
+        const cr = candle.getBoundingClientRect(), [sx, sy] = sealCenter();
+        const near = Math.hypot(cr.left + cr.width/2 - sx, cr.top + 10 - sy) < Math.max(60, wr.width * .14);
+        if (near && !warmTimer) warmTimer = setInterval(() => {
+          warm += 1; seal.style.filter = `brightness(${1 + warm * .08}) blur(${warm * .15}px)`;
+          if (warm % 3 === 0) playSound('fizzSoft');
+          if (warm >= 10) { clearInterval(warmTimer); warmTimer = 0; drag = null; candle.remove(); finish(); }
+        }, 160);
+        if (!near && warmTimer) { clearInterval(warmTimer); warmTimer = 0; }
+      };
+      const up = () => { drag = null; window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); if (warmTimer && warm < 10) { clearInterval(warmTimer); warmTimer = 0; } };
+      g.cleanupView = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); clearInterval(warmTimer); };
+      const finish = () => {
+        seal.classList.add('melting'); actions.innerHTML = ''; fb.textContent = '';
+        playSound('unlock');
+        day13Progress.done = true; saveDay13Progress();
+        g.later(() => revealLetter(desk, false), 1700);
+      };
+    }
+  }
+  function showSealCompare(desk) {
+    const p = P();
+    const ov = document.createElement('div');
+    ov.className = 'pp-overlay pp-fade';
+    ov.innerHTML = `<div class="pp-paper" style="text-align:center">
+      <h4>Das Wachssiegel</h4>
+      <div style="display:inline-block;background:#b8352a;border-radius:50%;padding:.6rem;box-shadow:inset 0 0 0 3px #7a1810">${ppSignSvg(2, 110, '#5a0e06')}</div>
+      <p style="font-size:.92rem;margin-top:.4rem">Bei genauem Hinsehen besteht das Siegel aus mehreren kleinen Zeichen: einem <b>Posthorn</b> und einem kleinen <b>Zweig</b> darüber.</p>
+      ${p.sealId ? `<p style="margin-top:.5rem"><b>Bestimmt:</b> ${PP_SIGNS[2].name} – ${PP_SIGNS[2].meaning}</p>`
+        : p.nb ? `<p style="margin-top:.5rem;font-size:.92rem">Welches Postzeichen aus dem Notizbuch entspricht dem Siegel?</p><div class="pp-signs">${PP_SIGNS.map((s, i) => `<button type="button" class="pp-sign pick" data-i="${i}">${ppSignSvg(i, 54)}${s.name}</button>`).join('')}</div><p class="pp-feedback" id="ppCmpFb"></p>`
+        : '<p style="margin-top:.5rem;font-size:.92rem;color:#8a4a20">Du kannst das Zeichen noch nicht zuordnen. Vielleicht gibt es hier irgendwo eine Übersicht über Postzeichen?</p>'}
+      <button type="button" class="pp-btn" data-close style="margin-top:.7rem">Schließen</button></div>`;
+    ov.addEventListener('click', e => {
+      if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); return; }
+      const b = e.target.closest('.pp-sign.pick'); if (!b) return;
+      const i = Number(b.dataset.i), fbx = ov.querySelector('#ppCmpFb');
+      if (i === 2) {
+        b.classList.add('right'); set('sealId'); playSound('unlock');
+        fbx.className = 'pp-feedback ok'; fbx.innerHTML = `✓ ${PP_SIGNS[2].meaning}`;
+      } else { playSound('starWrong'); fbx.className = 'pp-feedback'; fbx.textContent = `„${PP_SIGNS[i].name}“ sieht anders aus – vergleiche die kleinen Zeichen genau.`; }
+    });
+    body.querySelector('.pp-vbody').appendChild(ov);
+  }
+  function revealLetter(desk, replay) {
+    const wrap = desk.querySelector('#ppLetter'); if (wrap) wrap.style.display = 'none';
+    const paper = document.createElement('div');
+    paper.className = 'pp-paper pp-unfold';
+    paper.style.maxWidth = '34rem';
+    paper.innerHTML = `<div style="text-align:center;font-size:1.6rem">✉️</div><p class="pp-text" style="margin-top:.5rem;color:#3a2a18;text-align:center">„${PP_FINAL}“</p><p style="text-align:right;margin-top:.8rem;font-family:'Playfair Display',serif;font-style:italic;color:#8a6a3a">– ohne Unterschrift –</p>`;
+    desk.appendChild(paper);
+    zoomable(paper);
+    if (!replay) {
+      playSound('finale');
+      const btnRow = document.createElement('div'); btnRow.className = 'pp-row';
+      btnRow.innerHTML = '<button type="button" class="pp-btn" id="ppDone">Zurück zum Türchen</button>';
+      desk.appendChild(btnRow);
+      btnRow.querySelector('#ppDone').addEventListener('click', closePostGame);
+      if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Brief geöffnet');
+    }
+  }
+
+  // ---------- Notizbuch ----------
+  function showNotebook() {
+    setView('notebook');
+    const desk = viewShell('Das alte Notizbuch', `
+      <div class="pp-paper" id="ppNb"><h4>„Zeichen der Weihnachtspost“</h4>
+        <p style="font-size:.9rem">Eine sorgfältige Sammlung von Postzeichen – jedes mit seiner Bedeutung:</p>
+        <div class="pp-signs">${PP_SIGNS.map((s, i) => `<div class="pp-sign">${ppSignSvg(i, 54)}<span>${s.name}</span><span style="font-weight:400;font-size:.72rem">${s.meaning.replace(/<[^>]+>/g, '')}</span></div>`).join('')}</div>
+      </div>`);
+    zoomable(desk.querySelector('#ppNb'));
+    if (!P().nb) { set('nb'); g.toast('📓 Das Notizbuch liegt jetzt in deinem Inventar.'); }
+  }
+
+  // ---------- Schreibtischschublade & Briefmarken ----------
+  function showDrawer() {
+    setView('drawer');
+    const p = P();
+    if (!p.sealId) {
+      const desk = viewShell('Die linke Schublade', `<div class="pp-paper"><h4>Verschlossen</h4>Die Schublade klemmt. Auf dem Messingschild ist ein Postzeichen eingraviert – aber welches Fach ist das? Darunter steht klein: <i>„Nur für Sonderpost des Weihnachtsamts.“</i></div>`);
+      playSound('locked');
+      return;
+    }
+    const desk = viewShell('Das Briefmarkenfach', `
+      <p style="font-size:.9rem;color:#d9c39a;text-align:center">Die Schublade gleitet auf. Darin liegen alte Briefmarken.</p>
+      <div class="pp-stamps">${PP_STAMPS.map(s => `<button type="button" class="pp-stamp${s.special ? ' special' : ''}${s.special && p.stamp ? ' taken' : ''}" data-id="${s.id}">${ppMotifSvg(s.motif)}<span>${s.label}</span></button>`).join('')}</div>
+      <p class="pp-feedback" id="ppStampFb"></p>`);
+    if (!p.drawer) { set('drawer'); playSound('drawer'); }
+    const fb = desk.querySelector('#ppStampFb');
+    desk.querySelectorAll('.pp-stamp').forEach(b => b.addEventListener('click', () => {
+      const s = PP_STAMPS.find(x => x.id === b.dataset.id);
+      if (s.special) {
+        if (P().stamp) { fb.textContent = 'Diese Marke hast du schon eingesteckt.'; return; }
+        set('stamp'); b.classList.add('taken'); playSound('pickup');
+        fb.className = 'pp-feedback ok'; fb.textContent = '🎟️ Eine besondere Marke mit Goldrand und einer Windmühle – sie ist jetzt in deinem Inventar.';
+      } else { playSound('tick'); fb.className = 'pp-feedback'; fb.textContent = `${s.label} – eine gewöhnliche Weihnachtsbriefmarke.`; }
+    }));
+  }
+  function showStampItem() {
+    const ov = document.createElement('div'); ov.className = 'pp-overlay pp-fade';
+    ov.innerHTML = `<div class="pp-paper" style="text-align:center;max-width:22rem"><h4>Die besondere Briefmarke</h4><div class="pp-stamp special" style="width:9rem;margin:0 auto">${ppMotifSvg('mill')}<span>Windmühle mit Goldrand</span></div><p style="font-size:.9rem;margin-top:.6rem">Auf der Rückseite steht winzig: <i>„Ich gehöre an meinen Ort.“</i></p><button type="button" class="pp-btn" data-close style="margin-top:.6rem">Schließen</button></div>`;
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) ov.remove(); });
+    body.appendChild(ov);
+  }
+
+  // ---------- Wandkarte ----------
+  function showMap() {
+    setView('map');
+    const p = P();
+    const desk = viewShell('Die Wandkarte', `
+      <svg class="pp-map" id="ppMapSvg" viewBox="0 0 420 280" aria-label="Karte der Umgebung">
+        <rect x="4" y="4" width="412" height="272" rx="6" fill="#ead9b0" stroke="#6b4626" stroke-width="4"/>
+        <path d="M20 240 Q120 200 200 230 T400 210" stroke="#7fb0d0" stroke-width="10" fill="none" opacity=".6"/>
+        <path d="M30 60 Q140 40 220 70 T400 50" stroke="#c9a66e" stroke-width="3" stroke-dasharray="6 5" fill="none"/>
+        <text x="210" y="26" text-anchor="middle" font-family="Playfair Display, serif" font-style="italic" font-size="15" fill="#5a3a12">Postbezirk Winterland</text>
+        ${PP_PLACES.map(pl => `<g class="pp-spot" data-id="${pl.id}"><circle cx="${pl.x}" cy="${pl.y}" r="28" fill="rgba(255,255,255,.35)" stroke="#a8762a" stroke-width="1.5" stroke-dasharray="3 3"/><g transform="translate(${pl.x - 22} ${pl.y - 22}) scale(.44)">${ppMotifSvg(pl.motif).replace(/<svg[^>]*>|<\/svg>/g, '')}</g><text x="${pl.x}" y="${pl.y + 40}" text-anchor="middle" font-size="11" font-weight="700" fill="#3a2a18">${pl.name}</text></g>`).join('')}
+        <g id="ppMapReveal" style="${p.mapDone ? '' : 'display:none'}">
+          <g transform="translate(228 172)"><rect width="26" height="30" fill="#fdf6e4" stroke="#d4a24e" stroke-width="2"/><g transform="translate(1 3) scale(.24)">${ppMotifSvg('mill').replace(/<svg[^>]*>|<\/svg>/g, '')}</g></g>
+          <text x="240" y="252" text-anchor="middle" font-size="12" font-weight="800" fill="#a3241c">Mühlental · 2412</text>
+          <text x="240" y="268" text-anchor="middle" font-size="11" font-style="italic" fill="#a3241c">„Sieh hinter den Kranz.“</text>
+        </g>
+      </svg>
+      <div id="ppMapTray" class="pp-row"></div>
+      <p class="pp-feedback" id="ppMapFb">${p.mapDone ? '' : p.stamp ? (g.coarse ? 'Zieh die Briefmarke mit dem Finger an die richtige Stelle der Karte.' : 'Zieh die Briefmarke mit der Maus an die richtige Stelle der Karte.') : 'Auf der Karte sind kleine Bilder der Orte gezeichnet. An jedem Ort ist ein leerer Rahmen …'}</p>`);
+    if (p.mapDone || !p.stamp) return;
+    const tray = desk.querySelector('#ppMapTray'), svg = desk.querySelector('#ppMapSvg'), fb = desk.querySelector('#ppMapFb');
+    tray.innerHTML = `<div class="pp-stamp special" id="ppDragStamp" style="width:5.4rem;cursor:grab">${ppMotifSvg('mill')}<span>Windmühle</span></div>`;
+    const stampEl = tray.querySelector('#ppDragStamp');
+    stampEl.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const fl = document.createElement('div'); fl.className = 'pp-float'; fl.innerHTML = `<div class="pp-stamp special">${ppMotifSvg('mill')}</div>`;
+      document.body.appendChild(fl); stampEl.style.opacity = '.3'; playSound('pickup');
+      const mv = ev => { fl.style.left = ev.clientX + 'px'; fl.style.top = ev.clientY + 'px'; };
+      mv(e);
+      const up = ev => {
+        window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+        fl.remove(); stampEl.style.opacity = '';
+        const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const m = svg.getScreenCTM(); if (!m) return;
+        const q = pt.matrixTransform(m.inverse());
+        const spot = PP_PLACES.find(pl => Math.hypot(pl.x - q.x, pl.y - q.y) < 36);
+        if (!spot) { fb.textContent = 'Leg die Marke direkt auf einen der Orte.'; return; }
+        if (spot.id === 'mill') {
+          set('mapDone'); playSound('unlock');
+          tray.innerHTML = ''; svg.querySelector('#ppMapReveal').style.display = ''; svg.classList.add('pp-glow');
+          fb.className = 'pp-feedback ok'; fb.innerHTML = '✨ Die Marke passt genau in den Rahmen bei Mühlental! Darunter erscheint eine Schrift: <b>„Mühlental · 2412 – Sieh hinter den Kranz.“</b>';
+        } else { playSound('starWrong'); fb.className = 'pp-feedback'; fb.textContent = `In ${spot.name} passt das Motiv der Marke nicht.`; }
+      };
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+    });
+  }
+
+  // ---------- Kranz ----------
+  function showWreath() {
+    const p = P();
+    if (p.wreath) { g.toast('Hinter dem Kranz ist nur noch der helle Fleck, wo die Notiz klemmte.'); return; }
+    if (!p.mapDone) { g.toast('Ein hübscher Kranz aus Tannengrün mit roten Beeren. Er hängt etwas schief …'); return; }
+    set('wreath'); playSound('drawer');
+    showRoom();
+    g.later(() => { g.toast('📜 Hinter dem Kranz klemmen mehrere <b>zerrissene Papierstücke</b> – sie sind jetzt in deinem Inventar.', 4200); playSound('paper'); }, 300);
+  }
+
+  // ---------- Zerrissene Notiz (Puzzle) ----------
+  const NOTE_LINES = ['Wenn du dies liest,', 'bist du auf der richtigen Spur.', 'Die letzte Zeile habe ich verschlüsselt –', 'nur wer die Scheibe kennt, kann sie lesen:', PP_CIPHER];
+  function noteSvgFull() {
+    return `<svg viewBox="0 0 300 200" xmlns="http://www.w3.org/2000/svg"><rect width="300" height="200" fill="#f3e6c6"/>${Array.from({length:9}, (_, i) => `<line x1="10" y1="${30 + i*20}" x2="290" y2="${30 + i*20}" stroke="rgba(120,150,190,.35)"/>`).join('')}
+      ${NOTE_LINES.map((l, i) => `<text x="${i === 4 ? 150 : 16}" y="${36 + i*30}" ${i === 4 ? 'text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="12"' : 'font-family="Playfair Display, serif" font-style="italic" font-size="15"'} fill="#3a2a18">${l}</text>`).join('')}</svg>`;
+  }
+  function showNote() {
+    setView('note');
+    const p = P();
+    if (p.noteDone) {
+      const desk = viewShell('Die zusammengesetzte Notiz', `<div class="pp-paper" id="ppNoteP"><h4>📜 Die Notiz</h4>${NOTE_LINES.slice(0, 4).map(l => `<i>${l}</i>`).join('<br>')}<div class="pp-code" style="margin-top:.6rem">${PP_CIPHER}</div>${P().decoded ? `<div class="pp-code decoded" style="margin-top:.4rem">${ppRot(PP_CIPHER, PP_SHIFT)}</div>` : ''}</div>${P().disc && !P().decoded ? '<button type="button" class="pp-btn" id="ppToDisc">🧭 Mit der Chiffrierscheibe entschlüsseln</button>' : ''}`);
+      zoomable(desk.querySelector('#ppNoteP'));
+      const td = desk.querySelector('#ppToDisc'); if (td) td.addEventListener('click', showDisc);
+      return;
+    }
+    const desk = viewShell('Die zerrissene Notiz', `
+      <p style="font-size:.9rem;color:#d9c39a;text-align:center">${g.coarse ? 'Zieh die Papierstücke mit dem Finger in den Rahmen.' : 'Zieh die Papierstücke mit der Maus in den Rahmen.'} Jedes Stück hat seinen festen Platz.</p>
+      <div class="pp-jig" id="ppJig"><div class="pp-frame"></div></div>
+      <p class="pp-feedback" id="ppJigFb"></p>`);
+    const jig = desk.querySelector('#ppJig'), fb = desk.querySelector('#ppJigFb');
+    // 3 × 2 Stücke; Rahmen hat dasselbe Seitenverhältnis wie die Notiz (3:2) → keine Verzerrung
+    const COLS = 3, ROWS = 2, FX = 4, FY = 4, FW = 62, FH = 62 * 1.1 / 1.5; // Angaben in % der Fläche (Fläche 1.1 : 1)
+    const pw = FW / COLS, ph = FH / ROWS;
+    const inner = noteSvgFull().replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+    const startPos = [[40,56],[76,53],[6,54],[52,78],[78,77],[20,77]];
+    const pieces = [];
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const idx = r * COLS + c;
+      const el = document.createElement('div');
+      el.className = 'pp-piece';
+      el.style.width = pw + '%'; el.style.height = ph + '%';
+      const [sx, sy] = startPos[idx];
+      el.style.left = sx + '%'; el.style.top = sy + '%';
+      el.style.transform = `rotate(${idx % 2 ? 6 : -5}deg)`;
+      // gerissene Kanten an den Innenseiten
+      const L = c > 0, R = c < COLS - 1, T = r > 0, B = r < ROWS - 1;
+      const z = (n, a) => Array.from({length:n}, (_, i) => (i % 2 ? a : 0));
+      const pts = [];
+      z(6, 3).forEach((d, i) => pts.push(`${i*20}% ${T ? d : 0}%`));
+      z(6, 3).forEach((d, i) => pts.push(`${R ? 100 - d : 100}% ${i*20}%`));
+      z(6, 3).forEach((d, i) => pts.push(`${100 - i*20}% ${B ? 100 - d : 100}%`));
+      z(6, 3).forEach((d, i) => pts.push(`${L ? d : 0}% ${100 - i*20}%`));
+      el.style.clipPath = `polygon(${pts.join(',')})`;
+      el.innerHTML = `<svg viewBox="${c*100} ${r*100} 100 100" preserveAspectRatio="none">${inner}</svg>`;
+      el.dataset.tx = FX + c * pw; el.dataset.ty = FY + r * ph;
+      jig.appendChild(el);
+      pieces.push(el);
+    }
+    let placed = 0;
+    pieces.forEach(el => {
+      el.addEventListener('pointerdown', e => {
+        if (el.classList.contains('placed')) return;
+        e.preventDefault();
+        const jr = jig.getBoundingClientRect(), er = el.getBoundingClientRect();
+        const off = {x:e.clientX - er.left, y:e.clientY - er.top};
+        el.classList.add('drag'); el.style.transform = 'rotate(0deg) scale(1.04)'; jig.appendChild(el); playSound('paper');
+        const mv = ev => { el.style.left = ((ev.clientX - jr.left - off.x) / jr.width * 100) + '%'; el.style.top = ((ev.clientY - jr.top - off.y) / jr.height * 100) + '%'; };
+        const up = () => {
+          window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+          el.classList.remove('drag');
+          const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+          if (Math.hypot(x - Number(el.dataset.tx), (y - Number(el.dataset.ty)) / 1.1) < 6) {
+            el.style.left = el.dataset.tx + '%'; el.style.top = el.dataset.ty + '%'; el.style.transform = 'none';
+            el.classList.add('placed'); placed++; playSound('placePiece');
+            if (placed === pieces.length) {
+              set('noteDone'); playSound('unlock'); jig.classList.add('pp-glow');
+              fb.className = 'pp-feedback ok'; fb.innerHTML = '✨ Die Notiz ist wieder vollständig! Die letzte Zeile ist allerdings verschlüsselt …';
+              g.later(showNote, 2200);
+            }
+          } else el.style.transform = 'rotate(-3deg)';
+        };
+        window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      });
+    });
+    g.shapesDbg = pieces;
+  }
+
+  // ---------- Regal & Kalender ----------
+  function showShelf() {
+    const p = P();
+    if (!p.disc) {
+      set('disc'); playSound('pickup');
+      showRoom();
+      g.later(() => g.toast('🧭 Zwischen den Büchern steht eine alte <b>Chiffrierscheibe</b> aus Messing – sie ist jetzt in deinem Inventar.', 4200), 200);
+    } else g.toast('Alte Postbücher, Formulare und ein Verzeichnis aller Postämter von 1923. Spannend – aber nicht hilfreich.');
+  }
+  function showCalendar() {
+    const ov = document.createElement('div'); ov.className = 'pp-overlay pp-fade';
+    ov.innerHTML = `<div class="pp-paper" style="text-align:center;max-width:22rem"><h4>Der Wandkalender</h4>
+      <div style="font-size:3rem;font-family:'Playfair Display',serif;font-weight:700;color:#3a2a18;border:3px solid #c0392b;border-radius:50%;width:5rem;height:5rem;display:flex;align-items:center;justify-content:center;margin:.3rem auto">13</div>
+      <p>Dezember. Der heutige Tag ist rot eingekreist. Darunter steht mit Bleistift:</p><p style="margin-top:.3rem"><i>„Für die Scheibe: Verschiebe um den heutigen Tag.“</i></p>
+      <button type="button" class="pp-btn" data-close style="margin-top:.6rem">Schließen</button></div>`;
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) ov.remove(); });
+    body.appendChild(ov);
+  }
+
+  // ---------- Chiffrierscheibe ----------
+  function showDisc() {
+    setView('disc');
+    const p = P();
+    const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', STEP = 360 / 26;
+    const desk = viewShell('Die Chiffrierscheibe', `
+      <svg class="pp-disc" id="ppDisc" viewBox="-124 -124 248 248" aria-label="Chiffrierscheibe drehen"></svg>
+      <div class="pp-row"><button type="button" class="pp-btn ghost" id="ppRotL">◀</button><span id="ppShift" style="min-width:8rem;text-align:center">Verschiebung: 0</span><button type="button" class="pp-btn ghost" id="ppRotR">▶</button></div>
+      <div class="pp-paper" style="max-width:34rem">
+        ${p.noteDone ? `<h4>Die verschlüsselte Zeile</h4><div class="pp-code">${PP_CIPHER}</div><div class="pp-code" id="ppPlain" style="margin-top:.4rem;color:#8a5a20"></div>` : '<h4>Eine Chiffrierscheibe</h4>Außen die normale Schrift, innen die Geheimschrift. Noch hast du keinen verschlüsselten Text, den du damit lesen könntest.'}
+      </div>
+      <p class="pp-feedback" id="ppDiscFb"></p>`);
+    const svg = desk.querySelector('#ppDisc');
+    let rot = p.decoded ? PP_SHIFT : 0, drag = null;
+    const lp = (i, r) => { const a = (i * STEP - 90) * Math.PI / 180; return [Math.cos(a) * r, Math.sin(a) * r]; };
+    let outer = '', inner = '';
+    for (let i = 0; i < 26; i++) {
+      const [x, y] = lp(i, 103), [x2, y2] = lp(i, 76);
+      outer += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="13" font-weight="700" fill="#2b1a08" font-family="Playfair Display, serif" transform="rotate(${i*STEP} ${x.toFixed(1)} ${y.toFixed(1)})">${A[i]}</text>`;
+      inner += `<text x="${x2.toFixed(1)}" y="${y2.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="700" fill="#f3d58f" font-family="Courier New, monospace" transform="rotate(${i*STEP} ${x2.toFixed(1)} ${y2.toFixed(1)})">${A[i]}</text>`;
+    }
+    svg.innerHTML = `<circle r="120" fill="#e9d29a" stroke="#6e4a18" stroke-width="3"/><circle r="90" fill="#6e4a18"/>${outer}<g id="ppInnerD"><circle r="88" fill="#2a1806" stroke="#c99a48" stroke-width="2"/>${inner}<circle r="22" fill="#3a2410" stroke="#c99a48" stroke-width="2"/><path d="M0 -58 L6 -40 L-6 -40 Z" fill="#c99a48"/></g>`;
+    const innerG = svg.querySelector('#ppInnerD'), shiftEl = desk.querySelector('#ppShift'), plainEl = desk.querySelector('#ppPlain'), fb = desk.querySelector('#ppDiscFb');
+    const cur = () => ((Math.round(rot) % 26) + 26) % 26;
+    function apply(snap = true) {
+      if (snap) rot = Math.round(rot);
+      innerG.setAttribute('transform', `rotate(${(-rot * STEP).toFixed(2)})`);
+      const k = cur();
+      shiftEl.textContent = `Verschiebung: ${k}`;
+      if (plainEl) plainEl.textContent = ppRot(PP_CIPHER, -k);
+      if (p.noteDone && k === PP_SHIFT && !P().decoded) {
+        set('decoded'); playSound('unlock');
+        plainEl.classList.add('decoded'); svg.classList.add('pp-glow');
+        fb.className = 'pp-feedback ok'; fb.innerHTML = '✨ Die Zeile ergibt Sinn: <b>„DIE KOMMODE KENNT DIE ZAHL DER MÜHLE“</b>';
+      }
+      if (P().decoded && plainEl) plainEl.classList.add('decoded');
+    }
+    desk.querySelector('#ppRotL').addEventListener('click', () => { rot += 1; playSound('gear', 30); apply(); });
+    desk.querySelector('#ppRotR').addEventListener('click', () => { rot -= 1; playSound('gear', 30); apply(); });
+    const ang = e => { const r = svg.getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height/2), e.clientX - (r.left + r.width/2)) * 180 / Math.PI; };
+    svg.addEventListener('pointerdown', e => { e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (_) {} drag = {a:ang(e)}; });
+    svg.addEventListener('pointermove', e => { if (!drag) return; let d = ang(e) - drag.a; if (d > 180) d -= 360; if (d < -180) d += 360; drag.a = ang(e); const before = cur(); rot -= d / STEP; apply(false); if (cur() !== before) playSound('gear', 30); });
+    const end = () => { if (!drag) return; drag = null; apply(); };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    apply();
+  }
+
+  // ---------- Kommode ----------
+  function showKommode() {
+    setView('kommode');
+    const p = P();
+    const desk = viewShell('Die alte Kommode', `
+      <div class="pp-paper" style="text-align:center"><h4>Die mittlere Schublade</h4>${p.kommode ? 'Die Schublade steht offen. Sie ist jetzt leer.' : 'Sie hat keinen normalen Griff, nur ein kleines Zahlenschloss aus Messing mit vier Rädchen.'}</div>
+      <div class="pp-dials" id="ppDials"></div>`);
+    if (p.kommode) { desk.querySelector('#ppDials').remove(); return; }
+    const vals = [0, 0, 0, 0], dials = desk.querySelector('#ppDials');
+    vals.forEach((_, i) => {
+      const d = document.createElement('div'); d.className = 'pp-dial';
+      d.innerHTML = `<button type="button" aria-label="Ziffer ${i+1} erhöhen">▲</button><div class="pp-num">0</div><button type="button" aria-label="Ziffer ${i+1} verringern">▼</button>`;
+      const [up, num, down] = d.children;
+      const setV = dv => { vals[i] = (vals[i] + dv + 10) % 10; num.textContent = vals[i]; playSound('gear', 30); };
+      up.addEventListener('click', () => setV(1)); down.addEventListener('click', () => setV(-1));
+      let y0 = null, acc = 0;
+      num.addEventListener('pointerdown', e => { e.preventDefault(); y0 = e.clientY; acc = 0; try { num.setPointerCapture(e.pointerId); } catch (_) {} });
+      num.addEventListener('pointermove', e => { if (y0 === null) return; acc += e.clientY - y0; y0 = e.clientY; while (acc <= -24) { acc += 24; setV(1); } while (acc >= 24) { acc -= 24; setV(-1); } });
+      num.addEventListener('pointerup', () => { y0 = null; }); num.addEventListener('pointercancel', () => { y0 = null; });
+      num.addEventListener('wheel', e => { e.preventDefault(); setV(e.deltaY < 0 ? 1 : -1); }, {passive:false});
+      dials.appendChild(d);
+    });
+    const wrap = document.createElement('div'); wrap.className = 'pp-row'; wrap.style.flexDirection = 'column';
+    wrap.innerHTML = '<button type="button" class="pp-btn">Schublade öffnen</button><p class="pp-feedback"></p>';
+    desk.appendChild(wrap);
+    const btn = wrap.querySelector('button'), fb = wrap.querySelector('.pp-feedback');
+    btn.addEventListener('click', () => {
+      if (vals.every((v, i) => v === PP_CODE[i])) {
+        btn.disabled = true; dials.classList.add('pp-glow'); playSound('unlock');
+        g.later(() => { set('kommode'); playSound('drawer'); fb.className = 'pp-feedback ok'; fb.innerHTML = '✨ Klick! Die Schublade gleitet auf. Darin liegt ein winziger, verzierter <b>Schlüssel</b> – er ist jetzt in deinem Inventar.'; }, 700);
+        return;
+      }
+      playSound('locked'); fb.className = 'pp-feedback'; fb.textContent = 'Das Schloss rührt sich nicht.';
+      btn.disabled = true; g.later(() => { btn.disabled = false; }, 1600);
+    });
+  }
+
+  // ---------- Briefkasten & Schatulle ----------
+  function showMailbox() {
+    setView('mailbox');
+    const p = P();
+    const desk = viewShell('Der alte Briefkasten', `
+      <div class="pp-paper"><h4>Im Briefkasten</h4>Hinter der Klappe liegen ein paar vergilbte Postkarten: <i>„Frohe Weihnachten aus dem Norden!“</i>, <i>„Viele Grüße vom Burgberg“</i> … Nichts davon ist an dich gerichtet.
+        ${p.box ? '<p style="margin-top:.5rem">Ganz unten war die kleine Schatulle, die du schon eingesteckt hast.</p>' : '<p style="margin-top:.5rem">Ganz unten, unter den Karten, ertastest du etwas Hartes …</p>'}</div>
+      ${p.box ? '' : '<button type="button" class="pp-btn" id="ppTakeBox">🎁 Hervorholen</button>'}`);
+    const tb = desk.querySelector('#ppTakeBox');
+    if (tb) tb.addEventListener('click', () => { set('box'); playSound('pickup'); tb.remove(); g.toast('🎁 Eine kleine, unscheinbare <b>Schatulle</b> mit einem winzigen Schlüsselloch – sie ist jetzt in deinem Inventar.', 4200); });
+  }
+  function showBox() {
+    setView('box');
+    const p = P();
+    const desk = viewShell('Die kleine Schatulle', `
+      <svg viewBox="0 0 300 180" style="width:min(80vw,380px);height:auto" aria-hidden="true">
+        <rect x="50" y="80" width="200" height="90" rx="8" fill="#6b3a1e" stroke="#2a1406" stroke-width="4"/>
+        <g id="ppBoxLid" style="transition:transform 1s cubic-bezier(.2,.8,.2,1);transform-origin:50px 82px"><path d="M50 84 Q150 30 250 84 Z" fill="#7a4626" stroke="#2a1406" stroke-width="4"/></g>
+        <rect x="136" y="100" width="28" height="30" rx="4" fill="#d4a24e"/><circle cx="150" cy="112" r="4" fill="#2a1406"/><rect x="148" y="112" width="4" height="10" fill="#2a1406"/>
+      </svg>
+      <div class="pp-row" id="ppBoxAct"></div><p class="pp-feedback" id="ppBoxFb"></p>`);
+    const act = desk.querySelector('#ppBoxAct'), fb = desk.querySelector('#ppBoxFb');
+    if (p.kommode) {
+      act.innerHTML = '<button type="button" class="pp-btn">🗝️ Schlüssel benutzen</button>';
+      act.querySelector('button').addEventListener('click', () => {
+        act.innerHTML = ''; playSound('unlock');
+        desk.querySelector('#ppBoxLid').style.transform = 'rotate(-38deg)';
+        g.later(() => { set('boxOpen'); showMessage(); }, 1100);
+      });
+    } else { act.innerHTML = '<button type="button" class="pp-btn ghost">Öffnen</button>'; act.querySelector('button').addEventListener('click', () => { playSound('locked'); fb.textContent = 'Verschlossen. Das Schlüsselloch ist winzig – dafür braucht es einen ganz kleinen Schlüssel.'; }); }
+  }
+  function showMessage() {
+    setView('message');
+    const desk = viewShell('Die letzte Nachricht', `
+      <div class="pp-paper pp-unfold" id="ppMsg"><h4>💌 Ein gefaltetes Kärtchen</h4><i>„Du hast alle Spuren gefunden. Doch das Siegel öffnet sich nicht mit Gewalt.<br>Nur die sanfte <b>Wärme einer Kerze</b> macht das Wachs weich.<br>Halte sie an das Siegel – dann gehört dir, was ich dir sagen möchte.“</i></div>
+      <button type="button" class="pp-btn" id="ppToLetter">✉️ Zum Brief</button>`);
+    zoomable(desk.querySelector('#ppMsg'));
+    desk.querySelector('#ppToLetter').addEventListener('click', showLetter);
+  }
+
+  function showIntro() {
+    const ov = document.createElement('div'); ov.className = 'pp-overlay';
+    ov.innerHTML = `<div class="pp-card"><div style="font-size:2.4rem">✉️🕯️</div>
+      <p class="pp-text" style="margin-top:.4rem">Leise knistert das Feuer im alten Weihnachtspostzimmer. Draußen fällt Schnee. Auf dem großen Schreibtisch, zwischen Umschlägen und Briefmarken, liegt ein Brief – adressiert an dich. Kein Absender. Nur ein seltsames Wachssiegel.</p>
+      <p style="font-size:.9rem;margin-top:.6rem;line-height:1.6">Tippe Gegenstände an, um sie zu untersuchen. Gefundenes landet unten im <b>Inventar</b>. Wenn du nicht weiterkommst, hilft dir <b>💡 Tipp</b>.</p>
+      <button type="button" class="pp-btn" style="margin-top:.9rem" id="ppGo">Ermittlung beginnen</button></div>`;
+    body.appendChild(ov);
+    ov.querySelector('#ppGo').addEventListener('click', () => { ov.remove(); playSound('toggleOn'); });
+  }
+
+  renderInv();
+  showRoom();
+  const any = PP_FLAGS.some(f => P()[f]);
+  if (!any) showIntro();
+  g.debug = {hot, openItem};
+}
+
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
   'Ein weiteres Teil ist als winziges ✦ unterhalb des Kalenders versteckt. Es erscheint, sobald du Türchen 5 geöffnet hast.',
@@ -6433,7 +7391,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -6552,6 +7510,7 @@ function closeMessageModal(silent=false){
   stopLabGame();
   stopMusicGame();
   stopIceGame();
+  stopPostGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
