@@ -532,7 +532,7 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 9:{emoji:"⚗️",text:"Das geheime Labor 🕯️\n\nHinter einer knarrenden Tür liegt ein verlassenes Alchemistenlabor. Ein altes Rezept, fremde Zeichen und ein brodelnder Kessel warten darauf, dass jemand ihr Geheimnis lüftet.",hint:"Untersuche im Labor alles genau: Regal, Kästchen, Pergament und Mörser. Drei Fragmente der Zeichentafel sind versteckt. Vier Zeichen stehen auf keiner Tafel – erschließe sie aus den Wörtern im Rezept.",solution:"Fragmente: Mörser wegziehen · Kerze über das Pergament führen · Kästchen Rot 2 / Blau 4 / Grün 6. Fehlende Buchstaben: C, G, M, W. Rezept: Silbernes Nass der Nacht, Goldener Staub des Himmels, Eisblaue Blüte, Wurzel des Feuers → Mondwasser, Sternenstaub, Frostblüte, Feuerwurzel.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Seine Zahl ist die Anzahl der Menschen, die zu unserer kleinen Welt gehören."},
 // Türchen 10: Mini-Spiel „Geschenke-Jagd“. Das Textfragment (explanation) wird
 // freigeschaltet, sobald das Level geschafft ist. Der Türchentext kann im Admin-Editor angepasst werden.
-10:{emoji:"🛷",text:"Heute wartet ein kleines Spiel auf dich! 🛷\n\nHilf dem Weihnachtsmann, die Geschenke einzusammeln – aber Vorsicht vor der Kohle! Schaffst du das Level, schaltest du das Textfragment dieses Türchens frei.",hint:"Bleib in Bewegung und weiche der Kohle aus. Geschenke, die du verpasst, kosten dich nichts – nur die Kohle kostet ein Leben. Goldene Sterne zählen doppelt!",solution:"Level geschafft: 20 Geschenke fangen, bevor die drei Leben aufgebraucht sind.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Seine Zahl ist die Anzahl der Menschen, die zu unserer kleinen Welt gehören."},
+10:{emoji:"🛷",text:"Heute wartet ein kleines Spiel auf dich! 🛷\n\nHilf dem Weihnachtsmann, die Geschenke einzusammeln – aber Vorsicht vor der Kohle! Schaffst du das Level, schaltest du das Textfragment dieses Türchens frei.",hint:"Bleib in Bewegung und weiche der Kohle aus. Geschenke, die du verpasst, kosten dich nichts – nur die Kohle kostet ein Leben. Goldene Sterne zählen doppelt!",solution:"Level geschafft: 20 Geschenke fangen, bevor die drei Leben aufgebraucht sind.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Mond erinnert dich an den Anfang einer neuen Nacht."},
 11:{emoji:"💖",text:"Du machst mein Leben komplett.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 12:{emoji:"🎄",text:"Halbzeit! Bald ist Weihnachten, Schatz.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 13:{emoji:"😘",text:"Ich schicke dir tausend Küsse!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -1145,7 +1145,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 3 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1162,7 +1162,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 3 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1189,7 +1189,7 @@ async function initializeCloudForAdmin() {
 
   // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9 und 10 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,4]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1280,7 +1280,7 @@ async function startCloudForUser(user) {
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 3 : 1;
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : 1;
             const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
@@ -1662,8 +1662,8 @@ function showMessageModal(day) {
       <div class="text-xs mt-2" style="color:#7a6450">Du kannst den Ausschnitt beliebig oft anhören. Wie heißt das Lied?</div>`;
     messageTextEl.insertAdjacentElement('afterend',music);
   }
-  const oldQrFragment=document.getElementById('day5QrFragment');
-  if (oldQrFragment) oldQrFragment.remove();
+  // Beide QR-Abschnitte von Türchen 5 entfernen – sonst bleibt Fragment 4 bei anderen Türchen stehen.
+  ['day5QrFragment','day5QrFragment4'].forEach(id => { const el=document.getElementById(id); if (el) el.remove(); });
   if (day===5) {
     const fragment=document.createElement('section');
     fragment.id='day5QrFragment';
