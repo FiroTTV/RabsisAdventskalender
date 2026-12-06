@@ -535,7 +535,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 10:{emoji:"🛷",text:"Heute wartet ein kleines Spiel auf dich! 🛷\n\nHilf dem Weihnachtsmann, die Geschenke einzusammeln – aber Vorsicht vor der Kohle! Schaffst du das Level, schaltest du das Textfragment dieses Türchens frei.",hint:"Bleib in Bewegung und weiche der Kohle aus. Geschenke, die du verpasst, kosten dich nichts – nur die Kohle kostet ein Leben. Goldene Sterne zählen doppelt!",solution:"Level geschafft: 20 Geschenke fangen, bevor die drei Leben aufgebraucht sind.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Mond erinnert dich an den Anfang einer neuen Nacht."},
 // Türchen 11: musikalisches Gedächtnisspiel „Die Melodie der Erinnerung“ (Spiel weiter unten, MUSIC_DAY).
 11:{emoji:"🎶",text:"Die Melodie der Erinnerung 🎁\n\nAuf einem verschneiten Holztisch steht eine alte, verstaubte Spieluhr. Einst spielte sie eine ganz besondere Melodie – doch sie hat sie vergessen. Vielleicht kannst du ihr helfen, sich zu erinnern.",hint:"Hör genau zu und merke dir die Reihenfolge der vier Klänge. Pro Versuch darfst du dir die Melodie zweimal zusätzlich anhören. Ein Fehler ist nicht schlimm: Die Runde beginnt einfach von vorn, geschaffte Runden bleiben erhalten.",solution:"Acht Runden: TBK · KBTB · TBKSK · SKBKTB · BKSKBTB · TTBKKSKB · KSKBTBKBT · TBKSKBTBKSKB (T = Tannenbaum, B = Glocke, K = Eiskristall, S = Sternenlicht).",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Schlüssel schließlich verrät dir seine Zahl durch das, was er öffnet: Ein Schloss."},
-12:{emoji:"🎄",text:"Halbzeit! Bald ist Weihnachten, Schatz.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
+// Türchen 12: Eislabyrinth „Das Geheimnis des Eispalastes“ (Spiel weiter unten, ICE_DAY).
+12:{emoji:"🏰",text:"Das Geheimnis des Eispalastes ❄️\n\nTief im Winter liegt ein Palast aus Eis, dessen Gänge in völliger Dunkelheit liegen. Nur ein kleiner Lichtfunke kann dir den Weg zeigen – zu drei verborgenen Kristallen und dem schlafenden Licht in seinem Herzen.",hint:"Erkunde das Labyrinth Schritt für Schritt – die Karte merkt sich jeden Gang. Auf blankem Eis rutschst du, bis dich etwas aufhält: plane deine Züge. Im Runenraum verrät eine Steintafel die Reihenfolge der Platten. Ungewöhnliche Lichtspuren in den Wänden verraten Geheimgänge.",solution:"Runenplatten: ☾ → ❄ → ✦ → ☀ (oben rechts, unten rechts, oben links, unten links). Kristall der Klarheit im Eisfeld links, Kristall der Erinnerung hinter der Runenbarriere rechts, Kristall des Mutes im verschlungenen Labyrinth unten rechts. Danach öffnet sich das Tor zur Kristallkammer oben in der Mitte.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Wenn du alle vier Zeichen entschlüsselt hast, setze sie zusammen. Dann hast du den Schlüssel zum letzten Schatz."},
 13:{emoji:"😘",text:"Ich schicke dir tausend Küsse!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 14:{emoji:"🌠",text:"Du bist mein größter Wunsch, der in Erfüllung ging.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
 15:{emoji:"🦋",text:"Du gibst mir immer noch Schmetterlinge im Bauch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -611,6 +612,8 @@ let day8Progress = {d1:false, d2:false, s3:false, d3:false, s4:false, d4:false, 
 let day9Progress = {f1:false, f2:false, f3:false, assign:{}, decoded:false, cauldron:[], brewed:false};
 // Spielstand Türchen 11 (Spieluhr: Runde, Vorspielstatus, Wiederholungen)
 let day11Progress = {round:0, heard:false, replays:2, done:false, seq:'r1'};
+// Spielstand Türchen 12 (Eispalast: Position, erkundete Felder, Kristalle, Runen, Tor, Geheimgänge)
+let day12Progress = {pos:null, exp:'', crys:{c:false, m:false, k:false}, rune:0, runes:false, gate:false, sec:[], done:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -655,6 +658,7 @@ function loadProgress() {
     day8Progress = defaultDay8Progress();
     day9Progress = defaultDay9Progress();
     day11Progress = defaultDay11Progress();
+    day12Progress = defaultDay12Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -667,15 +671,16 @@ function loadProgress() {
     day8Progress = sanitizeDay8(saved.day8);
     day9Progress = sanitizeDay9(saved.day9);
     day11Progress = sanitizeDay11(saved.day11);
+    day12Progress = sanitizeDay12(saved.day12);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -706,6 +711,7 @@ async function clearCloudProgress() {
     day8Progress = defaultDay8Progress();
     day9Progress = defaultDay9Progress();
     day11Progress = defaultDay11Progress();
+    day12Progress = defaultDay12Progress();
     saveProgress();
     return;
   }
@@ -723,6 +729,7 @@ async function clearCloudProgress() {
   day8Progress = defaultDay8Progress();
   day9Progress = defaultDay9Progress();
   day11Progress = defaultDay11Progress();
+  day12Progress = defaultDay12Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -855,6 +862,8 @@ const SFX = {
   fizz:      v => { playNoise(1.1, v*.12, 6000, 1500, 0, .6); playSweep(220, 90, .6, v*.1, 'sawtooth', .1); },
   fizzSoft:  v => { playNoise(.4, v*.025, 5000, 3000, 0, .8); },
   brew:      v => { [392,523,659,784,1047].forEach((f,i) => bell(f, v*.07, i*.12, 1.4)); playNoise(1.4, v*.05, 1500, 7000, .2, 2); },
+  crystal:   v => { [1319,1568,1976,2637].forEach((f,i) => bell(f, v*.07, i*.07, 1.4)); playNoise(.8, v*.04, 4000, 9000, 0, 4); },
+  secret:    v => { playNoise(.6, v*.1, 900, 3500, 0, .8); [784,1047,1319].forEach((f,i) => bell(f, v*.05, .2+i*.1, 1)); },
   save:      v => { playTone(659, .1, v*.1, 'triangle'); playTone(988, .2, v*.1, 'triangle', .09); playTone(1319, .25, v*.07, 'sine', .18); },
   finalCode: v => {
     const melody=[[523,0],[523,.15],[523,.3],[659,.45],[784,.75],[659,1.05],[784,1.2],[1047,1.45]];
@@ -869,6 +878,7 @@ function playSound(name, minGap=0) {
   if (archiveGame && archiveGame.muted) return; // Ton im Archiv ausgeschaltet
   if (labGame && labGame.muted) return; // Ton im Labor ausgeschaltet
   if (musicGame && musicGame.muted) return; // Ton in der Spieluhr ausgeschaltet
+  if (iceGame && iceGame.muted) return; // Ton im Eispalast ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1153,7 +1163,7 @@ async function writePuzzleToCloud(day, puzzle) {
     choices: puzzle.choices || [],
     explanation: puzzle.explanation || '',
     released: !!puzzle.released,
-    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : 1,
+    puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : 1,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
   await db.collection('adminPuzzles').doc(String(day)).set(adminData);
@@ -1170,7 +1180,7 @@ async function writePuzzleToCloud(day, puzzle) {
       answerHash,
       explanation: puzzle.explanation || '',
       released: true,
-      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : 1,
+      puzzleVersion: day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : 1,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   } else {
@@ -1195,9 +1205,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9, 10 und 11 werden bei veralteter
+  // Gezielte Migrationen: Nur Türchen 2, 3, 6, 7, 8, 9, 10, 11 und 12 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,4],[11,2]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,2],[10,4],[11,2],[12,2]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1282,15 +1292,16 @@ async function startCloudForUser(user) {
             8: {answerHash:''},
             9: {answerHash:''},
             10: {answerHash:''},
-            11: {answerHash:''}
+            11: {answerHash:''},
+            12: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,9,10,11].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10,11,12].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
-            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : 1;
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11) && publishedVersion < requiredVersion);
+            const requiredVersion = day === 2 ? 2 : day === 3 ? 3 : day === 4 ? 5 : day === 6 ? 4 : day === 7 ? 2 : day === 8 ? 3 : day === 9 ? 2 : day === 10 ? 4 : day === 11 ? 2 : day === 12 ? 2 : 1;
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1325,6 +1336,7 @@ async function startCloudForUser(user) {
           day8Progress = defaultDay8Progress();
           day9Progress = defaultDay9Progress();
           day11Progress = defaultDay11Progress();
+          day12Progress = defaultDay12Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1336,6 +1348,7 @@ async function startCloudForUser(user) {
               if (day === 8 && doc.data().day8) day8Progress = sanitizeDay8(doc.data().day8);
               if (day === 9 && doc.data().day9) day9Progress = sanitizeDay9(doc.data().day9);
               if (day === 11 && doc.data().day11) day11Progress = sanitizeDay11(doc.data().day11);
+              if (day === 12 && doc.data().day12) day12Progress = sanitizeDay12(doc.data().day12);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1445,7 +1458,8 @@ async function resetSingleDoor(day) {
     : day === 7 ? '\n\nAchtung: Auch die Kompass-Ausrichtung und alle gefundenen Sterne werden zurückgesetzt.'
     : day === 8 ? '\n\nAchtung: Alle Schubladen, Schlösser und das Hauptfach des Archivs werden wieder verschlossen.'
     : day === 9 ? '\n\nAchtung: Gefundene Fragmente, die Entschlüsselung und der Trank im Labor werden zurückgesetzt.'
-    : day === 11 ? '\n\nAchtung: Alle geschafften Runden der Spieluhr werden zurückgesetzt.' : '';
+    : day === 11 ? '\n\nAchtung: Alle geschafften Runden der Spieluhr werden zurückgesetzt.'
+    : day === 12 ? '\n\nAchtung: Position, erkundete Karte, Kristalle, Runen und Geheimgänge im Eispalast werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1454,6 +1468,7 @@ async function resetSingleDoor(day) {
   const oldDay8 = day8Progress;
   const oldDay9 = day9Progress;
   const oldDay11 = day11Progress;
+  const oldDay12 = day12Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1467,6 +1482,7 @@ async function resetSingleDoor(day) {
   if (day === 8) day8Progress = defaultDay8Progress();
   if (day === 9) day9Progress = defaultDay9Progress();
   if (day === 11) day11Progress = defaultDay11Progress();
+  if (day === 12) day12Progress = defaultDay12Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1483,6 +1499,7 @@ async function resetSingleDoor(day) {
     if (day === 8) day8Progress = oldDay8;
     if (day === 9) day9Progress = oldDay9;
     if (day === 11) day11Progress = oldDay11;
+    if (day === 12) day12Progress = oldDay12;
     renderCalendar();
     throw e;
   }
@@ -1755,6 +1772,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',musicSection);
     buildMusicCard(musicSection, day);
   }
+  // Türchen 12: Eispalast (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopIceGame();
+  const oldIceCard=document.getElementById('day12Game');
+  if (oldIceCard) oldIceCard.remove();
+  if (day===ICE_DAY) {
+    const iceSection=document.createElement('section');
+    iceSection.id='day12Game';
+    iceSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',iceSection);
+    buildIceCard(iceSection, day);
+  }
   // Türchen 10: Mini-Spiel einbauen.
   stopCatchGame();
   const oldGame=document.getElementById('day10Game');
@@ -1767,7 +1795,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -5606,6 +5634,698 @@ function openMusicGame(day) {
   else showGame();
 }
 
+// =====================================================================
+// Türchen 12: „Das Geheimnis des Eispalastes“ – Eislabyrinth (35 × 35, Vollbild)
+// Fest vorgegebene Karte (ändert sich nie). Zeichen der Karte:
+//  # Eiswand · . Boden · i rutschiges Eis · S Start · X Geheimgang (sieht aus wie Wand)
+//  G großes Eistor (öffnet mit 3 Kristallen) · R Runenbarriere · L Lichtkristall
+//  C/M/K Kristall der Klarheit / Erinnerung / des Mutes · 1–4 Runenplatten · T Steintafel
+//  w x y z Wandgravuren (Hinweise zur Runenreihenfolge)
+// Spielstand in Firebase: users/{uid}/progress/12 → Feld „day12“ (Admin/Vorschau: lokal)
+// =====================================================================
+const ICE_DAY = 12;
+// Fest vorgegebene Karte (35 × 35)
+const IP_MAP = [
+  '###################################',
+  '#.#..........#.......#..........#.#',
+  '#.#.#.#####.##.......##.#.#####.#.#',
+  '#.#.....#...##.......##...........#',
+  '#.#.###.#.####...L...##.###.#.###.#',
+  '#.#.......#..#.......##...#...#.#.#',
+  '#.#.#.#.###.##.......##.#.###.#.#.#',
+  '#...#.#.#...##.......#..#...#.#...#',
+  '###.#.#...######GGG######.#.#.##.##',
+  '#.....#.#.....#.....#...#.........#',
+  '#############.#.#.###.###.#####.#.#',
+  '##iii#iiiii#....#.....#...#.......#',
+  '##iiiiii##i##.###.#.###.##w#x#y##.#',
+  '##ii#Ciiiii#............#.......###',
+  '###iiiiiiii##.###.#####.#.1...2.###',
+  '###iiiiiiii.....#.....#.....T...RM#',
+  '##iiiii#iii##.#.#.###...#.3...4.#.#',
+  '###iiiiiiii#..#.#.#...#.#.......#.#',
+  '##iiiiiiiii##.#.###.########z####.#',
+  '##iiiii#iii#..#.................#.#',
+  '############X####.#.#.#.#.###.###.#',
+  '#...#.....#.....#.#.............#.#',
+  '#.#.#X#.###.###.#.#.###############',
+  '#.....#.......#.#.#.#...#.........#',
+  '#.#####.#.#####.#.#.#.#.#.#####.#.#',
+  '#.....#...#.....#.#.#K#.......#.#.#',
+  '#.#.#.#####.###.#.#.###########.#.#',
+  '#...#.......#...#.#.........#...#.#',
+  '#.#.###.###.#####.#########.#.#####',
+  '#.#.#...#...#.....#.........#.....#',
+  '#.#.#.#.#.###.#.###.#########.###.#',
+  '#.#...#.#.#.....#.#...#.....#...#.#',
+  '#.###.#.###.#.#.#.###.###.#.#####.#',
+  '#S....#.......#...#.......#.......#',
+  '###################################'
+];
+const IP_N = IP_MAP.length;
+const IP_FRAGMENT = 'Wenn du alle vier Zeichen entschlüsselt hast, setze sie zusammen. Dann hast du den Schlüssel zum letzten Schatz.';
+// Runenplatten: Symbol je Platte; richtige Reihenfolge ☾ → ❄ → ✦ → ☀
+const IP_PLATE_SYMBOL = {'1':'✦', '2':'☾', '3':'☀', '4':'❄'};
+const IP_RUNE_ORDER = ['2', '4', '1', '3'];
+const IP_GLYPH_WALLS = {w:['✦',3], x:['☾',1], y:['❄',2], z:['☀',4]};
+const IP_CRYSTALS = {
+  C:{key:'c', name:'Kristall der Klarheit',    color:'#7fe8ff', glow:'rgba(127,232,255,.9)'},
+  M:{key:'m', name:'Kristall der Erinnerung',  color:'#c79bff', glow:'rgba(199,155,255,.9)'},
+  K:{key:'k', name:'Kristall des Mutes',       color:'#ff9a6a', glow:'rgba(255,154,106,.9)'}
+};
+const IP_TABLET = 'In die Steintafel sind feine Zeilen geritzt:<br><i>„Wenn der <b>Mond</b> aufgeht, beginnt der <b>Schnee</b> zu fallen. Erst wenn die <b>Sterne</b> funkeln, kehrt die <b>Sonne</b> zurück.“</i><br><span style="font-size:.85em;opacity:.85">Auch die Gravuren an den Wänden dieses Raumes scheinen etwas zu zählen …</span>';
+const IP_LIGHT_R = 4.5;
+
+let iceGame = null;
+
+function defaultDay12Progress() { return {pos:null, exp:'', crys:{c:false, m:false, k:false}, rune:0, runes:false, gate:false, sec:[], done:false}; }
+function sanitizeDay12(d) {
+  const p = defaultDay12Progress();
+  if (!d || typeof d !== 'object') return p;
+  if (Array.isArray(d.pos) && d.pos.length === 2 && d.pos.every(n => Number.isInteger(n) && n >= 0 && n < 35)) p.pos = [d.pos[0], d.pos[1]];
+  if (typeof d.exp === 'string' && d.exp.length < 400) p.exp = d.exp;
+  if (d.crys && typeof d.crys === 'object') ['c','m','k'].forEach(k => { p.crys[k] = d.crys[k] === true; });
+  const r = Number(d.rune); p.rune = Number.isFinite(r) ? Math.max(0, Math.min(4, Math.floor(r))) : 0;
+  p.runes = d.runes === true; p.gate = d.gate === true; p.done = d.done === true;
+  if (Array.isArray(d.sec)) p.sec = d.sec.filter(s => typeof s === 'string' && /^\d+,\d+$/.test(s)).slice(0, 10);
+  return p;
+}
+let ipSaveTimer = 0;
+function saveDay12Progress(immediate = true) {
+  const run = async () => {
+    const data = JSON.parse(JSON.stringify(day12Progress));
+    if (currentUser && !isAdmin && !previewMode) {
+      try {
+        await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(ICE_DAY))
+          .set({opened:true, day12:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      } catch (e) {
+        console.error('Spielstand von Türchen 12 konnte nicht gespeichert werden:', e);
+        if (iceGame) iceGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
+      }
+    } else saveProgress();
+  };
+  clearTimeout(ipSaveTimer);
+  if (immediate) run(); else ipSaveTimer = setTimeout(run, 2500);
+}
+function ipFragmentText() {
+  const t = String(appData.puzzles[ICE_DAY]?.explanation || defaultMessages[ICE_DAY]?.explanation || '').trim();
+  return t || IP_FRAGMENT;
+}
+// Erkundete Felder als Bitfeld (Base64) – kompakt für Firebase
+function ipEncodeExplored(arr) { let bin = ''; for (let i = 0; i < arr.length; i += 8) { let b = 0; for (let j = 0; j < 8; j++) if (arr[i + j]) b |= 1 << j; bin += String.fromCharCode(b); } return btoa(bin); }
+function ipDecodeExplored(str, n) {
+  const arr = new Uint8Array(n);
+  try { const bin = atob(str || ''); for (let i = 0; i < bin.length; i++) { const b = bin.charCodeAt(i); for (let j = 0; j < 8; j++) if (i*8 + j < n && (b >> j) & 1) arr[i*8 + j] = 1; } } catch (_) {}
+  return arr;
+}
+
+function ensureIceStyles() {
+  if (document.getElementById('ipStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'ipStyles';
+  st.textContent = `
+#ipLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#02060f;color:#eaf4ff;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+#ipLayer button{font-family:inherit;cursor:pointer}
+.ip-head{position:relative;z-index:25;display:flex;align-items:center;gap:.45rem;padding:.5rem max(.7rem,env(safe-area-inset-right)) .5rem max(.7rem,env(safe-area-inset-left));padding-top:max(.5rem,env(safe-area-inset-top));background:rgba(3,10,24,.9);border-bottom:1px solid rgba(160,210,255,.25);flex:0 0 auto}
+.ip-title{font-family:'Playfair Display',serif;font-style:italic;color:#bfe4ff;font-size:clamp(.95rem,2.3vmin,1.4rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ip-crys{display:flex;gap:.25rem;font-size:1.15rem}
+.ip-crys i{font-style:normal;opacity:.22;filter:grayscale(1);transition:opacity .4s,filter .4s}
+.ip-crys i.got{opacity:1;filter:none;text-shadow:0 0 10px currentColor}
+.ip-iconbtn{height:2.3rem;min-width:2.3rem;padding:0 .55rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(160,210,255,.4);color:#eaf4ff;font-size:1rem;line-height:1;flex:0 0 auto}
+.ip-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
+.ip-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.ip-map{position:absolute;right:.7rem;top:.7rem;z-index:12;background:rgba(3,10,24,.86);border:1px solid rgba(160,210,255,.35);border-radius:12px;padding:.4rem;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:.3rem;align-items:center}
+.ip-map canvas{display:block;border-radius:6px;background:#01040a}
+.ip-map .ip-mapbar{display:flex;gap:.3rem;align-items:center;font-size:.75rem;color:#bfe4ff;width:100%;justify-content:space-between}
+.ip-map .ip-mapbar button{width:1.9rem;height:1.7rem;border-radius:6px;border:1px solid rgba(160,210,255,.4);background:rgba(255,255,255,.07);color:#eaf4ff;font-weight:800}
+.ip-map.hidden{display:none}
+.ip-map.big{left:50%;right:auto;top:50%;transform:translate(-50%,-50%)}
+.ip-pad{position:absolute;left:max(.8rem,env(safe-area-inset-left));bottom:.9rem;z-index:12;display:grid;grid-template-columns:repeat(3,3.4rem);grid-template-rows:repeat(3,3.4rem);gap:.2rem;opacity:.92}
+.ip-pad button{border-radius:12px;border:1px solid rgba(160,210,255,.45);background:rgba(10,30,60,.72);color:#eaf4ff;font-size:1.3rem;touch-action:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.ip-pad button:active,.ip-pad button.on{background:rgba(120,190,255,.45)}
+.ip-pad .c{background:transparent;border:0;pointer-events:none}
+@media (max-height:520px){.ip-pad{grid-template-columns:repeat(3,2.8rem);grid-template-rows:repeat(3,2.8rem)}}
+.ip-hint{position:absolute;left:50%;bottom:.7rem;transform:translateX(-50%);z-index:11;font-size:.75rem;color:rgba(234,244,255,.75);background:rgba(3,10,24,.7);padding:.28rem .8rem;border-radius:999px;pointer-events:none;white-space:nowrap}
+.ip-toast{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);z-index:30;background:rgba(3,10,24,.95);border:1px solid rgba(160,210,255,.5);color:#eaf4ff;padding:.5rem 1rem;border-radius:999px;font-size:.9rem;pointer-events:none;opacity:0;transition:opacity .3s;max-width:92%;text-align:center}
+.ip-toast.show{opacity:1}
+.ip-overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(1,4,10,.6);overflow-y:auto}
+.ip-card{width:min(94vw,36rem);padding:1.2rem 1.3rem;border-radius:14px;text-align:center;background:rgba(6,18,38,.92);border:1px solid rgba(160,210,255,.45);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.ip-card.gold{background:linear-gradient(180deg,rgba(60,44,12,.94),rgba(24,18,6,.95));border-color:rgba(255,215,130,.7);box-shadow:0 0 60px rgba(255,200,110,.45),0 20px 50px rgba(0,0,0,.6)}
+.ip-text{font-family:'Playfair Display',serif;font-style:italic;line-height:1.7;font-size:clamp(1rem,2.3vmin,1.2rem)}
+.ip-btn{display:inline-block;margin-top:1rem;padding:.7rem 1.35rem;border-radius:999px;font-weight:800;font-size:1rem;color:#06203a;border:1px solid rgba(230,245,255,.8);background:linear-gradient(180deg,#d8f0ff,#7fc4f2);box-shadow:0 6px 16px rgba(127,196,242,.3)}
+.ip-btn.gold{color:#2b1a08;background:linear-gradient(180deg,#f6d996,#cf9a45);border-color:rgba(255,240,200,.8)}
+.ip-btn.ghost{background:rgba(255,255,255,.07);color:#eaf4ff;border-color:rgba(160,210,255,.45);box-shadow:none}
+.ip-frag{margin-top:1rem;padding:.95rem 1.1rem;border-radius:12px;border:1px solid rgba(255,215,130,.7);background:linear-gradient(180deg,rgba(255,215,130,.22),rgba(255,215,130,.06));font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.05rem,2.6vmin,1.38rem);color:#ffe9b8}
+.ip-frag small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#e0c890;margin-bottom:.3rem}
+.ip-keys{display:inline-flex;gap:.25rem;margin:.1rem}
+.ip-keys b{display:inline-block;min-width:1.6rem;padding:.1rem .35rem;border-radius:5px;border:1px solid rgba(160,210,255,.5);background:rgba(255,255,255,.08);font-family:'Nunito',sans-serif;font-style:normal}
+`;
+  document.head.appendChild(st);
+}
+
+function buildIceCard(section, day) {
+  const p = day12Progress;
+  const n = ['c','m','k'].filter(k => p.crys[k]).length;
+  let status = '', btn = 'Eispalast betreten ❄️';
+  if (solvedDays.includes(day) || p.done) { status = '✓ Der Lichtkristall ist erwacht.'; btn = 'Eispalast nochmal betreten ❄️'; }
+  else if (p.pos || p.exp) { status = `${n} von 3 Kristallfragmenten gefunden`; btn = 'Weiter erkunden ❄️'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,#1d3a66,#050d1e 75%);border:3px solid #7fc4f2;color:#eaf4ff;box-shadow:0 6px 16px rgba(0,0,0,.25)">
+      <div style="font-size:2.6rem;line-height:1">🏰❄️</div>
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:#bfe4ff;margin-top:.3rem">Das Geheimnis des Eispalastes</p>
+      <p class="text-sm mt-2 leading-relaxed">Ein dunkles Labyrinth aus Eis, drei verborgene Kristalle – und tief im Inneren ein schlafendes Licht.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#bfe9ff">${status}</p>` : ''}
+      <button type="button" id="ipStartBtn" class="btn btn-blue mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#cfe0f0">Öffnet sich im Vollbild. Steuerung: WASD/Pfeiltasten oder Steuerkreuz. Dein Fortschritt wird gespeichert.</p>
+    </div>`;
+  section.querySelector('#ipStartBtn').addEventListener('click', () => openIceGame(day));
+}
+
+function stopIceGame() {
+  if (!iceGame) return;
+  const g = iceGame;
+  g.alive = false;
+  cancelAnimationFrame(g.raf);
+  clearInterval(g.mapTimer);
+  g.timers.forEach(t => clearTimeout(t));
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  window.removeEventListener('keyup', g.onKeyUp, true);
+  window.removeEventListener('resize', g.onResize);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.ro) g.ro.disconnect();
+  g.stopAmbience();
+  // letzten Stand sichern
+  if (g.persist) g.persist(true);
+  if (g.layer) g.layer.remove();
+  iceGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  const section = document.getElementById('day12Game');
+  if (section && activePuzzleDay === ICE_DAY) buildIceCard(section, ICE_DAY);
+}
+function closeIceGame() {
+  if (!iceGame) return;
+  stopIceGame();
+  playSound('modalClose');
+}
+
+function openIceGame(day) {
+  stopIceGame();
+  stopMusicGame(); stopLabGame(); stopArchiveGame(); stopStarGame(); stopCatchGame();
+  ensureIceStyles();
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const layer = document.createElement('div');
+  layer.id = 'ipLayer';
+  layer.setAttribute('role', 'dialog');
+  layer.setAttribute('aria-modal', 'true');
+  layer.setAttribute('aria-label', 'Das Geheimnis des Eispalastes');
+  layer.innerHTML = `
+    <div class="ip-head">
+      <span class="ip-title">❄️ Das Geheimnis des Eispalastes</span>
+      <span class="ip-crys" id="ipCrys" aria-label="Gesammelte Kristalle">${Object.values(IP_CRYSTALS).map(c => `<i data-k="${c.key}" style="color:${c.color}" title="${c.name}">◆</i>`).join('')}</span>
+      <button type="button" class="ip-iconbtn" id="ipMapBtn" aria-label="Karte ein-/ausblenden" title="Karte">🗺️</button>
+      <button type="button" class="ip-iconbtn" id="ipMuteBtn" aria-label="Ton aus" title="Ton an/aus">🔊</button>
+      <button type="button" class="ip-iconbtn" id="ipCloseBtn" aria-label="Eispalast verlassen" title="Schließen">✕</button>
+    </div>
+    <div class="ip-body" id="ipBody">
+      <canvas class="ip-canvas" id="ipCanvas" aria-label="Eislabyrinth"></canvas>
+      <div class="ip-map ${coarse ? 'hidden big' : ''}" id="ipMap">
+        <div class="ip-mapbar"><button type="button" id="ipZoomOut" aria-label="Karte verkleinern">−</button><span>Karte</span><button type="button" id="ipZoomIn" aria-label="Karte vergrößern">+</button></div>
+        <canvas id="ipMapCanvas"></canvas>
+        ${coarse ? '<button type="button" class="ip-btn ghost" id="ipMapClose" style="margin-top:.2rem;padding:.4rem 1rem">Karte schließen</button>' : ''}
+      </div>
+      ${coarse ? `<div class="ip-pad" id="ipPad"><span class="c"></span><button type="button" data-d="up" aria-label="Hoch">▲</button><span class="c"></span><button type="button" data-d="left" aria-label="Links">◀</button><span class="c"></span><button type="button" data-d="right" aria-label="Rechts">▶</button><span class="c"></span><button type="button" data-d="down" aria-label="Runter">▼</button><span class="c"></span></div>` : ''}
+      <div class="ip-hint" id="ipHint">${coarse ? 'Steuerkreuz gedrückt halten oder über das Bild wischen' : 'WASD oder Pfeiltasten · M = Karte'}</div>
+    </div>
+    <div class="ip-toast" id="ipToast" aria-live="polite"></div>`;
+  document.body.appendChild(layer);
+  const bodyEl = layer.querySelector('#ipBody'), canvas = layer.querySelector('#ipCanvas'), ctx = canvas.getContext('2d');
+  const mapPanel = layer.querySelector('#ipMap'), mapCanvas = layer.querySelector('#ipMapCanvas'), mctx = mapCanvas.getContext('2d');
+  const toastEl = layer.querySelector('#ipToast');
+  let toastTimer = 0;
+  const N = IP_N;
+  const P = () => day12Progress;
+  const g = {
+    layer, day, alive:true, timers:[], muted:false, raf:0, ro:null,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
+    toast(text, ms = 2800) { toastEl.innerHTML = text; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms); },
+    stopAmbience() {}
+  };
+  iceGame = g;
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  // ---------- Zustand ----------
+  const grid = IP_MAP.map(r => r.split(''));
+  let start = [1, N-2];
+  const crystalPos = {};
+  grid.forEach((row, y) => row.forEach((c, x) => { if (c === 'S') start = [x, y]; if (IP_CRYSTALS[c]) crystalPos[c] = [x, y]; }));
+  const explored = ipDecodeExplored(P().exp, N*N);
+  const visible = new Uint8Array(N*N);
+  const secretsFound = new Set(P().sec);
+  const plateLit = new Set(IP_RUNE_ORDER.slice(0, P().runes ? 4 : P().rune));
+  let pos = P().pos && !isWallAt(P().pos[0], P().pos[1]) ? P().pos.slice() : start.slice();
+  const rp = {x:pos[0], y:pos[1]};          // Darstellungsposition (animiert)
+  let anim = null;                          // {fx,fy,tx,ty,t0,dur}
+  let heldDir = null, queued = null, busy = false, finale = null;
+  const fx = [];                            // Effekte (Funkeln, Ringe)
+  const trail = [];
+  let mapZoom = coarse ? 7 : 5;
+
+  function ch(x, y) { return (x < 0 || y < 0 || x >= N || y >= N) ? '#' : grid[y][x]; }
+  function isWallAt(x, y) {
+    const c = ch(x, y);
+    if (c === '#' || 'wxyz'.includes(c)) return true;
+    if (c === 'X') return !secretsFound.has(x + ',' + y);
+    if (c === 'R') return !P().runes;
+    if (c === 'G') return !P().gate;
+    return false;
+  }
+  g.persist = immediate => { day12Progress.pos = pos.slice(); day12Progress.exp = ipEncodeExplored(explored); day12Progress.sec = [...secretsFound]; saveDay12Progress(immediate); };
+
+  // ---------- Klang ----------
+  (function startAmbience() {
+    if (!audioUnlocked) return;
+    const actx = getAudioContext(); if (!actx) return;
+    try {
+      const src = actx.createBufferSource(); src.buffer = getNoiseBuffer(actx); src.loop = true;
+      const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = .6;
+      const lfo = actx.createOscillator(), lg = actx.createGain(); lfo.frequency.value = .06; lg.gain.value = 260; lfo.connect(lg); lg.connect(bp.frequency);
+      const gain = actx.createGain(); gain.gain.value = 0.0001;
+      src.connect(bp); bp.connect(gain); gain.connect(actx.destination); src.start(); lfo.start();
+      const target = () => (g.muted ? 0.0001 : Math.max(0.0001, Number(sfxVol.value) * .045));
+      gain.gain.setTargetAtTime(target(), actx.currentTime, 1.2);
+      g.updateAmbience = () => gain.gain.setTargetAtTime(target(), actx.currentTime, .3);
+      g.stopAmbience = () => { try { gain.gain.setTargetAtTime(0.0001, actx.currentTime, .2); src.stop(actx.currentTime + .8); lfo.stop(actx.currentTime + .8); } catch (_) {} };
+    } catch (e) { console.warn('Eispalast-Hintergrundklang nicht verfügbar', e); }
+  })();
+  layer.querySelector('#ipMuteBtn').addEventListener('click', e => { g.muted = !g.muted; e.currentTarget.textContent = g.muted ? '🔇' : '🔊'; if (g.updateAmbience) g.updateAmbience(); });
+  layer.querySelector('#ipCloseBtn').addEventListener('click', closeIceGame);
+  const toggleMap = () => { mapPanel.classList.toggle('hidden'); playSound(mapPanel.classList.contains('hidden') ? 'toggleOff' : 'toggleOn'); drawMap(); };
+  layer.querySelector('#ipMapBtn').addEventListener('click', toggleMap);
+  const mc = layer.querySelector('#ipMapClose'); if (mc) mc.addEventListener('click', toggleMap);
+  layer.querySelector('#ipZoomIn').addEventListener('click', () => { mapZoom = Math.min(14, mapZoom + 1); drawMap(); });
+  layer.querySelector('#ipZoomOut').addEventListener('click', () => { mapZoom = Math.max(3, mapZoom - 1); drawMap(); });
+
+  // ---------- Sicht & Erkundung ----------
+  function losClear(x0, y0, x1, y1) {
+    let dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx - dy, x = x0, y = y0;
+    while (!(x === x1 && y === y1)) {
+      const e2 = 2 * err;
+      if (e2 > -dy) { err -= dy; x += sx; }
+      if (e2 < dx) { err += dx; y += sy; }
+      if (x === x1 && y === y1) return true;
+      if (isWallAt(x, y)) return false;
+    }
+    return true;
+  }
+  function updateVisibility() {
+    visible.fill(0);
+    const R = Math.ceil(IP_LIGHT_R), [px, py] = pos;
+    for (let y = py - R; y <= py + R; y++) for (let x = px - R; x <= px + R; x++) {
+      if (x < 0 || y < 0 || x >= N || y >= N) continue;
+      if ((x - px) ** 2 + (y - py) ** 2 > IP_LIGHT_R ** 2) continue;
+      if (losClear(px, py, x, y)) { visible[y*N + x] = 1; explored[y*N + x] = 1; }
+    }
+  }
+
+  // ---------- Bewegung ----------
+  const DIRS = {up:[0,-1], down:[0,1], left:[-1,0], right:[1,0]};
+  let lastBump = 0;
+  function tryMove(dir) {
+    if (busy || finale || !g.alive) { queued = dir; return; }
+    const [dx, dy] = DIRS[dir];
+    const nx = pos[0] + dx, ny = pos[1] + dy;
+    const c = ch(nx, ny);
+    if (isWallAt(nx, ny)) {
+      if (c === 'X') { discoverSecret(nx, ny); return; }
+      if (performance.now() - lastBump > 450) {
+        lastBump = performance.now();
+        if (c === 'G') g.toast('Ein gewaltiges Eistor. In seiner Mitte sind <b>drei Mulden</b> für Kristalle eingelassen …', 3400);
+        else if (c === 'R') g.toast('Eine schimmernde Runenbarriere versperrt den Weg.');
+        else if ('wxyz'.includes(c)) { const [sym, n] = IP_GLYPH_WALLS[c]; g.toast(`In das Eis ist ein Zeichen graviert: <b style="font-size:1.2em">${sym}</b> ${'•'.repeat(n)}`); }
+        playSound('locked');
+      }
+      return;
+    }
+    moveTo(nx, ny, dx, dy, false);
+  }
+  function moveTo(nx, ny, dx, dy, sliding) {
+    busy = true;
+    const dur = sliding ? 70 : 125;
+    anim = {fx:pos[0], fy:pos[1], tx:nx, ty:ny, t0:performance.now(), dur};
+    pos = [nx, ny];
+    if (!sliding) playSound('gear', 90);
+    g.later(() => arrive(dx, dy), dur);
+  }
+  function arrive(dx, dy) {
+    anim = null; rp.x = pos[0]; rp.y = pos[1];
+    updateVisibility();
+    trail.push({x:pos[0], y:pos[1], t:performance.now()});
+    const c = ch(pos[0], pos[1]);
+    // Rutschen: auf Eis weiter, bis Hindernis oder normaler Boden
+    if (c === 'i') {
+      const nx = pos[0] + dx, ny = pos[1] + dy;
+      if (!isWallAt(nx, ny)) { if (!g.sliding) { g.sliding = true; playSound('fizzSoft'); } moveTo(nx, ny, dx, dy, true); return; }
+    }
+    g.sliding = false;
+    onTile(c);
+    busy = false;
+    g.persist(false);
+    if (queued) { const q = queued; queued = null; tryMove(q); }
+    else if (heldDir) tryMove(heldDir);
+  }
+  function onTile(c) {
+    if (IP_CRYSTALS[c] && !P().crys[IP_CRYSTALS[c].key]) collectCrystal(c);
+    else if ('1234'.includes(c)) stepPlate(c);
+    else if (c === 'T') showTablet();
+    else if (c === 'L') startFinale();
+  }
+  function discoverSecret(x, y) {
+    secretsFound.add(x + ',' + y);
+    fx.push({type:'ring', x, y, t:performance.now(), color:'#fff3c0'});
+    for (let i = 0; i < 14; i++) fx.push({type:'spark', x:x + .5, y:y + .5, vx:(Math.random()-.5)*3, vy:(Math.random()-.5)*3, t:performance.now(), color:'#dff6ff'});
+    playSound('secret');
+    g.toast('✨ Das Eis gibt nach – ein <b>Geheimgang</b>!');
+    updateVisibility();
+    g.persist(true);
+  }
+  function collectCrystal(c) {
+    const info = IP_CRYSTALS[c];
+    day12Progress.crys[info.key] = true;
+    const n = ['c','m','k'].filter(k => P().crys[k]).length;
+    fx.push({type:'burst', x:pos[0], y:pos[1], t:performance.now(), color:info.color});
+    for (let i = 0; i < 22; i++) fx.push({type:'spark', x:pos[0] + .5, y:pos[1] + .5, vx:(Math.random()-.5)*4, vy:(Math.random()-.5)*4, t:performance.now(), color:info.color});
+    playSound('crystal');
+    g.toast(`💎 <b>${info.name}</b> gefunden! (${n}/3)`, 3200);
+    renderHud();
+    if (n === 3 && !P().gate) g.later(openGate, 1800);
+    g.persist(true);
+  }
+  function openGate() {
+    day12Progress.gate = true;
+    playSound('archiveOpen');
+    g.toast('In der Ferne grollt es … <b>Das große Eistor hat sich geöffnet!</b>', 4200);
+    grid.forEach((row, y) => row.forEach((c, x) => { if (c === 'G') { explored[y*N + x] = 1; fx.push({type:'ring', x, y, t:performance.now(), color:'#bfe4ff'}); } }));
+    updateVisibility();
+    g.persist(true);
+    drawMap();
+  }
+  function stepPlate(c) {
+    if (P().runes || plateLit.has(c)) return;
+    const need = IP_RUNE_ORDER[P().rune];
+    if (c === need) {
+      plateLit.add(c); day12Progress.rune = P().rune + 1;
+      playTone([523.25, 659.25, 783.99, 1046.5][P().rune - 1], .5, Number(sfxVol.value) * .12, 'sine');
+      fx.push({type:'ring', x:pos[0], y:pos[1], t:performance.now(), color:'#ffd77a'});
+      if (P().rune >= 4) {
+        day12Progress.runes = true;
+        g.later(() => { playSound('unlock'); g.toast('✨ Die Runen leuchten auf – die <b>Runenbarriere</b> löst sich auf!', 3600); grid.forEach((row, y) => row.forEach((ch2, x) => { if (ch2 === 'R') { fx.push({type:'ring', x, y, t:performance.now(), color:'#c79bff'}); explored[y*N + x] = 1; } })); updateVisibility(); }, 400);
+      }
+    } else {
+      plateLit.clear(); day12Progress.rune = 0;
+      playSound('starWrong');
+      fx.push({type:'ring', x:pos[0], y:pos[1], t:performance.now(), color:'#ff7b7b'});
+      g.toast('Die Runen erlöschen … die Reihenfolge stimmte nicht.');
+    }
+    g.persist(true);
+  }
+  let tabletOpen = false;
+  function showTablet() {
+    if (tabletOpen) return;
+    tabletOpen = true;
+    playSound('paper');
+    const ov = document.createElement('div');
+    ov.className = 'ip-overlay';
+    ov.innerHTML = `<div class="ip-card"><div style="font-size:2rem">🪨</div><p class="ip-text" style="margin-top:.4rem">${IP_TABLET}</p><button type="button" class="ip-btn">Weiter</button></div>`;
+    const close = () => { ov.remove(); tabletOpen = false; };
+    ov.querySelector('button').addEventListener('click', close);
+    ov.addEventListener('click', e => { if (e.target === ov) close(); });
+    bodyEl.appendChild(ov);
+  }
+
+  // ---------- Eingabe ----------
+  const keyDir = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', w:'up', W:'up', s:'down', S:'down', a:'left', A:'left', d:'right', D:'right'};
+  g.onKeyDown = e => {
+    if (e.key === 'Escape') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      const ov = bodyEl.querySelector('.ip-overlay:not([data-final])'); if (ov) { ov.remove(); tabletOpen = false; return; }
+      if (coarse && !mapPanel.classList.contains('hidden')) { toggleMap(); return; }
+      closeIceGame(); return;
+    }
+    if (e.key === 'm' || e.key === 'M') { toggleMap(); return; }
+    const d = keyDir[e.key];
+    if (d) { e.preventDefault(); if (bodyEl.querySelector('.ip-overlay')) return; heldDir = d; if (!e.repeat) tryMove(d); else if (!busy) tryMove(d); }
+  };
+  g.onKeyUp = e => { const d = keyDir[e.key]; if (d && heldDir === d) heldDir = null; };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  window.addEventListener('keyup', g.onKeyUp, true);
+  const pad = layer.querySelector('#ipPad');
+  if (pad) pad.querySelectorAll('button').forEach(b => {
+    const d = b.dataset.d;
+    const down = e => { e.preventDefault(); b.classList.add('on'); heldDir = d; tryMove(d); };
+    const up = () => { b.classList.remove('on'); if (heldDir === d) heldDir = null; };
+    b.addEventListener('pointerdown', down); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+  });
+  let swipe = null;
+  canvas.addEventListener('pointerdown', e => { swipe = {x:e.clientX, y:e.clientY, id:e.pointerId}; });
+  canvas.addEventListener('pointerup', e => {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    tryMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'));
+  });
+  let wasFullscreen = false;
+  g.onFsChange = () => { const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl === layer) wasFullscreen = true; else if (wasFullscreen && iceGame === g) closeIceGame(); };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  // ---------- Darstellung ----------
+  let W = 0, H = 0, TS = 40, dpr = 1;
+  function resize() {
+    W = bodyEl.clientWidth; H = bodyEl.clientHeight;
+    if (!W || !H) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    TS = Math.max(26, Math.min(58, Math.min(W, H) / 11));
+    const ms = coarse ? Math.min(W, H) * .86 : Math.min(240, Math.max(150, Math.min(W, H) * .3));
+    mapCanvas.width = Math.round(ms * dpr); mapCanvas.height = Math.round(ms * dpr);
+    mapCanvas.style.width = ms + 'px'; mapCanvas.style.height = ms + 'px';
+    drawMap();
+  }
+  g.onResize = () => requestAnimationFrame(resize);
+  window.addEventListener('resize', g.onResize);
+  if (window.ResizeObserver) { g.ro = new ResizeObserver(() => resize()); g.ro.observe(bodyEl); }
+
+  const hash = (x, y, k = 0) => { let h = (x * 374761393 + y * 668265263 + k * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function drawTile(x, y, sx, sy, t, lit) {
+    const c = ch(x, y), s = TS;
+    const wall = isWallAt(x, y);
+    if (wall) {
+      // Eiswand
+      const gr = ctx.createLinearGradient(sx, sy, sx, sy + s);
+      gr.addColorStop(0, c === 'R' ? '#7b5ab8' : c === 'G' ? '#6f9fd8' : '#7fa8d4'); gr.addColorStop(1, c === 'R' ? '#3a2470' : c === 'G' ? '#2a4f8a' : '#2f5584');
+      ctx.fillStyle = gr; ctx.fillRect(sx, sy, s + .5, s + .5);
+      ctx.fillStyle = 'rgba(230,245,255,.35)'; ctx.fillRect(sx, sy, s + .5, Math.max(2, s * .08));
+      // Glitzer
+      for (let k = 0; k < 3; k++) { const gx = hash(x, y, k), gy = hash(y, x, k + 7); const tw = .4 + .6 * Math.abs(Math.sin(t * 1.3 + k + x)); ctx.fillStyle = `rgba(255,255,255,${(lit ? .7 : .3) * tw})`; ctx.fillRect(sx + gx * s * .9, sy + gy * s * .9, 2, 2); }
+      if (c === 'X') { // ungewöhnliches Muster: diagonale Lichtspur im Eis
+        const a = .25 + .3 * Math.abs(Math.sin(t * 1.6 + x * .7));
+        ctx.strokeStyle = `rgba(255,248,210,${lit ? a : a * .4})`; ctx.lineWidth = Math.max(1.5, s * .06);
+        ctx.beginPath(); ctx.moveTo(sx + s*.15, sy + s*.8); ctx.lineTo(sx + s*.5, sy + s*.5); ctx.lineTo(sx + s*.85, sy + s*.2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx + s*.5, sy + s*.5, s*.08, 0, Math.PI*2); ctx.fillStyle = `rgba(255,248,210,${lit ? a + .2 : a * .4})`; ctx.fill();
+      }
+      if ('wxyz'.includes(c)) { const [sym, n] = IP_GLYPH_WALLS[c]; ctx.fillStyle = 'rgba(255,240,200,.9)'; ctx.font = `${Math.round(s*.5)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sym, sx + s/2, sy + s*.42); ctx.font = `bold ${Math.round(s*.22)}px Nunito,sans-serif`; ctx.fillText('•'.repeat(n), sx + s/2, sy + s*.82); }
+      if (c === 'G') { ctx.strokeStyle = 'rgba(220,240,255,.8)'; ctx.lineWidth = 2; for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(sx + k*s/4, sy + 2); ctx.lineTo(sx + k*s/4, sy + s - 2); ctx.stroke(); }
+        if (x === 17) { ['c','m','k'].forEach((k, i) => { const col = Object.values(IP_CRYSTALS)[i].color; ctx.fillStyle = P().crys[k] ? col : 'rgba(10,20,40,.8)'; ctx.beginPath(); ctx.arc(sx + s*(.25 + i*.25), sy + s*.5, s*.09, 0, Math.PI*2); ctx.fill(); }); } }
+      if (c === 'R') { const a = .4 + .3 * Math.sin(t * 3); ctx.strokeStyle = `rgba(220,190,255,${a})`; ctx.lineWidth = 2; ctx.strokeRect(sx + 3, sy + 3, s - 6, s - 6); ctx.fillStyle = `rgba(230,210,255,${a})`; ctx.font = `${Math.round(s*.45)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ᚱ', sx + s/2, sy + s/2); }
+      return;
+    }
+    // Boden / Eis
+    if (c === 'i') {
+      const gr = ctx.createLinearGradient(sx, sy, sx + s, sy + s); gr.addColorStop(0, '#c6ecff'); gr.addColorStop(1, '#8fcdf2');
+      ctx.fillStyle = gr; ctx.fillRect(sx, sy, s + .5, s + .5);
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(sx + s*.15, sy + s*.35); ctx.lineTo(sx + s*.45, sy + s*.1); ctx.moveTo(sx + s*.5, sy + s*.9); ctx.lineTo(sx + s*.9, sy + s*.5); ctx.stroke();
+    } else {
+      ctx.fillStyle = (x + y) % 2 ? '#dde9f5' : '#e6f0f9'; ctx.fillRect(sx, sy, s + .5, s + .5);
+      ctx.fillStyle = 'rgba(160,190,220,.35)'; for (let k = 0; k < 2; k++) ctx.fillRect(sx + hash(x, y, k + 3) * s, sy + hash(y, x, k + 5) * s, 2, 2);
+    }
+    if ((c === 'X' && secretsFound.has(x + ',' + y))) { ctx.strokeStyle = 'rgba(255,215,120,.85)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 2; ctx.strokeRect(sx + 3, sy + 3, s - 6, s - 6); ctx.setLineDash([]); }
+    if (c === 'G' || c === 'R') { ctx.fillStyle = c === 'G' ? 'rgba(160,210,255,.25)' : 'rgba(199,155,255,.22)'; ctx.fillRect(sx, sy, s, s); }
+    if ('1234'.includes(c)) {
+      const on = plateLit.has(c) || P().runes;
+      ctx.fillStyle = on ? '#6a5320' : '#46505e'; ctx.beginPath(); ctx.arc(sx + s/2, sy + s/2, s*.42, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = on ? '#ffd77a' : '#9fb4cc'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.save(); if (on) { ctx.shadowColor = '#ffd77a'; ctx.shadowBlur = 14; }
+      ctx.fillStyle = on ? '#fff0b8' : '#dbe6f2'; ctx.font = `${Math.round(s*.46)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(IP_PLATE_SYMBOL[c], sx + s/2, sy + s*.53); ctx.restore();
+    }
+    if (c === 'T') { ctx.fillStyle = '#5c6470'; ctx.fillRect(sx + s*.2, sy + s*.15, s*.6, s*.7); ctx.strokeStyle = '#a8b4c4'; ctx.lineWidth = 2; ctx.strokeRect(sx + s*.2, sy + s*.15, s*.6, s*.7); ctx.strokeStyle = 'rgba(220,230,240,.7)'; ctx.lineWidth = 1.2; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(sx + s*.3, sy + s*(.3 + k*.13)); ctx.lineTo(sx + s*.7, sy + s*(.3 + k*.13)); ctx.stroke(); } }
+    if (IP_CRYSTALS[c] && !P().crys[IP_CRYSTALS[c].key]) drawGem(sx + s/2, sy + s/2 + Math.sin(t * 2.4) * s*.05, s*.32, IP_CRYSTALS[c].color, IP_CRYSTALS[c].glow, lit);
+    if (c === 'L') drawLightCrystal(sx + s/2, sy + s/2, s, t);
+  }
+  function drawGem(cx, cy, r, col, glow, lit) {
+    ctx.save();
+    if (lit) { ctx.shadowColor = glow; ctx.shadowBlur = r * 1.6; }
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r*.7, cy - r*.2); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r*.7, cy - r*.2); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r*.25, cy - r*.2); ctx.lineTo(cx, cy + r*.2); ctx.lineTo(cx - r*.3, cy - r*.2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  function drawLightCrystal(cx, cy, s, t) {
+    const awake = finale && finale.t > .6;
+    const r = s * .9;
+    ctx.save();
+    const grd = ctx.createRadialGradient(cx, cy, 0, cx, cy, s * (awake ? 3.2 : 1.2));
+    grd.addColorStop(0, awake ? 'rgba(255,225,140,.75)' : 'rgba(120,150,200,.25)'); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grd; ctx.fillRect(cx - s*3.5, cy - s*3.5, s*7, s*7);
+    if (awake) { ctx.shadowColor = 'rgba(255,220,130,1)'; ctx.shadowBlur = 30; }
+    ctx.fillStyle = awake ? '#ffe9a8' : '#3a4a68';
+    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r*.42, cy - r*.15); ctx.lineTo(cx + r*.25, cy + r*.55); ctx.lineTo(cx - r*.25, cy + r*.55); ctx.lineTo(cx - r*.42, cy - r*.15); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = awake ? '#fff6d8' : '#6f86ad'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r*.55); ctx.moveTo(cx - r*.42, cy - r*.15); ctx.lineTo(cx + r*.42, cy - r*.15); ctx.strokeStyle = awake ? 'rgba(255,255,255,.8)' : 'rgba(150,170,210,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.restore();
+  }
+  const snowParts = Array.from({length:40}, () => ({x:Math.random(), y:Math.random(), r:.6 + Math.random()*1.6, s:.02 + Math.random()*.04}));
+  function frame(now) {
+    if (!g.alive) return;
+    const t = now / 1000;
+    if (!W) resize();
+    // Animierte Position
+    if (anim) { const p = Math.min(1, (now - anim.t0) / anim.dur), e = anim.dur > 100 ? (1 - Math.pow(1 - p, 2.4)) : p; rp.x = anim.fx + (anim.tx - anim.fx) * e; rp.y = anim.fy + (anim.ty - anim.fy) * e; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#02060f'; ctx.fillRect(0, 0, W, H);
+    const camX = rp.x + .5, camY = rp.y + .5;
+    const ox = W / 2 - camX * TS, oy = H / 2 - camY * TS;
+    const x0 = Math.max(0, Math.floor(-ox / TS) - 1), x1 = Math.min(N - 1, Math.ceil((W - ox) / TS) + 1);
+    const y0 = Math.max(0, Math.floor(-oy / TS) - 1), y1 = Math.min(N - 1, Math.ceil((H - oy) / TS) + 1);
+    const gold = finale ? Math.min(1, finale.t / 2) : 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = y*N + x;
+      const inChamber = finale && x >= 13 && x <= 21 && y >= 0 && y <= 8;
+      if (!explored[i] && !inChamber) continue;
+      const sx = ox + x * TS, sy = oy + y * TS;
+      const lit = visible[i] || inChamber;
+      drawTile(x, y, sx, sy, t, lit);
+      if (!lit) { ctx.fillStyle = 'rgba(2,8,22,.62)'; ctx.fillRect(sx, sy, TS + .5, TS + .5); }
+      else if (!inChamber) {
+        const d = Math.hypot(x + .5 - camX, y + .5 - camY) / IP_LIGHT_R;
+        if (d > .45) { ctx.fillStyle = `rgba(2,8,22,${Math.min(.5, (d - .45) * .9)})`; ctx.fillRect(sx, sy, TS + .5, TS + .5); }
+      }
+      if (inChamber && gold) { ctx.fillStyle = `rgba(255,200,100,${.18 * gold})`; ctx.fillRect(sx, sy, TS + .5, TS + .5); if (isWallAt(x, y) && Math.random() < .08 * gold) fx.push({type:'spark', x:x + Math.random(), y:y + Math.random(), vx:0, vy:-.4, t:now, color:'#fff2c0'}); }
+    }
+    // Spur
+    while (trail.length && now - trail[0].t > 900) trail.shift();
+    // Effekte
+    for (let k = fx.length - 1; k >= 0; k--) {
+      const f = fx[k], age = (now - f.t) / 1000;
+      if (f.type === 'spark') {
+        if (age > 1.1) { fx.splice(k, 1); continue; }
+        const x = ox + (f.x + f.vx * age) * TS, y = oy + (f.y + f.vy * age) * TS;
+        ctx.globalAlpha = 1 - age / 1.1; ctx.fillStyle = f.color; ctx.beginPath(); ctx.arc(x, y, Math.max(1.5, TS * .05), 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1;
+      } else {
+        const life = f.type === 'burst' ? 1.2 : .9;
+        if (age > life) { fx.splice(k, 1); continue; }
+        ctx.globalAlpha = 1 - age / life; ctx.strokeStyle = f.color; ctx.lineWidth = f.type === 'burst' ? 4 : 2.5;
+        ctx.beginPath(); ctx.arc(ox + (f.x + .5) * TS, oy + (f.y + .5) * TS, TS * (.3 + age * (f.type === 'burst' ? 2.2 : 1.2)), 0, Math.PI*2); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    }
+    // Spielfigur: kleiner Lichtfunke
+    const px = ox + (rp.x + .5) * TS, py = oy + (rp.y + .5) * TS;
+    const pulse = 1 + .08 * Math.sin(t * 5);
+    const halo = ctx.createRadialGradient(px, py, 0, px, py, TS * 1.4);
+    halo.addColorStop(0, 'rgba(255,245,210,.55)'); halo.addColorStop(1, 'rgba(255,245,210,0)');
+    ctx.fillStyle = halo; ctx.fillRect(px - TS*1.5, py - TS*1.5, TS*3, TS*3);
+    ctx.save(); ctx.shadowColor = 'rgba(255,240,190,1)'; ctx.shadowBlur = TS * .6;
+    ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.arc(px, py, TS * .2 * pulse, 0, Math.PI*2); ctx.fill(); ctx.restore();
+    ctx.fillStyle = '#ffd77a'; for (let k = 0; k < 4; k++) { const a = t * 2.2 + k * Math.PI / 2; ctx.beginPath(); ctx.arc(px + Math.cos(a) * TS*.32, py + Math.sin(a) * TS*.32, Math.max(1.2, TS*.04), 0, Math.PI*2); ctx.fill(); }
+    // Schnee im Lichtschein
+    ctx.fillStyle = 'rgba(255,255,255,.55)';
+    snowParts.forEach(sp => { sp.y += sp.s / 60; sp.x += Math.sin(t + sp.r) * .0004; if (sp.y > 1) { sp.y = 0; sp.x = Math.random(); } ctx.beginPath(); ctx.arc(sp.x * W, sp.y * H, sp.r, 0, Math.PI*2); ctx.fill(); });
+    // Abschluss: goldenes Licht über allem
+    if (finale) { finale.t = (now - finale.t0) / 1000; ctx.fillStyle = `rgba(255,205,110,${Math.min(.28, finale.t * .1)})`; ctx.fillRect(0, 0, W, H); }
+    g.raf = requestAnimationFrame(frame);
+  }
+
+  // ---------- Karte am Rand ----------
+  function drawMap() {
+    if (mapPanel.classList.contains('hidden')) return;
+    const mw = mapCanvas.width / dpr, mh = mapCanvas.height / dpr;
+    mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    mctx.fillStyle = '#01040a'; mctx.fillRect(0, 0, mw, mh);
+    const z = mapZoom;
+    let ox = mw / 2 - (pos[0] + .5) * z, oy = mh / 2 - (pos[1] + .5) * z;
+    if (N * z <= mw) ox = (mw - N * z) / 2; else ox = Math.min(0, Math.max(mw - N * z, ox));
+    if (N * z <= mh) oy = (mh - N * z) / 2; else oy = Math.min(0, Math.max(mh - N * z, oy));
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (!explored[y*N + x]) continue;
+      const c = ch(x, y), wall = isWallAt(x, y);
+      mctx.fillStyle = wall ? (c === 'G' ? '#4a7ac0' : c === 'R' ? '#6a4aa8' : '#24476e') : c === 'i' ? '#8fd2f5' : (c === 'G' ? '#bfe4ff' : '#cfdced');
+      mctx.fillRect(ox + x*z, oy + y*z, z, z);
+      if (c === 'X' && secretsFound.has(x + ',' + y)) { mctx.fillStyle = '#ffd77a'; mctx.fillRect(ox + x*z, oy + y*z, z, z); }
+      if ('1234'.includes(c) && z >= 4) { mctx.fillStyle = plateLit.has(c) || P().runes ? '#ffd77a' : '#6a7686'; mctx.fillRect(ox + x*z + z*.2, oy + y*z + z*.2, z*.6, z*.6); }
+      if (IP_CRYSTALS[c]) { const got = P().crys[IP_CRYSTALS[c].key]; mctx.fillStyle = IP_CRYSTALS[c].color; mctx.globalAlpha = got ? .5 : 1; mctx.beginPath(); mctx.arc(ox + (x + .5)*z, oy + (y + .5)*z, Math.max(2, z*.45), 0, Math.PI*2); mctx.fill(); mctx.globalAlpha = 1; if (got && z >= 6) { mctx.fillStyle = '#fff'; mctx.font = `${Math.round(z)}px sans-serif`; mctx.textAlign = 'center'; mctx.textBaseline = 'middle'; mctx.fillText('✓', ox + (x + .5)*z, oy + (y + .5)*z); } }
+      if (c === 'L') { mctx.fillStyle = finale ? '#ffd77a' : '#8090b0'; mctx.fillRect(ox + x*z, oy + y*z, z, z); }
+    }
+    // Spielfigur
+    mctx.fillStyle = '#fff6c8'; mctx.shadowColor = '#ffd77a'; mctx.shadowBlur = 6;
+    mctx.beginPath(); mctx.arc(ox + (rp.x + .5)*z, oy + (rp.y + .5)*z, Math.max(2.5, z*.5), 0, Math.PI*2); mctx.fill(); mctx.shadowBlur = 0;
+  }
+  g.mapTimer = setInterval(() => { if (g.alive) drawMap(); }, 250);
+
+  function renderHud() { layer.querySelectorAll('#ipCrys i').forEach(i => i.classList.toggle('got', !!P().crys[i.dataset.k])); }
+
+  // ---------- Abschluss ----------
+  function startFinale() {
+    if (finale) return;
+    finale = {t0:performance.now(), t:0};
+    heldDir = null; queued = null;
+    day12Progress.done = true; g.persist(true);
+    playSound('finale');
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => g.later(() => playTone(f, 1.6, Number(sfxVol.value) * .07, 'sine'), 600 + i * 220));
+    g.later(() => playSound('brew'), 2200);
+    for (let y = 0; y <= 8; y++) for (let x = 13; x <= 21; x++) explored[y*N + x] = 1;
+    g.toast('✨ Der Lichtkristall erwacht …', 3000);
+    g.later(showFinal, 4600);
+  }
+  function showFinal() {
+    const ov = document.createElement('div');
+    ov.className = 'ip-overlay'; ov.dataset.final = '1';
+    ov.innerHTML = `<div class="ip-card gold">
+      <div style="font-size:2.4rem">💎✨</div>
+      <p class="ip-text" style="margin-top:.4rem">Goldenes Licht flutet die Kristallkammer. Die Eiswände funkeln wie tausend Sterne, und im Herzen des erwachten Kristalls erscheinen leuchtende Worte – die letzte Botschaft des Eispalastes.</p>
+      <div class="ip-frag"><small>Letztes Textfragment</small>„${ipFragmentText().replace(/</g, '&lt;')}“</div>
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap">
+        <button type="button" class="ip-btn ghost" id="ipStay">Im Palast bleiben</button>
+        <button type="button" class="ip-btn gold" id="ipDone">Zurück zum Türchen</button>
+      </div></div>`;
+    bodyEl.appendChild(ov);
+    ov.querySelector('#ipDone').addEventListener('click', closeIceGame);
+    ov.querySelector('#ipStay').addEventListener('click', () => ov.remove());
+    if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Lichtkristall erweckt');
+  }
+  function showIntro() {
+    const ov = document.createElement('div');
+    ov.className = 'ip-overlay';
+    ov.innerHTML = `<div class="ip-card">
+      <div style="font-size:2.4rem">🏰❄️</div>
+      <p class="ip-text" style="margin-top:.4rem">Vor dir öffnet sich ein Palast aus Eis. Seine Gänge liegen in tiefer Dunkelheit – nur dein kleiner Lichtfunke erhellt den Weg. Irgendwo hier ruhen drei Kristallfragmente. Erst wenn du alle gefunden hast, öffnet sich das große Tor zur Kristallkammer.</p>
+      <p style="font-size:.9rem;margin-top:.7rem;line-height:1.6">${coarse ? 'Steuere mit dem <b>Steuerkreuz</b> unten links oder wische über das Bild. Die Karte öffnest du mit 🗺️.' : 'Steuere mit <span class="ip-keys"><b>W</b><b>A</b><b>S</b><b>D</b></span> oder den Pfeiltasten. Die Karte rechts oben kannst du mit + / − zoomen (M blendet sie aus).'}<br>Vorsicht auf blankem Eis – dort rutschst du, bis dich etwas aufhält. Und achte auf ungewöhnliche Lichtspuren in den Wänden …</p>
+      <button type="button" class="ip-btn" id="ipGo">Los geht's ✨</button></div>`;
+    bodyEl.appendChild(ov);
+    ov.querySelector('#ipGo').addEventListener('click', () => { ov.remove(); playSound('toggleOn'); });
+  }
+
+  resize();
+  updateVisibility();
+  renderHud();
+  g.raf = requestAnimationFrame(frame);
+  if (P().done || solvedDays.includes(day)) { g.toast('Der Lichtkristall leuchtet noch immer golden.'); }
+  else if (!P().pos && !P().exp) showIntro();
+  g.debug = {get pos() { return pos; }, tryMove, isWallAt, grid, get busy() { return busy; }};
+}
+
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
   'Ein weiteres Teil ist als winziges ✦ unterhalb des Kalenders versteckt. Es erscheint, sobald du Türchen 5 geöffnet hast.',
@@ -5713,7 +6433,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -5831,6 +6551,7 @@ function closeMessageModal(silent=false){
   stopArchiveGame();
   stopLabGame();
   stopMusicGame();
+  stopIceGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
