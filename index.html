@@ -541,7 +541,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 13:{emoji:"✉️",text:"Die geheime Weihnachtspost 🕯️\n\nIn einem alten Weihnachtspostzimmer wartet ein Brief auf dich – ohne Absender, verschlossen mit einem rätselhaften Wachssiegel. Jemand hat Spuren hinterlassen. Folge ihnen.",hint:"Untersuche alles im Postzimmer genau und schau regelmäßig ins Inventar. Im Spiel gibt dir 💡 Tipp jederzeit einen kleinen Hinweis, ohne die Lösung zu verraten.",solution:"Siegel = Posthorn mit Tannenzweig (Notizbuch) → linke Schreibtischschublade → Windmühlen-Briefmarke auf Mühlental der Karte → hinter dem Kranz die Notiz → zusammensetzen → Chiffrierscheibe aus dem Regal, Verschiebung 13 (Kalender) → „DIE KOMMODE KENNT DIE ZAHL DER MUEHLE“ → Kommode 2412 → Schlüssel → Schatulle aus dem Briefkasten → Kerze an das Siegel halten.",answerMode:"text",correctAnswer:"",choices:[],explanation:"den Anfang einer neuen Nacht."},
 // Türchen 14: Abenteuer „Der letzte Zug nach Winterstern“ (Spiel weiter unten, TRAIN_DAY). Textfragment folgt (explanation).
 14:{emoji:"🚂",text:"Der letzte Zug nach Winterstern ✨\n\nMitten im Schnee liegt ein vergessener Bahnhof. Ein alter Weihnachtszug wartet darauf, wieder zu fahren – zu einer Stadt, die nur wenige je erreicht haben.",hint:"Untersuche im Bahnhof alles genau: Schalter, Schilder, Aushang, Uhr, Stellwerk und Gepäck. Alle Hinweise findest du im Spiel unter 📜 Notizen, Hilfe gibt es bei 💡 Tipp.",solution:"Fahrkarten: Grün (Zug 7) → Tannenhain, Blau (Zug 12) → Eisbach, Rot (Zug 3, 18:24) → Glockenstadt, Gold (Zug 1, 23:59) → Winterstern. Stellwerk: W1 oben, W2 Wasserturm, W3 Schutzgleis, W4 Winterstern. Koffer → Zahnrad. Lok: Teile einsetzen, Druck 12–14 bar halten. Weichen: Tannenzapfen · Gleis 3 · linkes Gleis (Polarstern) · rechte Stadt (7 Türme mit Stern).",answerMode:"text",correctAnswer:"",choices:[],explanation:"Seine Zahl ist die Ziffer,"},
-15:{emoji:"🦋",text:"Du gibst mir immer noch Schmetterlinge im Bauch.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"mit der jede Zählung beginnt."},
+// Türchen 15: Point-and-Click-Adventure „Die vergessene Kristallmine“ (Spiel weiter unten, MINE_DAY).
+15:{emoji:"💎",text:"Die vergessene Kristallmine ⛏️\n\nTief unter einem verschneiten Berg liegt eine längst vergessene Mine. Die Maschinen stehen still, die große Kristallkammer ist verschlossen – doch die Kristalle schlafen nicht für immer.",hint:"Untersuche alles, sammle Gegenstände und kombiniere sie. Über die 🗺️ Karte wechselst du zwischen entdeckten Räumen, 💡 gibt dir drei Stufen von Hinweisen.",solution:"R1: Spitzhackenkopf + Holzstiel → Spitzhacke, gerissene Brocken weg, Griff aufs Förderrad, kurbeln · R2: Schlüssel → Schrank; groß – klein – mittel einsetzen, Hebel · R3: Lorenrad, Steuerkasten aufhebeln, W1 Abzweig, W2 Abzweig, W3 gerade · R4: Blau – Violett – Türkis · R5: Lichtquelle an, Linse + Spiegel einsetzen, Spiegel 1 ╱ 2 ╱ 3 ╲ 4 ╱ S ╱ · R6: Räder 60 + 30, Ventil 1+3 auf / 2 zu, 6–7 bar halten, Energiezelle + Kabel · R7: Kristalle nach Ringfarbe, Ringe ausrichten, Energiehebel.",answerMode:"text",correctAnswer:"",choices:[],explanation:"mit der jede Zählung beginnt."},
 16:{emoji:"🎁",text:"Du bist das beste Geschenk meines Lebens.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Schlüssel schließlich verrät dir"},
 17:{emoji:"💫",text:"Ich bin so stolz auf alles, was du tust.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"seine Zahl durch das, was"},
 18:{emoji:"🍪",text:"Süßer als jedes Weihnachtsplätzchen bist du!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"er öffnet: Ein Schloss."},
@@ -620,6 +621,8 @@ let day12Progress = {pos:null, exp:'', crys:{c:false, m:false, k:false}, rune:0,
 let day13Progress = {nb:false, sealId:false, drawer:false, stamp:false, mapDone:false, wreath:false, noteDone:false, disc:false, decoded:false, kommode:false, box:false, boxOpen:false, done:false};
 // Spielstand Türchen 14 (Bahnhof, Fahrkarten, Weichen, Lok, Zugfahrt, Ankunft) – wird nach dem Laden mit defaultDay14Progress() ersetzt
 let day14Progress = {tk:[-1,-1,-1,-1], sw:[0,0,0,0], leg:0, clue:0};
+// Spielstand Türchen 15 (Kristallmine: Räume, Inventar, Rätselzustände, Hinweise)
+let day15Progress = {room:1, unlocked:1, done:[false,false,false,false,false,false,false], inv:[], used:[], found:[], f:{}, hints:{}, finished:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -667,6 +670,7 @@ function loadProgress() {
     day12Progress = defaultDay12Progress();
     day13Progress = defaultDay13Progress();
     day14Progress = defaultDay14Progress();
+    day15Progress = defaultDay15Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -682,15 +686,16 @@ function loadProgress() {
     day12Progress = sanitizeDay12(saved.day12);
     day13Progress = sanitizeDay13(saved.day13);
     day14Progress = sanitizeDay14(saved.day14);
+    day15Progress = sanitizeDay15(saved.day15);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -724,6 +729,7 @@ async function clearCloudProgress() {
     day12Progress = defaultDay12Progress();
     day13Progress = defaultDay13Progress();
     day14Progress = defaultDay14Progress();
+    day15Progress = defaultDay15Progress();
     saveProgress();
     return;
   }
@@ -744,6 +750,7 @@ async function clearCloudProgress() {
   day12Progress = defaultDay12Progress();
   day13Progress = defaultDay13Progress();
   day14Progress = defaultDay14Progress();
+  day15Progress = defaultDay15Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -878,6 +885,13 @@ const SFX = {
   brew:      v => { [392,523,659,784,1047].forEach((f,i) => bell(f, v*.07, i*.12, 1.4)); playNoise(1.4, v*.05, 1500, 7000, .2, 2); },
   crystal:   v => { [1319,1568,1976,2637].forEach((f,i) => bell(f, v*.07, i*.07, 1.4)); playNoise(.8, v*.04, 4000, 9000, 0, 4); },
   secret:    v => { playNoise(.6, v*.1, 900, 3500, 0, .8); [784,1047,1319].forEach((f,i) => bell(f, v*.05, .2+i*.1, 1)); },
+  // Türchen 15: Minen-Geräusche
+  pickaxe:   v => { playNoise(.09, v*.16, 3200, 1400, 0, 3); playTone(1850, .12, v*.05, 'triangle'); playTone(1240, .16, v*.04, 'triangle', .02); },
+  rockFall:  v => { playNoise(.7, v*.14, 900, 200, 0, 1.2); playTone(70, .5, v*.12, 'sine'); },
+  crank:     v => { playTone(900, .025, v*.05, 'square'); playNoise(.03, v*.05, 2500, 1500, 0, 4); },
+  cartRoll:  v => { playNoise(.28, v*.08, 420, 160, 0, 1); playTone(95, .08, v*.05, 'square', .1); },
+  magic:     v => { playSweep(380, 1500, .7, v*.05, 'sine'); [1047,1319,1568,2093].forEach((f,i) => bell(f, v*.05, i*.09, 1.2)); },
+  deepBoom:  v => { playSweep(110, 38, 2.4, v*.22, 'sine'); playNoise(2, v*.07, 260, 120, 0, .7); [262,330,392,523].forEach((f,i) => bell(f, v*.05, .8 + i*.25, 2.2)); },
   // Türchen 14: Zug-Geräusche
   trainWhistle: v => { [587,740,880].forEach((f,i) => { playSweep(f*.9, f, .14, v*.03, 'triangle', i*.01); playTone(f, 1.3, v*.04, 'triangle', .12); playTone(f*2, 1.1, v*.012, 'sine', .12); }); playNoise(1.4, v*.06, 1300, 1600, .05, 2.5); },
   chuff:     v => { playNoise(.18, v*.07, 900, 260, 0, .7); },
@@ -902,6 +916,7 @@ function playSound(name, minGap=0) {
   if (iceGame && iceGame.muted) return; // Ton im Eispalast ausgeschaltet
   if (postGame && postGame.muted) return; // Ton im Postzimmer ausgeschaltet
   if (trainGame && trainGame.sfxMuted) return; // Geräusche im Zug-Abenteuer ausgeschaltet
+  if (mineGame && mineGame.sfxMuted) return; // Geräusche in der Kristallmine ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1175,9 +1190,9 @@ function cleanPuzzle(data, fallback) {
 }
 
 // Inhaltsversion je Türchen. Erhöhen, wenn eingebaute Inhalte (z. B. Textfragmente) neu verteilt werden müssen.
-// 9–14: eingebaute Spiele (komplett aktualisiert) · 15–23: nur das Textfragment wird aktualisiert.
-const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:2, 16:2, 17:2, 18:2, 19:2, 20:2, 21:2, 22:2, 23:2};
-const FRAGMENT_ONLY_DAYS = [15, 16, 17, 18, 19, 20, 21, 22, 23];
+// 9–15: eingebaute Spiele (komplett aktualisiert) · 16–23: nur das Textfragment wird aktualisiert.
+const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:3, 16:2, 17:2, 18:2, 19:2, 20:2, 21:2, 22:2, 23:2};
+const FRAGMENT_ONLY_DAYS = [16, 17, 18, 19, 20, 21, 22, 23];
 function puzzleVersionFor(day) { return PUZZLE_VERSIONS[day] || 1; }
 async function writePuzzleToCloud(day, puzzle) {
   if (!isAdmin) throw new Error('Keine Admin-Berechtigung.');
@@ -1233,9 +1248,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–14 werden bei veralteter
+  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–15 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3],[15,3]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1335,15 +1350,16 @@ async function startCloudForUser(user) {
             11: {answerHash:''},
             12: {answerHash:''},
             13: {answerHash:''},
-            14: {answerHash:''}
+            14: {answerHash:''},
+            15: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,9,10,11,12,13,14].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
             const requiredVersion = puzzleVersionFor(day);
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14) && publishedVersion < requiredVersion);
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14 || day === 15) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1381,6 +1397,7 @@ async function startCloudForUser(user) {
           day12Progress = defaultDay12Progress();
           day13Progress = defaultDay13Progress();
           day14Progress = defaultDay14Progress();
+          day15Progress = defaultDay15Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1395,6 +1412,7 @@ async function startCloudForUser(user) {
               if (day === 12 && doc.data().day12) day12Progress = sanitizeDay12(doc.data().day12);
               if (day === 13 && doc.data().day13) day13Progress = sanitizeDay13(doc.data().day13);
               if (day === 14 && doc.data().day14) day14Progress = sanitizeDay14(doc.data().day14);
+              if (day === 15 && doc.data().day15) day15Progress = sanitizeDay15(doc.data().day15);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1507,7 +1525,8 @@ async function resetSingleDoor(day) {
     : day === 11 ? '\n\nAchtung: Alle geschafften Runden der Spieluhr werden zurückgesetzt.'
     : day === 12 ? '\n\nAchtung: Position, erkundete Karte, Kristalle, Runen und Geheimgänge im Eispalast werden zurückgesetzt.'
     : day === 13 ? '\n\nAchtung: Alle Fundstücke, geöffneten Behälter und gelösten Rätsel im Postzimmer werden zurückgesetzt.'
-    : day === 14 ? '\n\nAchtung: Fahrkarten, Weichen, Lok-Reparatur, Zugfahrt und Ankunft in Winterstern werden zurückgesetzt.' : '';
+    : day === 14 ? '\n\nAchtung: Fahrkarten, Weichen, Lok-Reparatur, Zugfahrt und Ankunft in Winterstern werden zurückgesetzt.'
+    : day === 15 ? '\n\nAchtung: Alle Räume, Gegenstände, Rätsel und Hinweise in der Kristallmine werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1519,6 +1538,7 @@ async function resetSingleDoor(day) {
   const oldDay12 = day12Progress;
   const oldDay13 = day13Progress;
   const oldDay14 = day14Progress;
+  const oldDay15 = day15Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1535,6 +1555,7 @@ async function resetSingleDoor(day) {
   if (day === 12) day12Progress = defaultDay12Progress();
   if (day === 13) day13Progress = defaultDay13Progress();
   if (day === 14) day14Progress = defaultDay14Progress();
+  if (day === 15) day15Progress = defaultDay15Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1554,6 +1575,7 @@ async function resetSingleDoor(day) {
     if (day === 12) day12Progress = oldDay12;
     if (day === 13) day13Progress = oldDay13;
     if (day === 14) day14Progress = oldDay14;
+    if (day === 15) day15Progress = oldDay15;
     renderCalendar();
     throw e;
   }
@@ -1837,6 +1859,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',iceSection);
     buildIceCard(iceSection, day);
   }
+  // Türchen 15: Kristallmine (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopMineGame();
+  const oldMineCard=document.getElementById('day15Game');
+  if (oldMineCard) oldMineCard.remove();
+  if (day===MINE_DAY) {
+    const mineSection=document.createElement('section');
+    mineSection.id='day15Game';
+    mineSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',mineSection);
+    buildMineCard(mineSection, day);
+  }
   // Türchen 14: Zug nach Winterstern (Startkarte; das Spiel selbst öffnet sich im Vollbild).
   stopTrainGame();
   const oldTrainCard=document.getElementById('day14Game');
@@ -1871,7 +1904,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14 || day===15);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -8822,6 +8855,1480 @@ function openTrainGame(day) {
   g.debug = {hot, showRoom, startRide, showTown, depart, openItem};
 }
 
+// =====================================================================
+// Türchen 15: „Die vergessene Kristallmine“ – Point-and-Click-Adventure mit 7 Räumen (Vollbild)
+// R1 Eingang:      Spitzhackenkopf + Holzstiel kombinieren → gerissene Brocken weg (Schlüssel, Griff) → Griff ans Förderrad → kurbeln
+// R2 Werkstatt:    Schlüssel → Schrank; drei Zahnräder (Schrank, Schublade, Schrott) nach Bauplan einsetzen → Hebel
+// R3 Lorenkreuzung: Lorenrad an die Lore, Steuerkasten mit Spitzhacke öffnen, Weichen stellen → Lore trifft den Bremshebel
+// R4 Kristallhöhle: Wandzeichnungen → Blau · Violett · Türkis auf die Sockel → Tor + Kristallscherbe
+// R5 Halle des Lichts: Spiegel drehen, Linse und Spiegel einsetzen → Empfänger I, II, III → Energiezelle
+// R6 Förderanlage: Zahnradkette, Ventile + Druck, Energiezelle + Kabel → Maschine läuft → Goldkristall
+// R7 Herz der Mine: vier Kristalle in die Halterungen, Ringe ausrichten, Energiehebel → Finale → Fragment
+// Spielstand in Firebase: users/{uid}/progress/15 → Feld „day15“ (Admin/Vorschau: lokal)
+// =====================================================================
+const MINE_DAY = 15;
+const KM_ROOMS = [
+  {id:1, name:'Der alte Mineneingang', short:'Eingang', x:90,  y:60},
+  {id:2, name:'Die alte Werkstatt',    short:'Werkstatt', x:250, y:70},
+  {id:3, name:'Die Lorenkreuzung',     short:'Lorenkreuzung', x:300, y:170},
+  {id:4, name:'Die Kristallhöhle',     short:'Kristallhöhle', x:130, y:200},
+  {id:5, name:'Die Halle des Lichts',  short:'Halle des Lichts', x:90, y:310},
+  {id:6, name:'Die vergessene Förderanlage', short:'Förderanlage', x:270, y:320},
+  {id:7, name:'Das Herz der Mine',     short:'Herz der Mine', x:190, y:410}
+];
+const KM_ITEMS = {
+  pickHead:{name:'Spitzhackenkopf', icon:'⛏️', desc:'Der eiserne Kopf einer Spitzhacke – ohne Stiel ist er kaum zu gebrauchen.'},
+  shaft:   {name:'Holzstiel', icon:'🪵', desc:'Ein kräftiger Holzstiel. Er hätte genau die richtige Länge für ein Werkzeug.'},
+  pickaxe: {name:'Alte Spitzhacke', icon:'⛏️', desc:'Wieder zusammengesetzt! Damit lässt sich Gestein lösen – oder etwas aufhebeln.'},
+  key:     {name:'Rostiger Schlüssel', icon:'🗝️', desc:'Ein schwerer, rostiger Schlüssel mit eingeprägtem Zahnrad-Symbol.'},
+  handle:  {name:'Metallgriff', icon:'🔩', desc:'Ein Kurbelgriff aus Eisen mit vierkantigem Loch – er passt auf eine Achse.'},
+  gearL:   {name:'Großes Zahnrad', icon:'⚙️', desc:'Ein großes Messingzahnrad mit 16 Zähnen.'},
+  gearM:   {name:'Mittleres Zahnrad', icon:'⚙️', desc:'Ein mittelgroßes Zahnrad mit 12 Zähnen.'},
+  gearS:   {name:'Kleines Zahnrad', icon:'⚙️', desc:'Ein kleines Zahnrad mit 8 Zähnen.'},
+  wheel:   {name:'Lorenrad', icon:'🛞', desc:'Ein eisernes Rad mit Spurkranz – wie für eine Grubenlore gemacht.'},
+  lens:    {name:'Kristalllinse', icon:'🔍', desc:'Eine geschliffene Kristalllinse. Sie bündelt Licht zu einem kräftigen Strahl.'},
+  mirror:  {name:'Spiegel', icon:'🪞', desc:'Ein kleiner, polierter Spiegel in einer drehbaren Messingfassung.'},
+  cBlue:   {name:'Blauer Kristall', crystal:'#4aa8ff', desc:'Ein Kristall, der im Dunkeln tiefblau leuchtet.'},
+  cViolet: {name:'Violetter Kristall', crystal:'#b07aff', desc:'Ein Kristall mit sanftem violettem Leuchten.'},
+  cTurq:   {name:'Türkiser Kristall', crystal:'#3fe0c8', desc:'Ein klarer türkiser Kristall, der von innen schimmert.'},
+  cRed:    {name:'Roter Kristall', crystal:'#ff5a5a', desc:'Ein roter Kristall. Im Dunkeln leuchtet er nicht – er wirkt wie schlafend.'},
+  cGreen:  {name:'Grüner Kristall', crystal:'#5ad86a', desc:'Ein grüner Kristall. Auch er leuchtet im Dunkeln nicht.'},
+  shard:   {name:'Kristallscherbe', crystal:'#f2f6ff', desc:'Eine weiße Scherbe, die sanft pulsiert – wie ein Herzschlag.'},
+  cell:    {name:'Energiezelle', icon:'🔋', desc:'Eine alte Energiezelle, gefüllt mit gebündeltem Kristalllicht.'},
+  cGold:   {name:'Goldkristall', crystal:'#ffc94a', desc:'Ein warm leuchtender Goldkristall aus der Tiefe der Mine.'}
+};
+const KM_RECIPES = [{a:'pickHead', b:'shaft', out:'pickaxe'}];
+const KM_CRYSTALS = ['cBlue','cViolet','cTurq','cRed','cGreen','shard','cGold'];
+const KM_FINAL_MSG = 'Du hast die vergessene Mine wieder zum Leben erweckt. Wo einst Dunkelheit herrschte, leuchtet nun wieder das Herz der Kristalle. Doch die tiefsten Geheimnisse liegen manchmal nicht unter der Erde, sondern in den Zeichen, die uns den Weg weisen.';
+const KM_MASTER = '„Wer das Herz der Mine erreichen möchte, muss verstehen, was tief unter dem Stein verborgen liegt. Die Kristalle schlafen nicht für immer. Doch nur wer die alten Mechanismen wieder zum Leben erweckt, wird den Weg zu ihnen finden.“';
+// Raum 1: Gesteinsbrocken (locker = mit Rissen)
+const KM_ROCKS = [{x:330, y:330, r:46, loose:true, item:'key'}, {x:420, y:300, r:58, loose:false}, {x:505, y:340, r:44, loose:true, item:'handle'}, {x:380, y:395, r:52, loose:false}, {x:470, y:410, r:40, loose:true}];
+// Raum 2: Achsen der Fördermaschine (Bauplan: groß – klein – mittel)
+const KM_AXLES = [{id:'a', x:150, need:'gearL'}, {id:'b', x:268, need:'gearS'}, {id:'c', x:366, need:'gearM'}];
+const KM_GEAR_R = {gearL:72, gearM:52, gearS:36};
+// Raum 4: Lösung der Sockel (links → rechts)
+const KM_SOCKET_SOLUTION = ['cBlue','cViolet','cTurq'];
+// Raum 5: Lichtraster 7 × 5
+const KM_GRID = {cols:7, rows:5, src:{c:0, r:2},
+  mirrors:[{c:2,r:2,ok:0,n:'1'},{c:2,r:0,ok:0,n:'2'},{c:5,r:0,ok:1,n:'3'},{c:2,r:3,ok:0,n:'4'},{c:4,r:4,n:'5'},{c:6,r:1,n:'6'},{c:0,r:0,n:'7'},{c:4,r:1,n:'8'}],
+  mount:{c:5, r:3}, lensAt:{c:5, r:1}, rocks:[[3,2],[4,2],[1,4]],
+  receivers:[{c:2,r:1,n:'I'},{c:5,r:2,n:'II'},{c:2,r:4,n:'III'}]};
+const KM_MIRROR_START = [1, 1, 0, 1, 0, 1, 0, 1]; // 0 = „/“, 1 = „\“
+// Raum 6: Zahnradkette – Abstände zwischen den Achsen
+const KM_R6 = {motor:{x:110, r:40}, b:{x:210}, c:{x:300}, out:{x:360, r:30}, rack:[30, 45, 60, 75], needB:60, needC:30};
+// Raum 6: Kabelfeld 3 × 2 (Typ: c = Kurve [N,O], s = gerade [O,W], x = Fels)
+const KM_TILES = [{t:'c'}, {t:'x'}, {t:'c'}, {t:'c'}, {t:'s'}, {t:'s'}];
+const KM_TILE_START = [0, 0, 0, 1, 1, 1];
+// Raum 7: Halterungen und Ringe
+const KM_HOLDERS = [{item:'cRed', col:'#ff5a5a', x:300, y:215, ang:315}, {item:'cGreen', col:'#5ad86a', x:700, y:215, ang:45}, {item:'shard', col:'#f2f6ff', x:300, y:455, ang:225}, {item:'cGold', col:'#ffc94a', x:700, y:455, ang:135}];
+const KM_RING_START = [45, 315, 45, 315];
+
+const KM_HINTS = {
+  r1:['Der Eingang ist verschüttet. Sieh dich nach Werkzeug um – manchmal liegt ein Werkzeug in Einzelteilen herum.',
+      'In der Werkzeugkiste liegt ein Spitzhackenkopf, an den Stützbalken lehnt ein Holzstiel. Wähle einen der beiden im Inventar aus und tippe dann den anderen an, um sie zu kombinieren. Die Nachricht des Minenmeisters verrät, welche Brocken locker sind.',
+      'Wähle die Spitzhacke aus und schlage nur die drei Brocken mit Rissen weg. Darunter findest du einen Schlüssel und einen Metallgriff. Setze den Griff (auswählen, dann aufs Förderrad tippen) und kurble das Rad, bis sich das Tor hebt.'],
+  r2:['Auf der Werkbank liegt ein Bauplan der alten Fördermaschine. Er zeigt, wie die Zahnräder angeordnet sind.',
+      'Drei brauchbare Zahnräder sind in der Werkstatt verteilt: im verschlossenen Werkzeugschrank, in der Schublade der Werkbank und im Haufen alter Bauteile. Den Schrank öffnet der rostige Schlüssel.',
+      'Laut Bauplan gehört links das große Zahnrad hin, in die Mitte das kleine und rechts das mittlere. Setze sie in der Maschine so ein und ziehe den Hebel.'],
+  r3:['Die Lore steht schief – ihr fehlt etwas. Und der Steuerkasten will sich nicht öffnen lassen.',
+      'Das Lorenrad aus dem Schrotthaufen der Werkstatt passt an die Lore. Den festgerosteten Deckel des Steuerkastens kannst du mit der Spitzhacke aufhebeln.',
+      'Stelle im Steuerkasten W1 auf „Abzweig“, W2 auf „Abzweig“ und W3 auf „gerade“, sodass die goldene Linie beim Bremshebel endet. Dann die Lore starten.'],
+  r4:['Die Wandzeichnungen erzählen, welche Kristalle das Tor erwecken – und wie sie stehen müssen.',
+      'Nur die im Dunkeln leuchtenden Kristalle (Blau, Violett, Türkis) gehören auf die Sockel. Zwei davon sind versteckt: hinter einem Riss in der Wand und unter einer Kalkkruste, die du mit der Spitzhacke aufschlagen kannst.',
+      'Lege von links nach rechts: Blau – Violett – Türkis.'],
+  r5:['Der Lichtstrahl muss die Empfänger I, II und III nacheinander treffen. Tippe die Spiegel an, um sie zu drehen.',
+      'Zuerst muss die Lichtquelle leuchten. An einer Stelle fehlt ein Spiegel, an einer anderen eine Linse – ohne Linse verliert sich das Licht. Den Spiegel hast du in der Kristallhöhle gefunden, die Linse im Seitentunnel der Lorenkreuzung.',
+      'Stelle Spiegel 1 auf ╱, Spiegel 2 auf ╱, Spiegel 3 auf ╲, Spiegel 4 auf ╱ und den eingesetzten Spiegel auf ╱. Die Spiegel 5–8 spielen keine Rolle.'],
+  r6a:['Die Zahnräder müssen genau ineinandergreifen – nicht zu groß, nicht zu klein.',
+       'Der Abstand zwischen zwei Achsen entspricht der Summe der beiden Radien. Probiere, welches Rad an jeder Achse genau passt – überlappende Räder leuchten rot, Lücken bleiben grau.',
+       'An die erste freie Achse gehört das zweitgrößte Rad, an die zweite das kleinste. Dann den Hebel „Kraft übertragen“ ziehen.'],
+  r6b:['Lies das Messingschild an der Druckleitung.',
+       'Die beiden Leitungen zur Maschine müssen offen sein, die Ablassleitung geschlossen. Erst dann baut sich stabiler Druck auf – pumpe, aber nicht zu viel.',
+       'Ventil 1 und Ventil 3 öffnen, Ventil 2 schließen. Pumpe, bis der Zeiger im grünen Bereich (6–7 bar) steht, und halte ihn dort durch kurzes Nachpumpen, bis der Ring voll ist.'],
+  r6c:['Ohne Energie läuft keine Maschine. Woher könnte eine Energiezelle kommen?',
+       'Die Energiezelle aus der Halle des Lichts gehört in die Fassung. Danach müssen die Kabelstücke eine durchgehende Leitung von der Zelle zur Maschine bilden.',
+       'Drehe die Kabelstücke so, dass die Leitung von der Zelle erst nach unten, dann nach rechts bis zur Maschine läuft, und lege den Schalter um.'],
+  r6d:['Alle drei Teile der Anlage sind bereit. Jetzt fehlt nur noch der Startbefehl.',
+       'Die zentrale Fördermaschine in der Mitte lässt sich jetzt starten.',
+       'Tippe auf die zentrale Fördermaschine und nimm danach den Goldkristall vom Förderband.'],
+  r7:['Vier Halterungen, vier farbige Ringe – und du hast passende Kristalle gesammelt.',
+      'Rot und Grün stammen aus der Kristallhöhle, die weiße Scherbe vom Kristalltor, Gold von der Förderanlage. Danach muss jeder Ring des zentralen Mechanismus zu seiner Halterung zeigen.',
+      'Setze jeden Kristall in die Halterung mit dem gleichfarbigen Ring, drehe im Mechanismus jeden Ring, bis seine Markierung auf die gleichfarbige Halterung zeigt, und lege dann den Energiehebel um.']
+};
+
+let mineGame = null;
+
+function defaultDay15Progress() { return {room:1, unlocked:1, done:[false,false,false,false,false,false,false], inv:[], used:[], found:[], f:{}, hints:{}, finished:false}; }
+function sanitizeDay15(d) {
+  const p = defaultDay15Progress();
+  if (!d || typeof d !== 'object') return p;
+  const room = Number(d.room), un = Number(d.unlocked);
+  p.unlocked = Number.isInteger(un) ? Math.max(1, Math.min(7, un)) : 1;
+  p.room = Number.isInteger(room) ? Math.max(1, Math.min(p.unlocked, room)) : 1;
+  if (Array.isArray(d.done)) p.done = p.done.map((_, i) => d.done[i] === true);
+  const items = arr => Array.isArray(arr) ? [...new Set(arr.filter(x => typeof x === 'string' && KM_ITEMS[x]))] : [];
+  p.found = items(d.found); p.used = items(d.used);
+  p.inv = items(d.inv).filter(x => p.found.includes(x) && !p.used.includes(x));
+  if (d.f && typeof d.f === 'object') Object.keys(d.f).forEach(k => {
+    if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) return;
+    const v = d.f[k];
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 24)) p.f[k] = v;
+    else if (Array.isArray(v) && v.length <= 12 && v.every(x => typeof x === 'number' || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 24))) p.f[k] = v.slice();
+  });
+  if (d.hints && typeof d.hints === 'object') Object.keys(KM_HINTS).forEach(k => { const n = Number(d.hints[k]); if (Number.isInteger(n) && n > 0) p.hints[k] = Math.min(3, n); });
+  p.finished = d.finished === true;
+  return p;
+}
+async function saveDay15Progress() {
+  const data = JSON.parse(JSON.stringify(day15Progress));
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(MINE_DAY))
+        .set({opened:true, day15:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+    } catch (e) {
+      console.error('Spielstand von Türchen 15 konnte nicht gespeichert werden:', e);
+      if (mineGame) mineGame.toast('Speichern gerade nicht möglich – dein Fortschritt bleibt hier erhalten und wird später erneut gespeichert.');
+      if (mineGame) mineGame.pendingSave = true;
+    }
+  } else saveProgress();
+}
+function kmFragmentText() { return String(appData.puzzles[MINE_DAY]?.explanation || defaultMessages[MINE_DAY]?.explanation || '').trim(); }
+
+// ---------------- Grafik-Helfer ----------------
+function kmGearPath(cx, cy, r, teeth, depth = 7) {
+  const pts = [], step = Math.PI * 2 / teeth, rin = r - depth;
+  for (let t = 0; t < teeth; t++) {
+    const b = t * step;
+    [[rin, 0], [r, .22], [r, .5], [rin, .72]].forEach(([rr, f]) => pts.push(`${(cx + Math.cos(b + step * f) * rr).toFixed(1)} ${(cy + Math.sin(b + step * f) * rr).toFixed(1)}`));
+  }
+  const h = Math.max(5, r * .22);
+  return `M${pts.join(' L')} Z M${cx + h} ${cy} A${h} ${h} 0 1 0 ${cx - h} ${cy} A${h} ${h} 0 1 0 ${cx + h} ${cy} Z`;
+}
+function kmGear(cx, cy, r, teeth, fill = '#b8863a', cls = '') {
+  return `<g class="km-g ${cls}" style="transform-box:fill-box;transform-origin:center"><path d="${kmGearPath(cx, cy, r, teeth)}" fill="${fill}" fill-rule="evenodd" stroke="#4a2e10" stroke-width="2"/>${[0, 1, 2].map(i => { const a = i * 2.094; return `<line x1="${cx}" y1="${cy}" x2="${(cx + Math.cos(a) * (r - 10)).toFixed(1)}" y2="${(cy + Math.sin(a) * (r - 10)).toFixed(1)}" stroke="#6a4418" stroke-width="${Math.max(2, r * .08)}"/>`; }).join('')}</g>`;
+}
+function kmCrystal(x, y, s, col, glow = true, rot = 0) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" ${glow ? 'filter="url(#kmGlow)"' : ''}>
+    <path d="M0 -40 L12 -22 L10 18 L0 26 L-10 18 L-12 -22 Z" fill="${col}" opacity=".92"/><path d="M0 -40 L12 -22 L0 -14 Z" fill="#fff" opacity=".45"/><path d="M0 -14 L0 26 L10 18 L12 -22 Z" fill="#000" opacity=".14"/>
+    <path d="M-16 6 L-24 -14 L-20 -26 L-12 -14 L-10 14 Z" fill="${col}" opacity=".8"/><path d="M16 8 L26 -8 L24 -20 L14 -10 L11 14 Z" fill="${col}" opacity=".8"/></g>`;
+}
+function kmCluster(x, y, s, col) { return kmCrystal(x, y, s, col, true, -8) + kmCrystal(x + 26 * s, y + 10 * s, s * .7, col, true, 18) + kmCrystal(x - 24 * s, y + 12 * s, s * .6, col, true, -26); }
+function kmLantern(x, y, on = true) {
+  return `<g><line x1="${x}" y1="${y - 40}" x2="${x}" y2="${y - 14}" stroke="#2a1a10" stroke-width="2"/>${on ? `<circle cx="${x}" cy="${y}" r="70" fill="url(#kmWarm)" class="km-flicker"/>` : ''}<path d="M${x - 10} ${y - 14} L${x + 10} ${y - 14} L${x + 13} ${y + 14} L${x - 13} ${y + 14} Z" fill="${on ? '#ffcf6a' : '#5a4a3a'}" stroke="#2a1a10" stroke-width="3"/><rect x="${x - 14}" y="${y + 13}" width="28" height="5" fill="#2a1a10"/></g>`;
+}
+function kmBeam(x, y1, y2) { return `<rect x="${x - 12}" y="${y1}" width="24" height="${y2 - y1}" fill="#5a3a20" stroke="#2a1608" stroke-width="2"/><rect x="${x - 12}" y="${y1}" width="6" height="${y2 - y1}" fill="#7a5230" opacity=".6"/>`; }
+function kmDefs() {
+  return `<defs>
+    <filter id="kmGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="kmGlowBig" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <radialGradient id="kmWarm"><stop offset="0" stop-color="rgba(255,200,110,.5)"/><stop offset="1" stop-color="rgba(255,170,60,0)"/></radialGradient>
+    <radialGradient id="kmCool"><stop offset="0" stop-color="rgba(120,200,255,.45)"/><stop offset="1" stop-color="rgba(120,160,255,0)"/></radialGradient>
+    <radialGradient id="kmVio"><stop offset="0" stop-color="rgba(190,130,255,.5)"/><stop offset="1" stop-color="rgba(160,100,255,0)"/></radialGradient>
+    <linearGradient id="kmRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2430"/><stop offset="1" stop-color="#14111a"/></linearGradient>
+    <linearGradient id="kmRockWarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a20"/><stop offset="1" stop-color="#1a120c"/></linearGradient>
+    <linearGradient id="kmRockBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1d3a"/><stop offset="1" stop-color="#0a0b1c"/></linearGradient>
+  </defs>`;
+}
+function kmRockWall(fill) {
+  // feste (nicht zufällige) Felsstruktur
+  let s = `<rect width="1000" height="600" fill="url(#${fill})"/>`;
+  for (let i = 0; i < 26; i++) { const x = (i * 157) % 1000, y = (i * 97) % 560, r = 30 + (i * 13) % 50; s += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .6}" fill="rgba(255,255,255,${.02 + (i % 3) * .012})"/>`; }
+  for (let i = 0; i < 14; i++) { const x = (i * 211) % 1000, y = (i * 61) % 520; s += `<path d="M${x} ${y} l${18 + i % 5 * 6} ${12 + i % 4 * 5} l${-8} ${20}" stroke="rgba(0,0,0,.35)" stroke-width="2" fill="none"/>`; }
+  return s;
+}
+function kmHot(key, label, shape, inner = '') {
+  return `<g class="km-hot" data-hot="${key}" tabindex="0" role="button" aria-label="${label}">${inner}<g class="km-hl">${shape.replace('/>', ' fill="rgba(255,230,160,.10)" stroke="rgba(255,230,160,.75)" stroke-width="2.5" stroke-dasharray="6 5"/>')}</g>${shape.replace('/>', ' fill="transparent"/>')}</g>`;
+}
+function kmIcon(id, size = 26) {
+  const it = KM_ITEMS[id]; if (!it) return '';
+  if (it.crystal) return `<svg viewBox="-20 -44 40 74" width="${size}" height="${size}" aria-hidden="true"><path d="M0 -40 L12 -22 L10 18 L0 26 L-10 18 L-12 -22 Z" fill="${it.crystal}"/><path d="M0 -40 L12 -22 L0 -14 Z" fill="#fff" opacity=".5"/></svg>`;
+  if (id === 'pickHead') return `<span style="font-size:${size * .85}px;line-height:1;display:inline-block;transform:rotate(45deg);filter:grayscale(.3)">⛏️</span>`;
+  return `<span style="font-size:${size * .85}px;line-height:1">${it.icon}</span>`;
+}
+
+function ensureMineStyles() {
+  if (document.getElementById('kmStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'kmStyles';
+  st.textContent = `
+#kmLayer{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;color:#ece6f6;font-family:'Nunito',sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;background:#0b0912}
+#kmLayer button{font-family:inherit;cursor:pointer}
+.km-head{position:relative;z-index:25;display:flex;align-items:center;gap:.4rem;padding:.5rem max(.7rem,env(safe-area-inset-right)) .5rem max(.7rem,env(safe-area-inset-left));padding-top:max(.5rem,env(safe-area-inset-top));background:rgba(10,8,16,.92);border-bottom:1px solid rgba(160,130,255,.3);flex:0 0 auto}
+.km-title{font-family:'Playfair Display',serif;font-style:italic;color:#c9b6ff;font-size:clamp(.9rem,2.2vmin,1.35rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km-title small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.7rem;color:#a99cc8}
+.km-iconbtn{height:2.3rem;min-width:2.3rem;padding:0 .55rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(160,130,255,.45);color:#ece6f6;font-size:.95rem;line-height:1;flex:0 0 auto;white-space:nowrap}
+.km-iconbtn.off{opacity:.5}
+.km-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
+.km-scroll{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.km-center{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6rem;padding:.6rem}
+.km-fade{animation:kmFade .5s ease both}
+@keyframes kmFade{from{opacity:0;filter:brightness(.3)}to{opacity:1;filter:none}}
+.km-scene{width:100%;max-width:min(1150px,calc((100dvh - 11.5rem) * 1.6667));height:auto;display:block;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.km-hot{cursor:pointer;outline:none}
+.km-hot .km-hl{opacity:0;transition:opacity .2s}
+.km-hot:hover .km-hl,.km-hot:focus-visible .km-hl,.km-hot.tap .km-hl{opacity:1}
+.km-selmode .km-hot .km-hl{opacity:.45}
+.km-flicker{animation:kmFlicker 3s ease-in-out infinite}
+@keyframes kmFlicker{0%,100%{opacity:.9}45%{opacity:.7}55%{opacity:1}}
+.km-pulse{animation:kmPulse 2.4s ease-in-out infinite}
+@keyframes kmPulse{0%,100%{opacity:.65}50%{opacity:1}}
+.km-spin{animation:kmSpin 3s linear infinite}
+.km-spinr{animation:kmSpin 3s linear infinite reverse}
+@keyframes kmSpin{to{transform:rotate(360deg)}}
+.km-dust{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.km-dust i{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,240,210,.55);animation:kmDust linear infinite}
+@keyframes kmDust{0%{transform:translate(0,0);opacity:0}15%{opacity:.8}100%{transform:translate(40px,-160px);opacity:0}}
+.km-fog{position:absolute;left:-20%;right:-20%;bottom:0;height:35%;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 30% 100%,rgba(180,170,220,.14),transparent 60%),radial-gradient(ellipse at 75% 100%,rgba(160,200,230,.12),transparent 55%);animation:kmFog 18s ease-in-out infinite alternate}
+@keyframes kmFog{to{transform:translateX(8%)}}
+.km-bar{flex:0 0 auto;position:relative;z-index:25;display:flex;align-items:center;gap:.45rem;padding:.4rem max(.6rem,env(safe-area-inset-left));padding-bottom:max(.4rem,env(safe-area-inset-bottom));background:rgba(10,8,16,.94);border-top:1px solid rgba(160,130,255,.3)}
+.km-inv{display:flex;gap:.4rem;overflow-x:auto;flex:1;min-width:0;align-items:center;padding:.1rem}
+.km-inv.collapsed{display:none}
+.km-item{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.05rem;width:4.2rem;height:3.6rem;border-radius:10px;border:1px solid rgba(160,130,255,.4);background:linear-gradient(180deg,rgba(60,44,100,.75),rgba(24,18,40,.9));color:#ece6f6;padding:.15rem}
+.km-item span{font-size:.58rem;font-weight:800;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.km-item.sel{border-color:#ffd77a;box-shadow:0 0 0 2px rgba(255,215,120,.7),0 0 16px rgba(255,215,120,.5);background:linear-gradient(180deg,rgba(120,90,40,.85),rgba(50,34,14,.95))}
+.km-item.new{animation:kmNew 1.2s ease 2}
+@keyframes kmNew{50%{box-shadow:0 0 0 3px rgba(190,150,255,.8),0 0 18px rgba(190,150,255,.8)}}
+.km-selinfo{position:absolute;left:50%;bottom:calc(100% + .4rem);transform:translateX(-50%);background:rgba(60,44,14,.96);border:1px solid rgba(255,215,120,.6);color:#ffeec8;padding:.35rem .5rem .35rem .9rem;border-radius:999px;font-size:.82rem;white-space:nowrap;display:flex;align-items:center;gap:.5rem;max-width:94vw}
+.km-selinfo span{overflow:hidden;text-overflow:ellipsis}
+.km-selinfo button{border:none;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;width:1.7rem;height:1.7rem}
+.km-toast{position:absolute;left:50%;top:calc(3.7rem + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:rgba(14,10,24,.96);border:1px solid rgba(160,130,255,.55);color:#ece6f6;padding:.55rem 1rem;border-radius:16px;font-size:.92rem;pointer-events:none;opacity:0;transition:opacity .3s;max-width:min(92%,36rem);text-align:center;line-height:1.45}
+.km-toast.show{opacity:1}
+.km-mini{position:absolute;right:.6rem;top:.6rem;z-index:6;width:150px;opacity:.9;transition:opacity .2s}
+.km-mini:hover{opacity:1}
+@media (max-width:900px),(max-height:560px){.km-mini{display:none}}
+.km-overlay{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,2,10,.7);overflow-y:auto}
+.km-card{width:min(94vw,38rem);max-height:100%;overflow-y:auto;padding:1.1rem 1.2rem;border-radius:14px;text-align:center;background:rgba(18,14,30,.96);border:1px solid rgba(160,130,255,.5);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.km-card h4{font-family:'Playfair Display',serif;font-style:italic;color:#d6c6ff;font-size:1.2rem;margin:0 0 .4rem}
+.km-paper{width:min(94vw,36rem);padding:1rem 1.1rem;border-radius:6px;color:#2e2418;line-height:1.6;background:linear-gradient(180deg,#efe3c6,#d9c497);box-shadow:0 10px 26px rgba(0,0,0,.55);text-align:left}
+.km-paper h4{font-family:'Playfair Display',serif;font-style:italic;color:#5a3412;margin:0 0 .4rem;font-size:1.1rem}
+.km-text{font-family:'Playfair Display',serif;font-style:italic;line-height:1.7;font-size:clamp(1rem,2.3vmin,1.18rem)}
+.km-btn{display:inline-block;padding:.65rem 1.2rem;border-radius:999px;font-weight:800;font-size:.95rem;color:#1e1430;border:1px solid rgba(240,225,255,.7);background:linear-gradient(180deg,#d8c4ff,#9a74e8);box-shadow:0 6px 16px rgba(140,100,230,.3)}
+.km-btn.gold{background:linear-gradient(180deg,#f6dc94,#c99436);color:#2a1a06;border-color:rgba(255,240,200,.75)}
+.km-btn.ghost{background:rgba(255,255,255,.07);color:#ece6f6;border-color:rgba(160,130,255,.45);box-shadow:none}
+.km-btn:disabled{opacity:.45;cursor:not-allowed}
+.km-row{display:flex;gap:.55rem;flex-wrap:wrap;justify-content:center;align-items:center}
+.km-feedback{min-height:1.4em;font-size:.92rem;color:#f2b0b8;text-align:center;max-width:36rem}
+.km-feedback.ok{color:#ffe2a0}
+.km-view{position:absolute;inset:0;display:flex;flex-direction:column;z-index:10;background:radial-gradient(ellipse at 50% 30%,#221a36,#0b0912 75%)}
+.km-vbar{display:flex;align-items:center;gap:.6rem;padding:.45rem .8rem;background:rgba(14,10,24,.85);border-bottom:1px solid rgba(160,130,255,.25);flex:0 0 auto}
+.km-vtitle{font-family:'Playfair Display',serif;font-style:italic;color:#d6c6ff;font-size:clamp(1rem,2.5vmin,1.25rem);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.km-vbody{position:relative;flex:1 1 auto;min-height:0}
+.km-vsvg{width:min(96vw,720px);height:auto;display:block;touch-action:none}
+.km-tray{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;padding:.4rem;border-radius:12px;background:rgba(255,255,255,.05);min-height:3.8rem;width:min(96vw,620px)}
+.km-tray .km-item{width:4.6rem}
+.km-hintbox{text-align:left}
+.km-hintbox .km-h{margin:.45rem 0 0;padding:.55rem .7rem;border-radius:10px;background:rgba(160,130,255,.12);border:1px solid rgba(160,130,255,.3);font-size:.93rem;line-height:1.5}
+.km-hintbox .km-h b{color:#d6c6ff}
+.km-map{width:min(92vw,420px);height:auto;display:block}
+.km-node{cursor:pointer}
+.km-node.locked{cursor:not-allowed}
+.km-skip{position:absolute;right:.8rem;bottom:.8rem;z-index:35}
+.km-beam{stroke-dasharray:14 10;animation:kmBeam .8s linear infinite}
+@keyframes kmBeam{to{stroke-dashoffset:-24}}
+.km-shake{animation:kmShake .4s ease 2}
+@keyframes kmShake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.km-frag{margin-top:.8rem;padding:.9rem 1.1rem;border-radius:12px;border:1px solid rgba(255,215,130,.7);background:linear-gradient(180deg,rgba(255,215,130,.2),rgba(255,215,130,.05));font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(1.1rem,2.8vmin,1.4rem);color:#ffe9b8}
+.km-frag small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#e0c890;margin-bottom:.3rem}
+.km-gauge{width:min(64vw,240px);height:auto;display:block}
+@media (max-height:520px){#kmLayer .km-roomtip{display:none}#kmLayer .km-scene{max-width:calc((100dvh - 7.4rem) * 1.6667)}#kmLayer .km-center{padding:.3rem}#kmLayer .km-item{height:3rem;width:3.7rem}#kmLayer .km-bar{padding-top:.25rem;padding-bottom:max(.25rem,env(safe-area-inset-bottom))}#kmLayer .km-head{padding-top:max(.3rem,env(safe-area-inset-top));padding-bottom:.3rem}}
+@media (max-aspect-ratio: 4/5){#kmLayer .km-roomscroll .km-center{align-items:flex-start;width:max-content}#kmLayer .km-roomscroll .km-scene{width:175vw;max-width:none}#kmLayer .km-roomscroll .km-roomtip{position:sticky;left:.6rem;width:calc(100vw - 1.2rem)}}
+`;
+  document.head.appendChild(st);
+}
+
+function buildMineCard(section, day) {
+  const p = day15Progress;
+  const doneN = p.done.filter(Boolean).length;
+  let status = '', btn = 'Mine betreten ⛏️';
+  if (solvedDays.includes(day) || p.finished) { status = '✓ Das Herz der Mine leuchtet wieder.'; btn = 'Zurück in die Mine 💎'; }
+  else if (doneN || p.found.length) { status = `${doneN} von 7 Räumen abgeschlossen · zuletzt: ${KM_ROOMS[p.room - 1].name}`; btn = 'Weiter erkunden ⛏️'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:radial-gradient(ellipse at 50% 0%,#3a2a6a,#0b0912 75%);border:3px solid #9a74e8;color:#ece6f6;box-shadow:0 6px 16px rgba(0,0,0,.25)">
+      <div style="font-size:2.6rem;line-height:1">⛏️💎</div>
+      <p style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.6rem;color:#d6c6ff;margin-top:.3rem">Die vergessene Kristallmine</p>
+      <p class="text-sm mt-2 leading-relaxed">Tief unter einem verschneiten Berg schlafen magische Kristalle. Sieben Räume, alte Maschinen – und ein Herz, das wieder leuchten möchte.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#ffe2a0">${status}</p>` : ''}
+      <button type="button" id="kmStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#c8bce6">Öffnet sich im Vollbild · ca. 20–30 Minuten · dein Fortschritt wird gespeichert.</p>
+    </div>`;
+  section.querySelector('#kmStartBtn').addEventListener('click', () => openMineGame(day));
+}
+
+function stopMineGame() {
+  if (!mineGame) return;
+  const g = mineGame;
+  g.alive = false;
+  g.timers.forEach(t => clearTimeout(t));
+  g.intervals.forEach(t => clearInterval(t));
+  g.rafs.forEach(r => cancelAnimationFrame(r));
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  window.removeEventListener('online', g.onOnline);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.cleanupView) g.cleanupView();
+  g.stopAmbience();
+  if (g.layer) g.layer.remove();
+  mineGame = null;
+  if (g.resumeSiteMusic && !musicPlaying) { try { toggleMusic(); } catch (_) {} }
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  const section = document.getElementById('day15Game');
+  if (section && activePuzzleDay === MINE_DAY) buildMineCard(section, MINE_DAY);
+}
+function closeMineGame() { if (!mineGame) return; stopMineGame(); playSound('modalClose'); }
+
+function openMineGame(day) {
+  stopMineGame();
+  if (typeof stopTrainGame === 'function') stopTrainGame();
+  if (typeof stopPostGame === 'function') stopPostGame();
+  stopIceGame(); stopMusicGame(); stopLabGame(); stopArchiveGame(); stopStarGame(); stopCatchGame();
+  ensureMineStyles();
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const layer = document.createElement('div');
+  layer.id = 'kmLayer';
+  layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Die vergessene Kristallmine');
+  layer.innerHTML = `
+    <div class="km-head">
+      <span class="km-title">⛏️ Die vergessene Kristallmine<small id="kmRoomName"></small></span>
+      <button type="button" class="km-iconbtn" id="kmMapBtn" title="Minenkarte">🗺️<span class="hidden sm:inline"> Karte</span></button>
+      <button type="button" class="km-iconbtn" id="kmHintBtn" title="Hinweise">💡<span class="hidden sm:inline"> Hinweis</span></button>
+      <button type="button" class="km-iconbtn" id="kmMusicBtn" aria-label="Musik aus" title="Musik an/aus">🎵</button>
+      <button type="button" class="km-iconbtn" id="kmSfxBtn" aria-label="Geräusche aus" title="Geräusche an/aus">🔊</button>
+      <button type="button" class="km-iconbtn" id="kmCloseBtn" aria-label="Mine verlassen" title="Schließen">✕</button>
+    </div>
+    <div class="km-body" id="kmBody"></div>
+    <div class="km-bar"><div class="km-selinfo hidden" id="kmSelInfo"><span></span><button type="button" aria-label="Auswahl aufheben">✕</button></div>
+      <button type="button" class="km-iconbtn" id="kmInvBtn" title="Inventar ein-/ausblenden">🎒 <b id="kmInvCount">0</b></button>
+      <div class="km-inv" id="kmInv" aria-label="Inventar"></div></div>
+    <div class="km-toast" id="kmToast" aria-live="polite"></div>`;
+  document.body.appendChild(layer);
+  const body = layer.querySelector('#kmBody'), invEl = layer.querySelector('#kmInv'), toastEl = layer.querySelector('#kmToast'), selInfo = layer.querySelector('#kmSelInfo');
+  let toastTimer = 0;
+  const g = {
+    layer, body, day, alive:true, timers:[], intervals:[], rafs:[], sfxMuted:false, musicMuted:false, coarse, cleanupView:null, view:'room', sel:null,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
+    toast(text, ms = 3200) { toastEl.innerHTML = text; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms); },
+    stopAmbience() {}
+  };
+  mineGame = g;
+  const P = () => day15Progress, F = () => day15Progress.f;
+  const save = () => saveDay15Progress();
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+  if (musicPlaying) { g.resumeSiteMusic = true; musicPlaying = false; if (musicTimer) clearInterval(musicTimer); musicTimer = null; const mb = document.getElementById('musicToggleBtn'); if (mb) mb.textContent = '▶️ Musik abspielen'; }
+  g.onOnline = () => { if (g.pendingSave) { g.pendingSave = false; save(); } };
+  window.addEventListener('online', g.onOnline);
+
+  // ---------- Audio: Höhlenklang (Musik) ----------
+  (function startAmbience() {
+    const ctx = audioUnlocked ? getAudioContext() : null;
+    let drone = null;
+    if (ctx) {
+      try {
+        const gain = ctx.createGain(); gain.gain.value = 0.0001; gain.connect(ctx.destination);
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(); o1.type = 'sine'; o2.type = 'sine'; o1.frequency.value = 55; o2.frequency.value = 82.6;
+        const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = .08; lg.gain.value = 1.4; lfo.connect(lg); lg.connect(o2.frequency);
+        o1.connect(gain); o2.connect(gain); o1.start(); o2.start(); lfo.start();
+        const target = () => (g.musicMuted ? 0.0001 : Math.max(0.0001, Number(musicVol.value) * .09));
+        gain.gain.setTargetAtTime(target(), ctx.currentTime, 1.5);
+        drone = {update:() => gain.gain.setTargetAtTime(target(), ctx.currentTime, .4), stop:() => { try { gain.gain.setTargetAtTime(0.0001, ctx.currentTime, .2); [o1, o2, lfo].forEach(o => o.stop(ctx.currentTime + .8)); } catch (_) {} }};
+      } catch (e) { console.warn('Höhlenklang nicht verfügbar', e); }
+    }
+    const notes = [523, 587, 659, 784, 880, 1047, 1175, 1319];
+    let tick = 0;
+    const iv = setInterval(() => {
+      if (!g.alive || !audioUnlocked) return;
+      tick++;
+      const mv = Number(musicVol.value);
+      if (!g.musicMuted && mv > 0 && tick % 3 === 0 && Math.random() < .75) bell(notes[Math.floor(Math.random() * notes.length)] * (P().finished ? 1 : 1), mv * .05, 0, 1.6);
+      const sv = Number(sfxVol.value);
+      if (!g.sfxMuted && sv > 0 && Math.random() < .22) { const f = 1400 + Math.random() * 900; playSweep(f, f * .55, .09, sv * .035, 'sine'); }
+    }, 900);
+    g.intervals.push(iv);
+    g.updateAmbience = () => drone && drone.update();
+    g.stopAmbience = () => { clearInterval(iv); if (drone) drone.stop(); };
+  })();
+  layer.querySelector('#kmMusicBtn').addEventListener('click', e => { g.musicMuted = !g.musicMuted; e.currentTarget.classList.toggle('off', g.musicMuted); e.currentTarget.setAttribute('aria-label', g.musicMuted ? 'Musik an' : 'Musik aus'); if (g.updateAmbience) g.updateAmbience(); });
+  layer.querySelector('#kmSfxBtn').addEventListener('click', e => { g.sfxMuted = !g.sfxMuted; e.currentTarget.textContent = g.sfxMuted ? '🔇' : '🔊'; e.currentTarget.setAttribute('aria-label', g.sfxMuted ? 'Geräusche an' : 'Geräusche aus'); });
+  layer.querySelector('#kmCloseBtn').addEventListener('click', closeMineGame);
+  layer.querySelector('#kmHintBtn').addEventListener('click', showHints);
+  layer.querySelector('#kmMapBtn').addEventListener('click', showMap);
+  layer.querySelector('#kmInvBtn').addEventListener('click', () => { invEl.classList.toggle('collapsed'); playSound('click'); });
+  selInfo.querySelector('button').addEventListener('click', () => select(null));
+  g.onKeyDown = e => {
+    if (e.key !== 'Escape') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const ov = layer.querySelector('.km-overlay'); if (ov) { ov.remove(); return; }
+    if (g.sel) { select(null); return; }
+    if (g.view !== 'room') { renderRoom(); return; }
+    closeMineGame();
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  let wasFullscreen = false;
+  g.onFsChange = () => { const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl === layer) wasFullscreen = true; else if (wasFullscreen && mineGame === g) closeMineGame(); };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  // ---------- Inventar ----------
+  const has = id => P().inv.includes(id);
+  function give(id, quiet) {
+    const p = P();
+    if (p.found.includes(id)) return false; // nie doppelt
+    p.found.push(id); if (!p.inv.includes(id)) p.inv.push(id);
+    save(); renderInv(id);
+    if (!quiet) { playSound('pickup'); g.toast(`${kmIcon(id, 22)} <b>${KM_ITEMS[id].name}</b> ist jetzt in deinem Inventar.`); }
+    return true;
+  }
+  function consume(id) { const p = P(); p.inv = p.inv.filter(x => x !== id); if (!p.used.includes(id)) p.used.push(id); if (g.sel === id) select(null); save(); renderInv(); }
+  function stash(id) { const p = P(); p.inv = p.inv.filter(x => x !== id); if (g.sel === id) select(null); save(); renderInv(); } // in einem Sockel abgelegt (nicht verbraucht)
+  function unstash(id) { const p = P(); if (!p.inv.includes(id) && !p.used.includes(id)) p.inv.push(id); save(); renderInv(id); }
+  function select(id) {
+    g.sel = id;
+    layer.classList.toggle('km-selmode', !!id);
+    if (id) { selInfo.classList.remove('hidden'); selInfo.querySelector('span').innerHTML = `${kmIcon(id, 16)} <b>${KM_ITEMS[id].name}</b> – tippe ein Objekt oder einen Gegenstand an`; }
+    else selInfo.classList.add('hidden');
+    renderInv();
+    if (g.onSelChange) g.onSelChange();
+  }
+  function renderInv(newId) {
+    const p = P();
+    layer.querySelector('#kmInvCount').textContent = p.inv.length;
+    invEl.innerHTML = p.inv.length ? p.inv.map(id => `<button type="button" class="km-item${g.sel === id ? ' sel' : ''}${newId === id ? ' new' : ''}" data-id="${id}" title="${KM_ITEMS[id].name}">${kmIcon(id)}<span>${KM_ITEMS[id].name}</span></button>`).join('') : '<span style="font-size:.78rem;color:#a99cc8;white-space:nowrap">Inventar leer – untersuche die Umgebung</span>';
+    invEl.querySelectorAll('.km-item').forEach(b => b.addEventListener('click', () => invTap(b.dataset.id)));
+  }
+  function invTap(id) {
+    playSound('click');
+    if (g.sel && g.sel !== id) {
+      const rec = KM_RECIPES.find(r => (r.a === g.sel && r.b === id) || (r.b === g.sel && r.a === id));
+      if (rec) {
+        const a = rec.a, b = rec.b;
+        select(null); consume(a); consume(b); give(rec.out, true);
+        playSound('unlock'); g.toast(`🔧 ${KM_ITEMS[a].name} + ${KM_ITEMS[b].name} → <b>${KM_ITEMS[rec.out].name}</b>!`, 3800);
+        return;
+      }
+    }
+    if (g.sel === id) { select(null); return; }
+    select(id);
+    g.toast(`${kmIcon(id, 20)} <b>${KM_ITEMS[id].name}</b><br>${KM_ITEMS[id].desc}`, 4200);
+  }
+  function wrongItem(msg) { playSound('locked'); g.toast(msg || `${KM_ITEMS[g.sel].name} passt hier nicht.`); }
+
+  // ---------- Räume, Karte, Fortschritt ----------
+  function unlock(n) { const p = P(); if (p.unlocked < n) { p.unlocked = n; save(); g.toast(`🗺️ Neuer Raum entdeckt: <b>${KM_ROOMS[n - 1].name}</b>`, 3800); playSound('secret'); } }
+  function finishRoom(n) { const p = P(); if (!p.done[n - 1]) { p.done[n - 1] = true; save(); } if (n < 7) unlock(n + 1); }
+  function goRoom(n) {
+    const p = P();
+    if (n > p.unlocked) { playSound('locked'); g.toast('Dieser Raum ist noch nicht zugänglich.'); return; }
+    if (n !== p.room) { p.room = n; save(); playSound('door'); }
+    renderRoom();
+  }
+  function showMap() {
+    playSound('paper');
+    const p = P();
+    const ov = document.createElement('div'); ov.className = 'km-overlay km-fade';
+    ov.innerHTML = `<div class="km-card"><h4>🗺️ Karte der Kristallmine</h4>${mapSvg(true)}<p style="font-size:.8rem;color:#a99cc8;margin-top:.3rem">Tippe auf einen entdeckten Raum, um dorthin zu gehen. 🔒 = noch verschlossen · ✓ = abgeschlossen</p><button type="button" class="km-btn ghost" data-close style="margin-top:.5rem">Schließen</button></div>`;
+    ov.addEventListener('click', e => {
+      if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); return; }
+      const n = e.target.closest('.km-node'); if (!n) return;
+      const id = Number(n.dataset.room);
+      if (id > P().unlocked) { playSound('locked'); g.toast('Dieser Raum ist noch verschlossen.'); return; }
+      ov.remove(); goRoom(id);
+    });
+    body.appendChild(ov);
+  }
+  function mapSvg(big) {
+    const p = P();
+    let s = `<svg class="${big ? 'km-map' : ''}" viewBox="0 0 400 470" aria-label="Minenkarte" ${big ? '' : 'style="width:100%;height:auto"'}>
+      <rect x="4" y="4" width="392" height="462" rx="16" fill="rgba(20,14,34,.92)" stroke="rgba(160,130,255,.45)" stroke-width="2"/>
+      <path d="M20 30 Q120 10 200 26 T380 22" stroke="#e8f0fa" stroke-width="6" fill="none" opacity=".5"/>`;
+    for (let i = 0; i < 6; i++) { const a = KM_ROOMS[i], b = KM_ROOMS[i + 1], open = p.unlocked > i + 1; s += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${open ? '#c9a24a' : '#3a3450'}" stroke-width="${open ? 6 : 4}" stroke-dasharray="${open ? '' : '6 6'}" stroke-linecap="round"/>`; }
+    KM_ROOMS.forEach(r => {
+      const locked = r.id > p.unlocked, cur = r.id === p.room, done = p.done[r.id - 1];
+      s += `<g class="km-node${locked ? ' locked' : ''}" data-room="${r.id}">
+        ${cur ? `<circle cx="${r.x}" cy="${r.y}" r="34" fill="rgba(255,215,120,.2)" class="km-pulse"/>` : ''}
+        <circle cx="${r.x}" cy="${r.y}" r="24" fill="${locked ? '#1c1828' : done ? '#3a2e6a' : '#5a3a9a'}" stroke="${cur ? '#ffd77a' : locked ? '#3a3450' : '#b89aff'}" stroke-width="${cur ? 4 : 2.5}"/>
+        <text x="${r.x}" y="${r.y + 6}" text-anchor="middle" font-size="17" font-weight="800" fill="${locked ? '#5a5470' : '#fff'}">${locked ? '🔒' : done ? '✓' : r.id}</text>
+        ${big ? `<text x="${r.x}" y="${r.y + 42}" text-anchor="middle" font-size="12.5" font-weight="700" fill="${locked ? '#5a5470' : '#e6dcff'}">${locked ? '???' : r.short}</text>` : ''}
+        <circle cx="${r.x}" cy="${r.y}" r="34" fill="transparent"/></g>`;
+    });
+    return s + '</svg>';
+  }
+
+  // ---------- Hinweise ----------
+  function hintKey() {
+    const p = P(), f = F(), r = p.room;
+    if (p.finished) return null;
+    if (p.done[r - 1] && r < 7) { const next = p.done.findIndex(d => !d) + 1; return next ? {key:null, next} : null; }
+    if (r === 6) { if (!f.p1) return {key:'r6a'}; if (!f.p2) return {key:'r6b'}; if (!f.p3) return {key:'r6c'}; return {key:'r6d'}; }
+    return {key:'r' + r};
+  }
+  function showHints() {
+    playSound('hint');
+    const hk = hintKey();
+    const ov = document.createElement('div'); ov.className = 'km-overlay km-fade';
+    const render = () => {
+      const p = P();
+      let inner;
+      if (!hk) inner = '<p>Du hast die Mine wieder zum Leben erweckt. Hier gibt es nichts mehr zu rätseln. ✨</p>';
+      else if (!hk.key) inner = `<p>Dieser Raum ist abgeschlossen. Als Nächstes wartet <b>${KM_ROOMS[hk.next - 1].name}</b> – öffne die 🗺️ Karte, um dorthin zu gehen.</p>`;
+      else {
+        const lv = p.hints[hk.key] || 0, list = KM_HINTS[hk.key];
+        const names = ['Kleiner Denkanstoß', 'Konkreter Hinweis', 'Lösungshilfe'];
+        inner = `<p style="font-size:.85rem;color:#a99cc8">Hinweise für: <b>${KM_ROOMS[p.room - 1].name}</b></p>` +
+          list.slice(0, lv).map((h, i) => `<div class="km-h"><b>Stufe ${i + 1} · ${names[i]}</b><br>${h}</div>`).join('') +
+          (lv < 3 ? `<div class="km-row" style="margin-top:.7rem"><button type="button" class="km-btn" data-more>${lv ? `Stufe ${lv + 1} anzeigen (${names[lv]})` : 'Ersten Hinweis anzeigen'}</button></div>` : '');
+      }
+      ov.innerHTML = `<div class="km-card km-hintbox"><h4 style="text-align:center">💡 Hinweise</h4>${inner}<div class="km-row" style="margin-top:.7rem"><button type="button" class="km-btn ghost" data-close>Schließen</button></div></div>`;
+    };
+    render();
+    ov.addEventListener('click', e => {
+      if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); return; }
+      if (e.target.closest('[data-more]')) { const p = P(); p.hints[hk.key] = Math.min(3, (p.hints[hk.key] || 0) + 1); save(); playSound('hint'); render(); }
+    });
+    body.appendChild(ov);
+  }
+
+  // ---------- Overlays & Ansichten ----------
+  function overlay(html, cls = 'km-paper') {
+    const ov = document.createElement('div'); ov.className = 'km-overlay km-fade';
+    ov.innerHTML = `<div class="${cls}">${html}<div style="text-align:center"><button type="button" class="km-btn ghost" data-close style="margin-top:.7rem;${cls === 'km-paper' ? 'color:#2e2418;border-color:#8a6a3a' : ''}">Schließen</button></div></div>`;
+    ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-close]')) { ov.remove(); playSound('paper'); } });
+    body.appendChild(ov);
+    return ov;
+  }
+  function viewShell(title, inner) {
+    if (g.cleanupView) { g.cleanupView(); g.cleanupView = null; }
+    g.view = 'detail';
+    body.querySelectorAll('.km-view').forEach(v => v.remove());
+    const v = document.createElement('div'); v.className = 'km-view km-fade';
+    v.innerHTML = `<div class="km-vbar"><button type="button" class="km-iconbtn" data-back>← Zurück</button><span class="km-vtitle">${title}</span></div><div class="km-vbody"><div class="km-scroll"><div class="km-center" data-desk>${inner}</div></div></div>`;
+    body.appendChild(v);
+    v.querySelector('[data-back]').addEventListener('click', () => { playSound('click'); renderRoom(); });
+    return v.querySelector('[data-desk]');
+  }
+  // Abspielbare Animation mit „Überspringen“
+  function playAnim(ms, onTick, onDone) {
+    const start = performance.now(); let finished = false, raf = 0;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'km-btn ghost km-skip'; btn.textContent = 'Überspringen ⏭';
+    body.appendChild(btn);
+    const end = () => { if (finished) return; finished = true; cancelAnimationFrame(raf); btn.remove(); if (onTick) onTick(1); onDone(); };
+    btn.addEventListener('click', end);
+    const loop = now => { if (!g.alive || finished) return; const t = Math.min(1, (now - start) / ms); if (onTick) onTick(t); if (t >= 1) end(); else { raf = requestAnimationFrame(loop); g.rafs.push(raf); } };
+    raf = requestAnimationFrame(loop); g.rafs.push(raf);
+    return end;
+  }
+
+  // =====================================================================
+  // Raum-Szenen
+  // =====================================================================
+  function sceneSvg(r) {
+    const p = P(), f = F();
+    let s = `<svg class="km-scene" id="kmScene" viewBox="0 0 1000 600" aria-label="${KM_ROOMS[r - 1].name}">${kmDefs()}`;
+    if (r === 1) {
+      const cleared = KM_ROCKS.every((k, i) => !k.loose || (f.rocks || [])[i]);
+      s += `<rect width="1000" height="600" fill="#0c1430"/>
+        ${Array.from({length:40}, (_, i) => `<circle cx="${(i * 131) % 1000}" cy="${(i * 37) % 150}" r="${.6 + (i % 3) * .5}" fill="#fff" opacity=".7"/>`).join('')}
+        <path d="M0 200 L160 120 L300 180 L460 90 L620 170 L800 100 L1000 180 L1000 600 L0 600 Z" fill="#c9d6ea"/>
+        <path d="M0 260 Q200 230 380 250 L380 600 L0 600 Z M620 250 Q800 230 1000 260 L1000 600 L620 600 Z" fill="#e8f0fa"/>
+        <path d="M200 600 L220 200 Q500 90 780 200 L800 600 Z" fill="#2a2430"/>
+        <path d="M260 600 L280 240 Q500 150 720 240 L740 600 Z" fill="#120e18"/>
+        ${kmBeam(250, 200, 600)}${kmBeam(750, 200, 600)}<rect x="220" y="182" width="560" height="30" fill="#5a3a20" stroke="#2a1608" stroke-width="2"/>
+        <text x="500" y="204" text-anchor="middle" font-size="18" font-weight="800" fill="#e8c890" font-family="Playfair Display, serif" letter-spacing="4">KRISTALLMINE</text>
+        <!-- Tor -->
+        <g transform="translate(0 ${p.done[0] ? -150 : 0})" style="transition:transform 2s ease">
+          <rect x="300" y="250" width="400" height="230" fill="#3a2a1a" stroke="#1a1008" stroke-width="3"/>
+          ${[0,1,2,3,4,5,6].map(i => `<rect x="${306 + i * 56}" y="254" width="50" height="222" fill="#4a3420"/>`).join('')}
+          <rect x="300" y="300" width="400" height="12" fill="#2a1a10"/><rect x="300" y="420" width="400" height="12" fill="#2a1a10"/></g>
+        ${p.done[0] ? '<circle cx="500" cy="420" r="140" fill="url(#kmVio)"/><text x="500" y="430" text-anchor="middle" font-size="15" fill="#d6c6ff" font-weight="700">→ zur Werkstatt</text>' : ''}
+        <path d="M720 240 Q780 230 820 250" stroke="#6a6a72" stroke-width="5" fill="none" stroke-dasharray="6 4"/>
+        ${KM_ROCKS.map((k, i) => (f.rocks || [])[i] ? '' : kmHot('rock' + i, k.loose ? 'Gesteinsbrocken mit Rissen' : 'Gesteinsbrocken', `<circle cx="${k.x}" cy="${k.y}" r="${k.r + 6}"/>`,
+          `<path d="M${k.x - k.r} ${k.y + k.r * .4} Q${k.x - k.r * .9} ${k.y - k.r * .8} ${k.x - k.r * .1} ${k.y - k.r} Q${k.x + k.r * .9} ${k.y - k.r * .7} ${k.x + k.r} ${k.y + k.r * .3} Q${k.x + k.r * .5} ${k.y + k.r * .9} ${k.x - k.r * .4} ${k.y + k.r * .8} Z" fill="${k.loose ? '#6a6070' : '#585060'}" stroke="#2a2430" stroke-width="3"/><path d="M${k.x - k.r * .5} ${k.y - k.r * .6} Q${k.x} ${k.y - k.r * .9} ${k.x + k.r * .4} ${k.y - k.r * .5}" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none"/>${k.loose ? `<path d="M${k.x - k.r * .3} ${k.y - k.r * .7} l${k.r * .2} ${k.r * .4} l${-k.r * .15} ${k.r * .3} l${k.r * .25} ${k.r * .45} M${k.x + k.r * .2} ${k.y - k.r * .2} l${k.r * .3} ${k.r * .25}" stroke="#1a1620" stroke-width="2.5" fill="none"/>` : ''}`)).join('')}
+        ${kmHot('toolbox', 'Alte Werkzeugkiste', '<rect x="40" y="440" width="160" height="96" rx="8"/>', `<rect x="52" y="470" width="136" height="60" rx="5" fill="${f.toolbox ? '#6a3a24' : '#8a3a24'}" stroke="#2a1008" stroke-width="3"/><rect x="${f.toolbox ? 40 : 52}" y="${f.toolbox ? 446 : 458}" width="136" height="16" rx="4" fill="#9a4a2a" stroke="#2a1008" stroke-width="3" ${f.toolbox ? 'transform="rotate(-14 52 462)"' : ''}/><rect x="108" y="486" width="24" height="12" rx="3" fill="#c9a04a"/>`)}
+        ${kmHot('beams', 'Stützbalken', '<rect x="806" y="300" width="80" height="250" rx="8"/>', `${kmBeam(830, 320, 560)}${kmBeam(866, 340, 560)}<rect x="804" y="330" width="90" height="16" fill="#5a3a20" transform="rotate(-8 850 338)"/>${f.shaft ? '' : '<rect x="876" y="380" width="10" height="150" rx="4" fill="#a87a4a" stroke="#4a2e14" stroke-width="2" transform="rotate(10 880 450)"/>'}`)}
+        ${kmHot('note', 'Nachricht des Minenmeisters', '<rect x="610" y="470" width="110" height="90" rx="8"/>', `<rect x="652" y="500" width="8" height="60" fill="#5a3a20"/><rect x="620" y="476" width="72" height="44" fill="#d9c497" stroke="#5a3a20" stroke-width="3" transform="rotate(-4 656 498)"/><path d="M630 490 h50 M630 500 h44 M630 510 h48" stroke="#5a4a3a" stroke-width="2" transform="rotate(-4 656 498)"/>`)}
+        ${kmHot('wheel', 'Verrostetes Förderrad', '<circle cx="880" cy="200" r="80"/>', `<rect x="868" y="200" width="24" height="120" fill="#4a3a30"/><circle cx="880" cy="200" r="64" fill="none" stroke="#7a5a40" stroke-width="12"/>${[0,1,2,3,4,5].map(i => `<line x1="880" y1="200" x2="${(880 + Math.cos(i * 1.047) * 62).toFixed(1)}" y2="${(200 + Math.sin(i * 1.047) * 62).toFixed(1)}" stroke="#6a4a30" stroke-width="6"/>`).join('')}<circle cx="880" cy="200" r="12" fill="#3a2a20"/><rect x="874" y="194" width="12" height="12" fill="#1a120c"/>${f.handleOn ? '<rect x="876" y="196" width="60" height="9" rx="4" fill="#9aa0aa" stroke="#3a3a40" stroke-width="2"/><circle cx="936" cy="200" r="8" fill="#c0392b"/>' : ''}`)}
+        ${p.done[0] ? kmHot('gate', 'Durchgang zur Werkstatt', '<rect x="300" y="250" width="400" height="230" rx="10"/>') : ''}
+        ${kmLantern(180, 240, true)}`;
+    } else if (r === 2) {
+      s += kmRockWall('kmRockWarm') + `
+        ${kmBeam(60, 0, 600)}${kmBeam(940, 0, 600)}<rect x="0" y="0" width="1000" height="34" fill="#4a2e18"/>
+        <rect x="0" y="520" width="1000" height="80" fill="#2a1c12"/>
+        ${kmLantern(500, 70, true)}${kmLantern(160, 90, true)}
+        <!-- Werkzeugwand -->
+        ${kmHot('tools', 'Werkzeugwand', '<rect x="100" y="120" width="230" height="150" rx="8"/>', `<rect x="110" y="130" width="210" height="130" fill="#4a3020" stroke="#2a1608" stroke-width="3"/>${[0,1,2,3].map(i => `<circle cx="${140 + i * 50}" cy="146" r="4" fill="#888"/><rect x="${134 + i * 50}" y="150" width="${i % 2 ? 8 : 12}" height="${70 + i * 8}" fill="#8a8a92"/>`).join('')}`)}
+        <!-- Werkzeugschrank -->
+        ${kmHot('cabinet', 'Werkzeugschrank', '<rect x="760" y="140" width="150" height="320" rx="8"/>', `<rect x="770" y="150" width="130" height="300" fill="#5a4a3a" stroke="#2a1a10" stroke-width="3"/><rect x="${f.cabinet ? 700 : 776}" y="156" width="${f.cabinet ? 70 : 118}" height="288" fill="#6a5a48" stroke="#2a1a10" stroke-width="3" ${f.cabinet ? 'transform="skewY(8)" style="transform-origin:770px 150px"' : ''}/>${f.cabinet ? `<rect x="780" y="200" width="110" height="6" fill="#3a2a1a"/><rect x="780" y="300" width="110" height="6" fill="#3a2a1a"/>${P().found.includes('gearL') ? '' : kmGear(835, 260, 30, 16, '#c9953f')}` : '<circle cx="880" cy="300" r="7" fill="#c9a04a"/><rect x="878" y="300" width="4" height="12" fill="#1a1008"/>'}`)}
+        <!-- Werkbank -->
+        <rect x="300" y="380" width="420" height="22" fill="#7a5230" stroke="#3a2010" stroke-width="3"/><rect x="320" y="402" width="20" height="120" fill="#5a3a20"/><rect x="680" y="402" width="20" height="120" fill="#5a3a20"/>
+        ${kmHot('drawer', 'Schublade der Werkbank', '<rect x="440" y="400" width="150" height="56" rx="6"/>', `<rect x="450" y="${f.drawer ? 414 : 404}" width="130" height="38" fill="#6a4426" stroke="#3a2010" stroke-width="3"/><rect x="500" y="${f.drawer ? 428 : 418}" width="30" height="8" rx="4" fill="#c9a04a"/>`)}
+        ${kmHot('blueprint', 'Alter Bauplan', '<rect x="320" y="330" width="140" height="56" rx="6"/>', `<rect x="330" y="346" width="120" height="34" fill="#3a5a8a" stroke="#1a2a4a" stroke-width="2" transform="rotate(-3 390 363)"/><circle cx="360" cy="362" r="10" fill="none" stroke="#cfe0ff" stroke-width="1.5"/><circle cx="380" cy="362" r="5" fill="none" stroke="#cfe0ff" stroke-width="1.5"/><circle cx="396" cy="362" r="8" fill="none" stroke="#cfe0ff" stroke-width="1.5"/>`)}
+        ${kmHot('junk', 'Haufen alter Bauteile', '<rect x="100" y="400" width="190" height="130" rx="8"/>', `<path d="M110 520 Q150 420 200 440 Q240 410 280 520 Z" fill="#4a3a30"/>${kmGear(160, 470, 22, 10, '#7a6a5a')}${kmGear(230, 480, 16, 8, '#6a5a4a')}<rect x="190" y="450" width="40" height="8" fill="#7a7a82" transform="rotate(20 210 454)"/>`)}
+        <!-- Fördermaschine -->
+        ${kmHot('machine', 'Kaputte Fördermaschine', '<rect x="520" y="150" width="220" height="200" rx="10"/>', `<rect x="530" y="200" width="200" height="140" rx="8" fill="#3a3a44" stroke="#14141a" stroke-width="3"/>${KM_AXLES.map((a, i) => { const it = f['g2' + a.id]; const x = 560 + i * 70, y = 260; return it ? kmGear(x, y, KM_GEAR_R[it] * .4, it === 'gearL' ? 16 : it === 'gearM' ? 12 : 8, '#c9953f', p.done[1] ? (i % 2 ? 'km-spinr' : 'km-spin') : '') : `<circle cx="${x}" cy="${y}" r="7" fill="#9aa0aa"/>`; }).join('')}<rect x="700" y="160" width="10" height="60" fill="#9aa0aa" transform="rotate(${p.done[1] ? 30 : -20} 705 220)"/><circle cx="${p.done[1] ? 735 : 685}" cy="164" r="9" fill="#c0392b"/>`)}
+        ${p.done[1] ? kmHot('door3', 'Stollen zur Lorenkreuzung', '<rect x="880" y="470" width="110" height="120" rx="8"/>', '<path d="M890 590 L890 500 Q935 460 980 500 L980 590 Z" fill="#0a0806"/><text x="935" y="560" text-anchor="middle" font-size="22">➜</text>') : '<path d="M890 590 L890 500 Q935 460 980 500 L980 590 Z" fill="#14100c" stroke="#3a2a1a" stroke-width="3"/><rect x="890" y="500" width="90" height="90" fill="#2a1c12" opacity=".7"/>'}`;
+    } else if (r === 3) {
+      const target = p.done[2];
+      s += kmRockWall('kmRock') + `
+        ${kmLantern(120, 80, true)}${kmLantern(880, 80, true)}
+        <rect x="0" y="470" width="1000" height="130" fill="#1e1814"/>
+        ${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].map(i => `<rect x="${i * 52}" y="500" width="30" height="8" fill="#4a3424"/>`).join('')}
+        <path d="M0 496 L1000 496 M0 512 L1000 512" stroke="#6a6a72" stroke-width="4"/>
+        <path d="M600 496 Q700 440 800 420 L1000 420 M600 512 Q700 456 800 436 L1000 436" stroke="#5a5a62" stroke-width="3" fill="none"/>
+        <path d="M400 496 Q300 440 200 430 L0 430" stroke="#5a5a62" stroke-width="3" fill="none"/>
+        <!-- Steintür zur Kristallhöhle -->
+        ${target ? kmHot('door4', 'Steintür zur Kristallhöhle (offen)', '<rect x="820" y="230" width="150" height="190" rx="8"/>', '<path d="M830 420 L830 280 Q895 220 960 280 L960 420 Z" fill="#14182e"/><circle cx="895" cy="350" r="70" fill="url(#kmCool)"/>' + kmCrystal(895, 360, .8, '#4aa8ff')) : kmHot('door4', 'Schwere Steintür', '<rect x="820" y="230" width="150" height="190" rx="8"/>', '<path d="M830 420 L830 280 Q895 220 960 280 L960 420 Z" fill="#4a4450" stroke="#2a2430" stroke-width="4"/><path d="M850 300 h90 M846 340 h98 M846 380 h98" stroke="#2a2430" stroke-width="2"/>')}
+        ${kmHot('lever', 'Großer Bremshebel', '<rect x="760" y="320" width="60" height="110" rx="6"/>', `<rect x="780" y="380" width="24" height="40" fill="#3a3a44"/><rect x="788" y="330" width="8" height="60" fill="#9aa0aa" transform="rotate(${target ? 40 : -10} 792 390)"/><circle cx="${target ? 830 : 782}" cy="${target ? 352 : 334}" r="9" fill="#c0392b"/>`)}
+        <!-- Seitentunnel -->
+        ${kmHot('tunnel', 'Verschlossener Seitentunnel', '<rect x="30" y="250" width="150" height="180" rx="8"/>', `<path d="M40 430 L40 300 Q105 240 170 300 L170 430 Z" fill="#0c0a10"/>${target ? (P().found.includes('lens') ? '' : '<circle cx="105" cy="390" r="14" fill="#cfefff" stroke="#6ab0d0" stroke-width="3" class="km-pulse" filter="url(#kmGlow)"/>') : [50, 75, 100, 125, 150].map(x => `<rect x="${x}" y="290" width="6" height="140" fill="#6a6a72"/>`).join('') + '<rect x="40" y="330" width="130" height="6" fill="#6a6a72"/>'}`)}
+        <!-- Steuerkasten -->
+        ${kmHot('box', 'Mechanischer Steuerkasten', '<rect x="220" y="250" width="130" height="150" rx="8"/>', `<rect x="236" y="300" width="10" height="100" fill="#3a3a44"/><rect x="230" y="262" width="110" height="80" rx="6" fill="#4a5a4a" stroke="#1a2a1a" stroke-width="3"/>${f.boxOpen ? '<rect x="236" y="268" width="98" height="68" fill="#1a2018"/><circle cx="260" cy="300" r="6" fill="#c9a04a"/><circle cx="285" cy="300" r="6" fill="#c9a04a"/><circle cx="310" cy="300" r="6" fill="#c9a04a"/>' : '<rect x="236" y="268" width="98" height="68" fill="#5a6a5a" stroke="#2a3a2a" stroke-width="2"/><path d="M250 280 l20 12 M300 320 l16 -8" stroke="#8a5a2a" stroke-width="3"/>'}`)}
+        <!-- Lore -->
+        ${kmHot('lore', 'Alte Lore', `<rect x="${target ? 640 : 420}" y="380" width="200" height="130" rx="8"/>`, `<g transform="translate(${target ? 220 : 0} 0) ${f.wheel ? '' : 'rotate(4 520 470)'}"><path d="M430 400 L610 400 L590 480 L450 480 Z" fill="#6a4a30" stroke="#2a1a10" stroke-width="3"/><path d="M440 400 L600 400" stroke="#9a7a50" stroke-width="5"/>${target ? '' : '<path d="M450 400 Q480 380 520 392 Q560 372 590 400 Z" fill="#5a5060"/>'}<circle cx="470" cy="492" r="14" fill="#2a2a30" stroke="#8a8a92" stroke-width="3"/>${f.wheel ? '<circle cx="570" cy="492" r="14" fill="#2a2a30" stroke="#8a8a92" stroke-width="3"/>' : ''}</g>`)}`;
+    } else if (r === 4) {
+      const sol = p.done[3];
+      s += kmRockWall('kmRockBlue') + `
+        <circle cx="180" cy="160" r="160" fill="url(#kmCool)"/><circle cx="820" cy="140" r="170" fill="url(#kmVio)"/>
+        ${kmCluster(90, 120, 1, '#4aa8ff')}${kmCluster(940, 90, 1.1, '#b07aff')}${kmCluster(60, 560, 1.2, '#3fe0c8')}${kmCluster(950, 560, 1, '#4aa8ff')}${kmCluster(510, 60, .7, '#3fe0c8')}
+        <rect x="0" y="530" width="1000" height="70" fill="#0c0e1e"/>
+        <!-- Kristalltor -->
+        <g><path d="M380 520 L380 250 Q500 150 620 250 L620 520 Z" fill="${sol ? '#1a2a5a' : '#2a2a40'}" stroke="#6a6aa0" stroke-width="5"/>
+          ${sol ? '<circle cx="500" cy="380" r="140" fill="url(#kmCool)" class="km-pulse"/>' : '<path d="M500 230 L500 520 M420 300 L580 300 M410 400 L590 400" stroke="#4a4a70" stroke-width="3"/>'}</g>
+        ${sol ? kmHot('gate', 'Offenes Kristalltor', '<path d="M380 520 L380 250 Q500 150 620 250 L620 520 Z"/>', '<text x="500" y="320" text-anchor="middle" font-size="15" fill="#e0ecff" font-weight="700">→ Halle des Lichts</text>') : ''}
+        ${sol && !P().found.includes('shard') ? kmHot('shard', 'Weiße Kristallscherbe', '<circle cx="500" cy="450" r="34"/>', kmCrystal(500, 460, .7, '#f2f6ff') ) : ''}
+        <!-- Sockel -->
+        ${[0,1,2].map(i => { const x = 420 + i * 80, it = f['s' + i] || ''; return kmHot('sock' + i, `Kristallsockel ${i + 1}`, `<rect x="${x - 34}" y="470" width="68" height="80" rx="6"/>`, `<path d="M${x - 24} 548 L${x - 18} 506 L${x + 18} 506 L${x + 24} 548 Z" fill="#4a4a6a" stroke="#22223a" stroke-width="3"/><ellipse cx="${x}" cy="506" rx="20" ry="6" fill="#5a5a80"/>${it ? kmCrystal(x, 486, .55, KM_ITEMS[it].crystal, sol || it !== 'cRed' && it !== 'cGreen') : ''}<text x="${x}" y="566" text-anchor="middle" font-size="12" fill="#9a9ac8" font-weight="800">${i + 1}</text>`); }).join('')}
+        <!-- Wandzeichnungen -->
+        ${[0,1,2,3].map(i => { const x = [150, 270, 720, 840][i], y = [300, 250, 250, 300][i];
+          const icon = [
+            '<path d="M-22 12 L-22 -8 M0 12 L0 -14 M22 12 L22 -8" stroke-width="5"/><path d="M-30 22 l12 -10 M-18 22 l-12 -10" stroke-width="2"/><path d="M18 22 l12 -10 M30 22 l-12 -10" stroke-width="2"/>',
+            '<path d="M-26 0 L-6 0 M-12 -6 L-6 0 L-12 6"/><path d="M8 -12 L16 -2 L8 10 L0 -2 Z"/><path d="M-34 -12 L-28 -2 L-34 10 L-40 -2 Z"/>',
+            '<path d="M-28 14 h56"/><path d="M-20 14 v-10 M0 14 v-10 M20 14 v-10"/><path d="M-8 -20 l16 16 M8 -20 l-16 16"/>',
+            '<path d="M26 -20 v40"/><path d="M-12 -12 L-4 -2 L-12 10 L-20 -2 Z"/><path d="M2 -2 L16 -2 M10 -8 L16 -2 L10 4" transform="scale(-1 1) translate(-18 0)"/>'
+          ][i];
+          return kmHot('draw' + i, `Wandzeichnung ${i + 1}`, `<rect x="${x - 50}" y="${y - 44}" width="100" height="88" rx="8"/>`, `<rect x="${x - 42}" y="${y - 36}" width="84" height="72" rx="6" fill="rgba(240,220,180,.08)" stroke="rgba(240,220,180,.35)" stroke-width="2"/><g transform="translate(${x} ${y})" stroke="#e8d8b0" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round" stroke-linejoin="round">${icon}</g><text x="${x}" y="${y + 52}" text-anchor="middle" font-size="12" fill="#9a9ac8" font-weight="700">${['I','II','III','IV'][i]}</text>`); }).join('')}
+        <!-- Verstecke -->
+        ${kmHot('niche', 'Offene Nische', '<rect x="40" y="380" width="120" height="100" rx="8"/>', `<path d="M50 470 L56 400 Q100 370 144 400 L150 470 Z" fill="#06070f" stroke="#2a2c4a" stroke-width="3"/>${P().found.includes('cBlue') ? '' : kmCrystal(100, 450, .5, '#4aa8ff')}`)}
+        ${kmHot('crack', 'Riss in der Felswand', '<rect x="860" y="360" width="110" height="130" rx="8"/>', f.crack ? `<path d="M870 480 L876 390 Q915 360 955 390 L960 480 Z" fill="#06070f" stroke="#2a2c4a" stroke-width="3"/>${P().found.includes('cViolet') ? '' : kmCrystal(900, 460, .45, '#b07aff')}${P().found.includes('mirror') ? '' : '<rect x="920" y="436" width="22" height="30" rx="3" fill="#cfe6f5" stroke="#c9a04a" stroke-width="3"/>'}` : '<path d="M915 370 l-8 30 10 20 -12 30 8 30" stroke="#05060c" stroke-width="5" fill="none"/>')}
+        ${kmHot('crust', 'Kalkkruste am Tropfstein', '<rect x="640" y="380" width="110" height="150" rx="8"/>', `<path d="M660 530 L680 420 L695 380 L710 420 L730 530 Z" fill="#8a8a9a" stroke="#4a4a5a" stroke-width="3"/>${f.crust ? (P().found.includes('cTurq') ? '' : kmCrystal(695, 500, .5, '#3fe0c8')) : '<ellipse cx="695" cy="500" rx="30" ry="22" fill="#c9c4b8" stroke="#8a8478" stroke-width="3"/><path d="M684 494 l6 6 M700 490 l-4 10" stroke="#3fe0c8" stroke-width="2" opacity=".6"/>'}`)}
+        ${kmHot('ledge', 'Felsvorsprung', '<rect x="210" y="380" width="140" height="80" rx="8"/>', `<path d="M216 440 L344 440 L330 456 L230 456 Z" fill="#3a3a52"/>${P().found.includes('cRed') ? '' : kmCrystal(250, 426, .38, '#ff5a5a', false)}${P().found.includes('cGreen') ? '' : kmCrystal(300, 426, .38, '#5ad86a', false)}`)}`;
+    } else if (r === 5) {
+      s += lightScene();
+    } else if (r === 6) {
+      const run = p.done[5];
+      s += kmRockWall('kmRockWarm') + `
+        ${kmLantern(500, 60, true)}
+        <rect x="0" y="520" width="1000" height="80" fill="#1e1610"/>
+        <!-- Rohre -->
+        <path d="M0 120 L1000 120 M0 140 L1000 140" stroke="#7a5a3a" stroke-width="10"/>
+        <!-- Zentrale Fördermaschine -->
+        ${kmHot('machine', 'Zentrale Fördermaschine', '<rect x="370" y="150" width="260" height="290" rx="12"/>', `<rect x="380" y="180" width="240" height="250" rx="12" fill="#3a3440" stroke="#14101a" stroke-width="4"/><rect x="400" y="200" width="200" height="60" rx="6" fill="#1a161e"/>${[0,1,2].map(i => `<circle cx="${440 + i * 60}" cy="230" r="16" fill="${(i === 0 ? f.p1 : i === 1 ? f.p2 : f.p3) ? '#ffd77a' : '#3a3440'}" stroke="#c9a04a" stroke-width="3" ${run ? 'class="km-pulse"' : ''}/>`).join('')}${kmGear(450, 340, 50, 14, '#b8863a', run ? 'km-spin' : '')}${kmGear(546, 340, 40, 12, '#a8763a', run ? 'km-spinr' : '')}<text x="500" y="422" text-anchor="middle" font-size="13" font-weight="800" fill="#e8c890">FÖRDERMASCHINE</text>`)}
+        <!-- Zahnradwand -->
+        ${kmHot('gears', 'Große Zahnräder (Kraftübertragung)', '<rect x="40" y="170" width="290" height="220" rx="10"/>', `<rect x="50" y="180" width="270" height="200" rx="8" fill="#2a2018" stroke="#14100a" stroke-width="3"/>${kmGear(110, 280, 44, 12, '#b8863a', run ? 'km-spin' : '')}${f.p1 ? kmGear(200, 280, 48, 14, '#c9953f', run ? 'km-spinr' : '') + kmGear(268, 280, 24, 8, '#c9953f', run ? 'km-spin' : '') : '<circle cx="200" cy="280" r="7" fill="#9aa0aa"/><circle cx="268" cy="280" r="7" fill="#9aa0aa"/>'}`)}
+        <!-- Druck -->
+        ${kmHot('pressure', 'Drucksystem mit Ventilen', '<rect x="660" y="160" width="300" height="230" rx="10"/>', `<path d="M680 360 L680 220 L940 220 L940 360" stroke="#8a6a4a" stroke-width="12" fill="none"/>${[0,1,2].map(i => `<circle cx="${740 + i * 70}" cy="220" r="18" fill="${f['v' + (i + 1)] ? '#5ad86a' : '#c0392b'}" stroke="#2a1a10" stroke-width="3"/>`).join('')}<circle cx="810" cy="320" r="40" fill="#efe6d0" stroke="#c9a04a" stroke-width="5"/><line x1="810" y1="320" x2="${f.p2 ? 838 : 790}" y2="${f.p2 ? 296 : 296}" stroke="#a3241c" stroke-width="4"/>`)}
+        <!-- Energie -->
+        ${kmHot('power', 'Energieversorgung', '<rect x="60" y="400" width="260" height="120" rx="10"/>', `<rect x="70" y="410" width="240" height="100" rx="8" fill="#1e2a3a" stroke="#0a1018" stroke-width="3"/><rect x="90" y="430" width="40" height="60" rx="6" fill="${f.cellIn ? '#7ad0ff' : '#0a1018'}" stroke="#c9a04a" stroke-width="3" ${f.cellIn ? 'filter="url(#kmGlow)"' : ''}/><path d="M140 460 h150" stroke="${f.p3 ? '#7ad0ff' : '#3a4a5a'}" stroke-width="6" ${f.p3 ? 'filter="url(#kmGlow)"' : ''}/>`)}
+        <!-- Förderband -->
+        <rect x="380" y="470" width="560" height="26" rx="13" fill="#2a2a30" stroke="#0a0a10" stroke-width="3"/>${[0,1,2,3,4,5,6,7].map(i => `<circle cx="${400 + i * 74}" cy="483" r="9" fill="#5a5a62" ${run ? `class="km-spin" style="transform-box:fill-box;transform-origin:center"` : ''}/>`).join('')}
+        ${run && !P().found.includes('cGold') ? kmHot('conveyor', 'Goldkristall auf dem Förderband', '<circle cx="860" cy="450" r="40"/>', kmCrystal(860, 460, .6, '#ffc94a')) : ''}
+        ${run ? kmHot('door7', 'Abstieg zum Herz der Mine', '<rect x="880" y="380" width="110" height="80" rx="8"/>', '<path d="M890 460 L890 410 Q935 380 980 410 L980 460 Z" fill="#0a0612"/><circle cx="935" cy="430" r="40" fill="url(#kmVio)"/><text x="935" y="440" text-anchor="middle" font-size="20">⬇</text>') : ''}`;
+    } else if (r === 7) {
+      const awake = p.finished;
+      s += kmRockWall('kmRockBlue') + `
+        ${awake ? '<rect width="1000" height="600" fill="rgba(160,130,255,.18)"/>' : ''}
+        ${[[80,120,'#4aa8ff'],[200,60,'#b07aff'],[820,70,'#3fe0c8'],[940,150,'#b07aff'],[60,480,'#3fe0c8'],[940,500,'#4aa8ff'],[160,560,'#b07aff'],[840,570,'#3fe0c8']].map(([x, y, c], i) => `<g class="km-wallc" data-i="${i}" opacity="${awake ? 1 : .25}">${kmCluster(x, y, .8, c)}</g>`).join('')}
+        <g id="kmBeams" opacity="${awake ? .55 : 0}">${Array.from({length:12}, (_, i) => { const a = i * Math.PI / 6; return `<line x1="500" y1="300" x2="${(500 + Math.cos(a) * 700).toFixed(0)}" y2="${(300 + Math.sin(a) * 700).toFixed(0)}" stroke="rgba(230,215,255,.5)" stroke-width="${6 + (i % 3) * 4}"/>`; }).join('')}</g>
+        <circle cx="500" cy="300" r="${awake ? 260 : 120}" fill="url(#kmVio)" id="kmHeartGlow" class="${awake ? 'km-pulse' : ''}"/>
+        <g id="kmHeart" ${awake ? 'filter="url(#kmGlowBig)"' : ''}><path d="M500 110 L560 200 L550 390 L500 430 L450 390 L440 200 Z" fill="${awake ? '#e6d8ff' : '#4a4070'}" stroke="${awake ? '#fff' : '#6a5a9a'}" stroke-width="4"/><path d="M500 110 L560 200 L500 230 Z" fill="#fff" opacity=".35"/><path d="M440 200 L500 230 L500 430 L450 390 Z" fill="#000" opacity=".18"/></g>
+        <!-- Halterungen -->
+        ${KM_HOLDERS.map((h, i) => { const it = f['h' + i]; return kmHot('hold' + i, `Kristallhalterung mit ${['rotem','grünem','weißem','goldenem'][i]} Ring`, `<circle cx="${h.x}" cy="${h.y}" r="56"/>`, `<line x1="${h.x}" y1="${h.y}" x2="500" y2="300" stroke="${it ? h.col : '#2a2a40'}" stroke-width="${it && f.mech ? 5 : 2}" opacity="${it ? .7 : .5}" ${it && f.mech ? 'class="km-beam"' : ''}/><circle cx="${h.x}" cy="${h.y}" r="38" fill="#14142a" stroke="${h.col}" stroke-width="7"/><circle cx="${h.x}" cy="${h.y}" r="26" fill="#0a0a18"/>${it ? kmCrystal(h.x, h.y + 8, .55, h.col) : ''}`); }).join('')}
+        <!-- Zentraler Mechanismus -->
+        ${kmHot('mech', 'Zentraler Mechanismus', '<rect x="430" y="440" width="140" height="120" rx="10"/>', `<path d="M440 560 L452 470 L548 470 L560 560 Z" fill="#3a3456" stroke="#14102a" stroke-width="3"/>${[34, 26, 18, 10].map((rr, i) => `<circle cx="500" cy="500" r="${rr}" fill="none" stroke="${KM_HOLDERS[i].col}" stroke-width="5" opacity="${f.mech ? 1 : .55}"/>`).join('')}`)}
+        <!-- Energiehebel -->
+        ${kmHot('energy', 'Energiehebel der Förderanlage', '<rect x="620" y="470" width="90" height="110" rx="8"/>', `<path d="M600 520 Q560 520 560 560" stroke="${p.done[5] ? '#7ad0ff' : '#3a3a4a'}" stroke-width="6" fill="none" ${p.done[5] ? 'class="km-beam"' : ''}/><rect x="640" y="540" width="40" height="30" fill="#3a3a44"/><rect x="656" y="490" width="8" height="60" fill="#9aa0aa" transform="rotate(${awake ? 35 : -25} 660 550)"/><circle cx="${awake ? 693 : 635}" cy="${awake ? 506 : 500}" r="9" fill="#c0392b"/>`)}
+        <!-- Verstecktes Fach -->
+        ${kmHot('compartment', 'Seltsame Felsplatte', '<rect x="780" y="300" width="120" height="110" rx="8"/>', awake ? '<rect x="796" y="316" width="88" height="78" rx="6" fill="#0a0610" stroke="#ffd77a" stroke-width="3"/><rect x="812" y="340" width="56" height="34" fill="#efe3c6" stroke="#c9a04a" stroke-width="2" class="km-pulse"/>' : '<rect x="796" y="316" width="88" height="78" rx="6" fill="#2a2a3e" stroke="#3a3a52" stroke-width="3"/><path d="M806 330 h68 M806 380 h68" stroke="#1a1a2a" stroke-width="2"/>')}`;
+    }
+    return s + '</svg>';
+  }
+
+  // ---------- Raum 5: Lichtraster ----------
+  const CELL = 92, GX = 178, GY = 70;
+  function mirrorState(i) { const m = F().m; return Array.isArray(m) && m.length === KM_GRID.mirrors.length ? m[i] : KM_MIRROR_START[i]; }
+  function traceLight() {
+    const f = F(), G = KM_GRID;
+    const pts = [[GX - 60, GY + G.src.r * CELL + CELL / 2]];
+    const hits = [];
+    let c = G.src.c, r = G.src.r, dc = 1, dr = 0, stop = 'out', steps = 0;
+    if (!f.src) return {pts:[], hits, stop:'off'};
+    while (steps++ < 80) {
+      if (c < 0 || r < 0 || c >= G.cols || r >= G.rows) { pts.push([GX + (c + .5 - dc * .5) * CELL + dc * 60, GY + (r + .5 - dr * .5) * CELL + dr * 60]); stop = 'out'; break; }
+      const cx = GX + c * CELL + CELL / 2, cy = GY + r * CELL + CELL / 2;
+      if (G.rocks.some(([a, b]) => a === c && b === r)) { pts.push([cx - dc * CELL * .32, cy - dr * CELL * .32]); stop = 'rock'; break; }
+      if (G.lensAt.c === c && G.lensAt.r === r && !f.lensIn) { pts.push([cx, cy]); stop = 'weak'; break; }
+      const ri = G.receivers.findIndex(x => x.c === c && x.r === r); if (ri >= 0 && !hits.includes(ri)) hits.push(ri);
+      const mi = G.mirrors.findIndex(x => x.c === c && x.r === r);
+      let st = -1;
+      if (mi >= 0) st = mirrorState(mi);
+      else if (G.mount.c === c && G.mount.r === r && f.mirrorIn) st = typeof f.ms === 'number' ? f.ms : 1;
+      if (st >= 0) {
+        pts.push([cx, cy]);
+        if (st === 0) { const t = dc; dc = -dr; dr = -t; } else { const t = dc; dc = dr; dr = t; }
+      }
+      c += dc; r += dr;
+    }
+    return {pts, hits, stop};
+  }
+  function lightScene() {
+    const p = P(), f = F(), G = KM_GRID, L = traceLight(), done = p.done[4];
+    const ok = L.hits.length === 3 && L.hits.every((h, i) => h === i);
+    let s = kmRockWall('kmRockBlue') + `<rect x="${GX - 20}" y="${GY - 20}" width="${G.cols * CELL + 40}" height="${G.rows * CELL + 40}" rx="14" fill="rgba(200,210,240,.06)" stroke="rgba(200,210,255,.25)" stroke-width="2"/>`;
+    for (let c = 0; c <= G.cols; c++) s += `<line x1="${GX + c * CELL}" y1="${GY}" x2="${GX + c * CELL}" y2="${GY + G.rows * CELL}" stroke="rgba(200,210,255,.08)"/>`;
+    for (let r = 0; r <= G.rows; r++) s += `<line x1="${GX}" y1="${GY + r * CELL}" x2="${GX + G.cols * CELL}" y2="${GY + r * CELL}" stroke="rgba(200,210,255,.08)"/>`;
+    // Säulen
+    s += [60, 940].map(x => `<rect x="${x - 26}" y="0" width="52" height="600" fill="#2a2c44" stroke="#14152a" stroke-width="3"/><rect x="${x - 34}" y="0" width="68" height="24" fill="#3a3c5a"/><rect x="${x - 34}" y="576" width="68" height="24" fill="#3a3c5a"/>`).join('');
+    // Lichtstrahl
+    if (L.pts.length > 1) s += `<polyline points="${L.pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="rgba(255,245,200,.35)" stroke-width="16" stroke-linejoin="round" filter="url(#kmGlow)"/><polyline class="km-beam" points="${L.pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="#fff6cf" stroke-width="5" stroke-linejoin="round"/>`;
+    // Felsen
+    G.rocks.forEach(([c, r]) => { const x = GX + c * CELL + CELL / 2, y = GY + r * CELL + CELL / 2; s += `<path d="M${x - 34} ${y + 22} Q${x - 30} ${y - 28} ${x} ${y - 32} Q${x + 34} ${y - 24} ${x + 34} ${y + 20} Q${x} ${y + 34} ${x - 34} ${y + 22} Z" fill="#4a4658" stroke="#22202e" stroke-width="3"/>`; });
+    // Empfänger
+    G.receivers.forEach((rc, i) => { const x = GX + rc.c * CELL + CELL / 2, y = GY + rc.r * CELL + CELL / 2, lit = L.hits.includes(i); s += `<g><circle cx="${x}" cy="${y}" r="30" fill="${lit ? 'rgba(255,230,140,.35)' : 'rgba(120,130,180,.15)'}" stroke="${lit ? '#ffe08a' : '#6a70a0'}" stroke-width="3" ${lit ? 'filter="url(#kmGlow)"' : ''}/><circle cx="${x}" cy="${y}" r="12" fill="${lit ? '#fff3c0' : '#2a2c44'}"/><text x="${x}" y="${y - 36}" text-anchor="middle" font-size="15" font-weight="800" fill="${lit ? '#ffe08a' : '#9aa0d0'}">${rc.n}</text></g>`; });
+    // Linsenhalter
+    { const x = GX + G.lensAt.c * CELL + CELL / 2, y = GY + G.lensAt.r * CELL + CELL / 2;
+      s += kmHot('lensHolder', f.lensIn ? 'Linsenhalter mit Kristalllinse' : 'Leerer Linsenhalter', `<rect x="${x - 40}" y="${y - 40}" width="80" height="80" rx="8"/>`, `<rect x="${x - 6}" y="${y + 16}" width="12" height="26" fill="#6a6a72"/><circle cx="${x}" cy="${y}" r="24" fill="${f.lensIn ? 'rgba(200,240,255,.55)' : 'none'}" stroke="#c9a04a" stroke-width="5"/>${f.lensIn ? `<ellipse cx="${x}" cy="${y}" rx="8" ry="22" fill="#e8f8ff" opacity=".8"/>` : ''}`); }
+    // Spiegel
+    const mirrorG = (x, y, st, n, label) => `<g style="transition:transform .3s"><circle cx="${x}" cy="${y}" r="32" fill="rgba(20,22,40,.6)" stroke="#6a6a8a" stroke-width="2"/><line x1="${x + (st === 0 ? -26 : -26)}" y1="${y + (st === 0 ? 26 : -26)}" x2="${x + 26}" y2="${y + (st === 0 ? -26 : 26)}" stroke="#dfeaff" stroke-width="8" stroke-linecap="round"/><line x1="${x + (st === 0 ? -26 : -26)}" y1="${y + (st === 0 ? 26 : -26)}" x2="${x + 26}" y2="${y + (st === 0 ? -26 : 26)}" stroke="#7a8aa8" stroke-width="3" stroke-linecap="round" transform="translate(${st === 0 ? 3 : -3} 3)"/><text x="${x + 30}" y="${y + 38}" font-size="13" font-weight="800" fill="#c9cff0">${label}</text></g>`;
+    G.mirrors.forEach((m, i) => { const x = GX + m.c * CELL + CELL / 2, y = GY + m.r * CELL + CELL / 2; s += kmHot('mir' + i, `Drehbarer Spiegel ${m.n}`, `<rect x="${x - 44}" y="${y - 44}" width="88" height="88" rx="10"/>`, mirrorG(x, y, mirrorState(i), m.n, m.n)); });
+    { const x = GX + G.mount.c * CELL + CELL / 2, y = GY + G.mount.r * CELL + CELL / 2;
+      s += kmHot('mount', f.mirrorIn ? 'Eingesetzter Spiegel' : 'Leere Spiegelfassung', `<rect x="${x - 44}" y="${y - 44}" width="88" height="88" rx="10"/>`, f.mirrorIn ? mirrorG(x, y, typeof f.ms === 'number' ? f.ms : 1, 'S', 'S') : `<circle cx="${x}" cy="${y}" r="30" fill="none" stroke="#c9a04a" stroke-width="4" stroke-dasharray="6 5"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" fill="#c9a04a" font-weight="800">leer</text>`); }
+    // Lichtquelle
+    { const y = GY + G.src.r * CELL + CELL / 2;
+      s += kmHot('source', 'Kristall-Lichtquelle', `<rect x="${GX - 120}" y="${y - 54}" width="110" height="108" rx="10"/>`, `<rect x="${GX - 110}" y="${y - 26}" width="40" height="52" rx="6" fill="#3a3c5a" stroke="#14152a" stroke-width="3"/>${f.src ? `<circle cx="${GX - 70}" cy="${y}" r="40" fill="url(#kmWarm)" class="km-pulse"/>` : ''}${kmCrystal(GX - 70, y + 8, .55, f.src ? '#fff3c0' : '#6a6a8a', !!f.src, 90)}`); }
+    // Tür & Belohnung
+    s += done ? kmHot('door6', 'Durchgang zur Förderanlage', '<rect x="900" y="250" width="90" height="140" rx="8"/>', '<path d="M906 390 L906 290 Q945 250 984 290 L984 390 Z" fill="#1a1006"/><circle cx="945" cy="340" r="50" fill="url(#kmWarm)"/><text x="945" y="350" text-anchor="middle" font-size="20">➜</text>') : '<path d="M906 390 L906 290 Q945 250 984 290 L984 390 Z" fill="#3a3c5a" stroke="#14152a" stroke-width="3"/>';
+    if (done && !P().found.includes('cell')) { const rc = G.receivers[2], x = GX + rc.c * CELL + CELL / 2 + 70, y = GY + rc.r * CELL + CELL / 2; s += kmHot('cell', 'Energiezelle', `<rect x="${x - 30}" y="${y - 36}" width="60" height="72" rx="8"/>`, `<rect x="${x - 14}" y="${y - 24}" width="28" height="48" rx="5" fill="#7ad0ff" stroke="#c9a04a" stroke-width="3" filter="url(#kmGlow)" class="km-pulse"/>`); }
+    g.lightOk = ok;
+    return s;
+  }
+
+  // ---------- Raum rendern ----------
+  function renderRoom() {
+    if (g.cleanupView) { g.cleanupView(); g.cleanupView = null; }
+    g.view = 'room';
+    const p = P(), r = p.room;
+    layer.querySelector('#kmRoomName').textContent = `Raum ${r}: ${KM_ROOMS[r - 1].name}`;
+    const tip = {1:'Tippe auf Dinge, um sie zu untersuchen. Gegenstände wählst du unten aus und benutzt sie, indem du danach ein Objekt antippst.', 2:'Eine verstaubte Werkstatt – hier wurde einst die Fördertechnik repariert.', 3:'Schienen führen in alle Richtungen. Irgendwo muss die Lore hin.', 4:'Überall leuchten Kristalle. Die Wände erzählen alte Geschichten.', 5:'Lenke das Licht – tippe Spiegel an, um sie zu drehen.', 6:'Die große Förderanlage schläft. Drei Systeme müssen wieder laufen.', 7:'Das Herz der Mine. Ein gewaltiger Kristall schläft hier.'}[r];
+    body.innerHTML = `<div class="km-scroll km-roomscroll"><div class="km-center km-fade">${sceneSvg(r)}<p class="km-roomtip" style="font-size:.82rem;color:#b8acd8;text-align:center;max-width:44rem;margin:0">${tip}${window.matchMedia('(max-aspect-ratio: 4/5)').matches ? ' Wische zur Seite, um den ganzen Raum zu sehen.' : ''}</p></div></div>
+      <div class="km-dust">${Array.from({length:18}, (_, i) => `<i style="left:${(i * 53) % 100}%;top:${40 + (i * 29) % 60}%;animation-duration:${7 + i % 6}s;animation-delay:-${i * 1.3}s"></i>`).join('')}</div><div class="km-fog"></div>
+      <div class="km-mini" id="kmMini">${mapSvg(false)}</div>`;
+    const rs = body.querySelector('.km-roomscroll');
+    if (rs && rs.scrollWidth > rs.clientWidth + 4) rs.scrollLeft = g.scrollX != null && g.scrollRoom === r ? g.scrollX : (rs.scrollWidth - rs.clientWidth) / 2;
+    g.scrollRoom = r;
+    if (rs) rs.addEventListener('scroll', () => { g.scrollX = rs.scrollLeft; }, {passive:true});
+    body.querySelector('#kmMini').addEventListener('click', e => { const n = e.target.closest('.km-node'); if (n) goRoom(Number(n.dataset.room)); else showMap(); });
+    body.querySelectorAll('.km-hot').forEach(h => {
+      const fire = () => { h.classList.add('tap'); setTimeout(() => h.classList.remove('tap'), 280); roomHot(r, h.dataset.hot); };
+      h.addEventListener('click', fire);
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+    });
+  }
+  function refresh() { const sc = body.querySelector('.km-roomscroll'); const x = sc ? sc.scrollLeft : 0; renderRoom(); const sc2 = body.querySelector('.km-roomscroll'); if (sc2) sc2.scrollLeft = x; body.querySelector('.km-center')?.classList.remove('km-fade'); }
+
+  // =====================================================================
+  // Interaktionen pro Raum
+  // =====================================================================
+  function roomHot(r, k) {
+    const sel = g.sel;
+    playSound('click');
+    ({1:hot1, 2:hot2, 3:hot3, 4:hot4, 5:hot5, 6:hot6, 7:hot7})[r](k, sel);
+  }
+
+  // ---------- Raum 1 ----------
+  function hot1(k, sel) {
+    const p = P(), f = F();
+    if (k === 'toolbox') {
+      if (sel) return wrongItem('In der Werkzeugkiste brauchst du nichts davon.');
+      if (!f.toolbox) { f.toolbox = true; save(); playSound('drawer'); give('pickHead'); g.toast(`Die Kiste quietscht auf. Darin liegt ein <b>Spitzhackenkopf</b> – der Stiel fehlt.`, 4000); refresh(); }
+      else g.toast('In der Kiste liegen nur noch ein paar rostige Nägel.');
+    } else if (k === 'beams') {
+      if (sel) return wrongItem('Die Balken stützen die Decke – daran solltest du nichts verändern.');
+      if (!f.shaft) { f.shaft = true; save(); give('shaft'); refresh(); g.toast('An den Stützbalken lehnte ein <b>Holzstiel</b>. Er sieht aus, als gehöre er zu einem Werkzeug.', 4000); }
+      else g.toast('Alte, aber stabile Stützbalken.');
+    } else if (k === 'note') {
+      overlay(`<h4>📜 Nachricht des Minenmeisters</h4><p class="km-text" style="color:#2e2418">${KM_MASTER}</p><p style="margin-top:.6rem;font-size:.92rem">Darunter, in kleinerer Schrift: <i>„PS: Die Brocken vor dem Tor sind nicht alle gleich. Nur die mit den <b>Rissen</b> sind locker – die anderen tragen den Rest.“</i></p>`);
+    } else if (k.startsWith('rock')) {
+      const i = Number(k.slice(4)), rk = KM_ROCKS[i];
+      if (sel !== 'pickaxe') {
+        if (sel === 'pickHead' || sel === 'shaft') return wrongItem('Damit allein geht das nicht – vielleicht lässt sich daraus ein Werkzeug bauen?');
+        if (sel) return wrongItem();
+        g.toast(rk.loose ? 'Ein Brocken mit feinen Rissen. Mit bloßen Händen bekommst du ihn nicht los.' : 'Ein massiver Brocken. Mit bloßen Händen keine Chance.');
+        return;
+      }
+      if (!rk.loose) { playSound('locked'); g.toast('Vorsicht! Dieser Brocken trägt die anderen – schlägst du ihn weg, rutscht alles nach. Lieber die lockeren zuerst.'); return; }
+      playSound('pickaxe');
+      const rocks = (f.rocks || [false, false, false, false, false]).slice(); rocks[i] = true; f.rocks = rocks; save();
+      g.later(() => playSound('rockFall'), 180);
+      refresh();
+      if (rk.item) g.later(() => { give(rk.item, true); playSound('pickup'); g.toast(`Unter dem Brocken lag etwas: <b>${KM_ITEMS[rk.item].name}</b>!`, 3800); }, 500);
+      const cleared = KM_ROCKS.every((x, j) => !x.loose || rocks[j]);
+      if (cleared) g.later(() => g.toast('Die lockeren Brocken sind weg! Das Tor ist frei – aber geschlossen. Eine Kette führt von ihm zum alten Förderrad.', 5000), 2200);
+    } else if (k === 'wheel') {
+      const cleared = KM_ROCKS.every((x, j) => !x.loose || (f.rocks || [])[j]);
+      if (!f.handleOn) {
+        if (sel === 'handle') { consume('handle'); f.handleOn = true; save(); playSound('gear'); refresh(); g.toast('Der Metallgriff rastet auf der Vierkantachse ein. Jetzt lässt sich das Rad kurbeln!'); return; }
+        if (sel) return wrongItem('Das passt nicht auf die Vierkantachse.');
+        g.toast('Ein verrostetes Förderrad mit vierkantiger Achse. Ohne Griff lässt es sich nicht drehen. Eine Kette führt zum Tor.');
+        return;
+      }
+      if (p.done[0]) { g.toast('Das Tor ist oben. Das Rad ist eingerastet.'); return; }
+      if (!cleared) { playSound('locked'); g.toast('Das Rad bewegt sich ein Stück, dann blockiert die Kette – vor dem Tor liegen noch lockere Brocken.'); return; }
+      crankView();
+    } else if (k === 'gate') goRoom(2);
+  }
+  function crankView() {
+    const desk = viewShell('Das Förderrad', `
+      <p style="font-size:.9rem;color:#b8acd8;text-align:center">${g.coarse ? 'Fasse den Griff und kreise mit dem Finger' : 'Fasse den Griff und kreise mit der Maus'} – oder tippe auf „Kurbeln“. Drei volle Umdrehungen heben das Tor.</p>
+      <svg class="km-vsvg" id="kmCrank" viewBox="0 0 500 320" style="max-width:440px" aria-label="Förderrad kurbeln">
+        <rect x="300" y="40" width="170" height="250" rx="8" fill="#14101a" stroke="#3a3048" stroke-width="3"/>
+        <g id="kmGate"><rect x="310" y="60" width="150" height="220" fill="#4a3420" stroke="#1a1008" stroke-width="3"/>${[0,1,2,3].map(i => `<rect x="${316 + i * 36}" y="64" width="30" height="212" fill="#5a4026"/>`).join('')}</g>
+        <path id="kmChain" d="M150 160 L385 50" stroke="#8a8a92" stroke-width="5" stroke-dasharray="7 4"/>
+        <g id="kmWheel"><circle cx="150" cy="160" r="100" fill="none" stroke="#7a5a40" stroke-width="16"/>${[0,1,2,3,4,5].map(i => `<line x1="150" y1="160" x2="${(150 + Math.cos(i * 1.047) * 96).toFixed(1)}" y2="${(160 + Math.sin(i * 1.047) * 96).toFixed(1)}" stroke="#6a4a30" stroke-width="8"/>`).join('')}<circle cx="150" cy="160" r="16" fill="#3a2a20"/><rect x="150" y="153" width="112" height="14" rx="6" fill="#9aa0aa" stroke="#3a3a40" stroke-width="2"/><circle cx="262" cy="160" r="16" fill="#c0392b" stroke="#6a1a10" stroke-width="3"/></g>
+        <circle id="kmProg" cx="150" cy="160" r="122" fill="none" stroke="#ffd77a" stroke-width="5" stroke-dasharray="767" stroke-dashoffset="767" transform="rotate(-90 150 160)"/>
+      </svg>
+      <div class="km-row"><button type="button" class="km-btn" id="kmCrankBtn">↻ Kurbeln</button></div>
+      <p class="km-feedback" id="kmCrankFb"></p>`);
+    const svg = desk.querySelector('#kmCrank'), wheel = svg.querySelector('#kmWheel'), gate = svg.querySelector('#kmGate'), prog = svg.querySelector('#kmProg');
+    let total = Number(F().crank || 0), drag = null, lastClick = 0, done = false;
+    const NEED = 1080;
+    const apply = () => {
+      wheel.setAttribute('transform', `rotate(${total % 360} 150 160)`);
+      const t = Math.min(1, total / NEED); gate.setAttribute('transform', `translate(0 ${-t * 200})`); prog.setAttribute('stroke-dashoffset', (767 * (1 - t)).toFixed(0));
+      if (Math.floor(total / 30) !== lastClick) { lastClick = Math.floor(total / 30); playSound('crank', 40); }
+      if (t >= 1 && !done) {
+        done = true; F().crank = NEED; finishRoom(1); playSound('unlock');
+        desk.querySelector('#kmCrankFb').className = 'km-feedback ok'; desk.querySelector('#kmCrankFb').innerHTML = '✨ Mit einem Rumpeln hebt sich das Tor! Dahinter führt ein Stollen in die alte Werkstatt.';
+        desk.querySelector('#kmCrankBtn').textContent = 'Zum Eingang';
+      }
+    };
+    const ang = e => { const r = svg.getBoundingClientRect(); const sx = r.left + r.width * 150 / 500, sy = r.top + r.height * 160 / 320; return Math.atan2(e.clientY - sy, e.clientX - sx) * 180 / Math.PI; };
+    svg.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { svg.setPointerCapture(e.pointerId); } catch (_) {} drag = ang(e); });
+    svg.addEventListener('pointermove', e => { if (drag === null || done) return; const a = ang(e); let d = a - drag; if (d > 180) d -= 360; if (d < -180) d += 360; drag = a; if (d > 0) { total += d; F().crank = Math.round(total); apply(); } });
+    const end = () => { if (drag !== null) { drag = null; save(); } };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+    desk.querySelector('#kmCrankBtn').addEventListener('click', () => { if (done) { renderRoom(); return; } total += 45; F().crank = Math.round(total); apply(); save(); });
+    apply();
+  }
+
+  // ---------- Raum 2 ----------
+  function hot2(k, sel) {
+    const p = P(), f = F();
+    if (k === 'blueprint') {
+      overlay(`<h4>📐 Bauplan: Fördermaschine Nr. 3</h4>
+        <svg viewBox="0 0 420 200" style="width:100%;height:auto;background:#2c4a78;border-radius:6px;display:block;margin:.3rem 0" aria-label="Bauplan">
+          ${Array.from({length:10}, (_, i) => `<line x1="${i * 42}" y1="0" x2="${i * 42}" y2="200" stroke="rgba(255,255,255,.08)"/>`).join('')}
+          <circle cx="110" cy="100" r="62" fill="none" stroke="#e6efff" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="210" cy="100" r="31" fill="none" stroke="#e6efff" stroke-width="2.5" stroke-dasharray="5 3"/><circle cx="296" cy="100" r="46" fill="none" stroke="#e6efff" stroke-width="2.5" stroke-dasharray="5 3"/>
+          ${[110, 210, 296].map(x => `<circle cx="${x}" cy="100" r="4" fill="#e6efff"/>`).join('')}
+          <text x="110" y="186" text-anchor="middle" font-size="12" fill="#e6efff">Antrieb</text><text x="210" y="186" text-anchor="middle" font-size="12" fill="#e6efff">Zwischenwelle</text><text x="296" y="186" text-anchor="middle" font-size="12" fill="#e6efff">Förderwelle</text>
+          <text x="210" y="24" text-anchor="middle" font-size="13" fill="#e6efff" font-style="italic">„Die Größen der Räder genau einhalten!“</text></svg>
+        <p style="font-size:.9rem">Die drei Zahnräder sitzen nebeneinander auf den Achsen der Maschine – ihre Größen sind sorgfältig eingezeichnet.</p>`);
+      if (!f.bp) { f.bp = true; save(); }
+    } else if (k === 'cabinet') {
+      if (f.cabinet) {
+        if (!P().found.includes('gearL')) { give('gearL'); refresh(); return; }
+        g.toast('Im Schrank hängen nur noch verbogene Schraubenschlüssel.'); return;
+      }
+      if (sel === 'key') { consume('key'); f.cabinet = true; save(); playSound('unlock'); refresh(); g.later(() => g.toast('Klick! Der Schrank öffnet sich. Darin liegt ein <b>großes Zahnrad</b> – tippe es an.', 4000), 300); return; }
+      if (sel) return wrongItem('Das passt nicht ins Schloss.');
+      playSound('locked'); g.toast('Der Werkzeugschrank ist verschlossen. Ins Schloss ist ein kleines Zahnrad-Symbol geprägt.');
+    } else if (k === 'drawer') {
+      if (sel) return wrongItem();
+      if (!f.drawer) { f.drawer = true; save(); playSound('drawer'); give('gearS'); refresh(); }
+      else g.toast('Die Schublade ist leer – bis auf ein paar Metallspäne.');
+    } else if (k === 'junk') {
+      if (sel) return wrongItem('Damit kommst du in dem Haufen nicht weiter.');
+      junkView();
+    } else if (k === 'tools') g.toast('Hämmer, Feilen, Zangen – alles festgerostet an der Wand.');
+    else if (k === 'machine') machineView();
+    else if (k === 'door3') goRoom(3);
+  }
+  function junkView() {
+    const items = [{id:'gearM', label:'Mittleres Zahnrad (12 Zähne)'}, {flavor:'Gesprungenes Zahnrad', txt:'Ein Zahn fehlt, ein Riss geht quer durch – unbrauchbar.'}, {id:'wheel', label:'Eisernes Rad mit Spurkranz'}, {flavor:'Verbogene Feder', txt:'Eine Feder, so krumm wie ein Fragezeichen.'}, {flavor:'Alte Grubenlampe', txt:'Das Glas ist zersprungen, Öl ist keins mehr drin.'}];
+    const desk = viewShell('Haufen alter Bauteile', `<p style="font-size:.9rem;color:#b8acd8">Du wühlst dich durch den Schrott …</p><div class="km-tray" id="kmJunk"></div><p class="km-feedback" id="kmJunkFb"></p>`);
+    const tray = desk.querySelector('#kmJunk'), fb = desk.querySelector('#kmJunkFb');
+    const render = () => {
+      tray.innerHTML = items.filter(x => !x.id || !P().found.includes(x.id)).map(x => x.id ? `<button type="button" class="km-item" data-take="${x.id}" style="width:7rem;height:5rem">${kmIcon(x.id, 30)}<span style="white-space:normal">${x.label}</span></button>` : `<button type="button" class="km-item" data-flavor="${x.flavor}" style="width:7rem;height:5rem;opacity:.75"><span style="font-size:1.6rem">🔧</span><span style="white-space:normal">${x.flavor}</span></button>`).join('');
+      tray.querySelectorAll('[data-take]').forEach(b => b.addEventListener('click', () => { give(b.dataset.take); render(); }));
+      tray.querySelectorAll('[data-flavor]').forEach(b => b.addEventListener('click', () => { playSound('tick'); fb.className = 'km-feedback'; fb.textContent = items.find(x => x.flavor === b.dataset.flavor).txt; }));
+    };
+    render();
+  }
+  function machineView() {
+    const p = P(), f = F();
+    const desk = viewShell('Die Fördermaschine', `
+      <p style="font-size:.9rem;color:#b8acd8;text-align:center;max-width:36rem">${p.done[1] ? 'Die Maschine läuft wieder!' : 'Wähle unten ein Zahnrad und tippe auf eine Achse, um es aufzusetzen. Ein aufgesetztes Rad tippst du an, um es wieder abzunehmen.'}</p>
+      <svg class="km-vsvg" id="kmMach" viewBox="0 0 500 300" aria-label="Achsen der Fördermaschine"></svg>
+      <div class="km-tray" id="kmMachTray"></div>
+      <div class="km-row"><button type="button" class="km-btn gold" id="kmLever">⬇ Hebel ziehen</button></div>
+      <p class="km-feedback" id="kmMachFb"></p>`);
+    const svg = desk.querySelector('#kmMach'), tray = desk.querySelector('#kmMachTray'), fb = desk.querySelector('#kmMachFb');
+    function draw(spin) {
+      let s = `<rect width="500" height="300" rx="14" fill="#2a2a34" stroke="#14141a" stroke-width="4"/><rect x="40" y="250" width="420" height="16" fill="#1a1a22"/>`;
+      KM_AXLES.forEach((a, i) => {
+        const it = f['g2' + a.id];
+        if (it) s += `<g data-axle="${a.id}" style="cursor:pointer">${kmGear(a.x, 140, KM_GEAR_R[it], it === 'gearL' ? 16 : it === 'gearM' ? 12 : 8, '#c9953f', spin ? (i % 2 ? 'km-spinr' : 'km-spin') : '')}</g>`;
+        s += `<g data-axle="${a.id}" style="cursor:pointer"><circle cx="${a.x}" cy="140" r="${it ? 10 : 44}" fill="${it ? '#9aa0aa' : 'rgba(255,255,255,.04)'}" stroke="${it ? '#3a3a40' : 'rgba(255,215,120,.45)'}" stroke-width="2" stroke-dasharray="${it ? '' : '6 5'}"/><circle cx="${a.x}" cy="140" r="8" fill="#9aa0aa"/><text x="${a.x}" y="284" text-anchor="middle" font-size="13" fill="#b8acd8" font-weight="700">${['Antrieb', 'Zwischenwelle', 'Förderwelle'][i]}</text></g>`;
+      });
+      svg.innerHTML = s;
+      svg.querySelectorAll('[data-axle]').forEach(el => el.addEventListener('click', () => axle(el.dataset.axle)));
+      const gears = ['gearL', 'gearM', 'gearS'].filter(id => P().inv.includes(id));
+      tray.innerHTML = gears.length ? gears.map(id => `<button type="button" class="km-item${g.sel === id ? ' sel' : ''}" data-g="${id}">${kmIcon(id)}<span>${KM_ITEMS[id].name}</span></button>`).join('') : `<span style="font-size:.82rem;color:#a99cc8;align-self:center">${['gearL', 'gearM', 'gearS'].every(id => P().found.includes(id)) ? 'Alle Zahnräder sind aufgesetzt.' : 'Noch fehlen Zahnräder – sie sind irgendwo in der Werkstatt.'}</span>`;
+      tray.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { playSound('click'); select(g.sel === b.dataset.g ? null : b.dataset.g); }));
+    }
+    g.onSelChange = () => { if (g.view === 'detail' && svg.isConnected) draw(P().done[1]); };
+    function axle(id) {
+      if (P().done[1]) return;
+      const cur = f['g2' + id];
+      if (g.sel && ['gearL', 'gearM', 'gearS'].includes(g.sel)) {
+        const it = g.sel;
+        if (cur) unstash(cur);
+        f['g2' + id] = it; stash(it); playSound('placePiece'); fb.textContent = '';
+      } else if (cur) { f['g2' + id] = ''; unstash(cur); playSound('tick'); }
+      else if (g.sel) { wrongItem('Auf die Achse passen nur Zahnräder.'); return; }
+      else { fb.className = 'km-feedback'; fb.textContent = 'Wähle zuerst unten ein Zahnrad aus.'; return; }
+      save(); draw(false);
+    }
+    desk.querySelector('#kmLever').addEventListener('click', () => {
+      if (P().done[1]) { renderRoom(); return; }
+      if (KM_AXLES.some(a => !f['g2' + a.id])) { playSound('locked'); fb.className = 'km-feedback'; fb.textContent = 'Der Hebel rührt sich nicht – es fehlen noch Zahnräder.'; return; }
+      if (KM_AXLES.every(a => f['g2' + a.id] === a.need)) {
+        KM_AXLES.forEach(a => { const p = P(); if (!p.used.includes(a.need)) p.used.push(a.need); });
+        finishRoom(2); playSound('gear'); g.later(() => playSound('unlock'), 300);
+        draw(true); fb.className = 'km-feedback ok'; fb.innerHTML = '✨ Die Zahnräder greifen perfekt ineinander und drehen sich! Irgendwo rumpelt eine Lorenanlage los.';
+        desk.querySelector('#kmLever').textContent = 'Zurück in die Werkstatt';
+      } else { playSound('wrong'); svg.classList.add('km-shake'); g.later(() => svg.classList.remove('km-shake'), 900); fb.className = 'km-feedback'; fb.textContent = 'Ratter – krrk! Die Zahnräder verkanten sich. Vergleiche ihre Größen mit dem Bauplan.'; }
+    });
+    draw(p.done[1]);
+    g.cleanupView = () => { g.onSelChange = null; };
+  }
+
+  // ---------- Raum 3 ----------
+  function hot3(k, sel) {
+    const p = P(), f = F();
+    if (k === 'lore') {
+      if (!f.wheel) {
+        if (sel === 'wheel') { consume('wheel'); f.wheel = true; save(); playSound('gear'); refresh(); g.toast('Das Lorenrad sitzt! Die Lore steht wieder gerade auf den Schienen.'); return; }
+        if (sel) return wrongItem('Das kann die Lore nicht gebrauchen.');
+        g.toast('Eine alte Lore voller Geröll. Ihr fehlt ein Rad – so fährt sie keinen Meter.');
+      } else g.toast(p.done[2] ? 'Die Lore steht am Bremshebel – Auftrag erledigt.' : 'Die Lore ist bereit. Gesteuert wird sie über den Steuerkasten.');
+    } else if (k === 'box') {
+      if (!f.boxOpen) {
+        if (sel === 'pickaxe') { f.boxOpen = true; save(); playSound('pickaxe'); g.later(() => playSound('unlock'), 200); refresh(); g.toast('Mit einem Ruck hebelst du den festgerosteten Deckel auf!'); return; }
+        if (sel) return wrongItem('Damit bekommst du den Deckel nicht auf.');
+        playSound('locked'); g.toast('Der Deckel des Steuerkastens ist festgerostet. Vielleicht lässt er sich aufhebeln?'); return;
+      }
+      loreView();
+    } else if (k === 'tunnel') {
+      if (!p.done[2]) { g.toast('Ein Gitter versperrt den Seitentunnel. Es ist mit einer Seilzugmechanik verbunden – die irgendwo am Bremshebel endet.'); return; }
+      if (!P().found.includes('lens')) { give('lens'); refresh(); } else g.toast('Der Seitentunnel ist leer.');
+    } else if (k === 'door4') { if (p.done[2]) goRoom(4); else { playSound('locked'); g.toast('Eine schwere Steintür. Sie öffnet sich wohl, wenn jemand den großen Bremshebel daneben umlegt.'); } }
+    else if (k === 'lever') g.toast(p.done[2] ? 'Der Hebel ist umgelegt.' : 'Der Bremshebel ist viel zu schwer für Menschenhand – da müsste schon etwas mit Wucht dagegenfahren.');
+  }
+  function loreRoute(sw) {
+    const pts = [[40, 300], [180, 300]];
+    if (sw[0] === 1) {
+      pts.push([320, 180]);
+      if (sw[1] === 1) { pts.push([500, 180]); if (sw[2] === 0) { pts.push([620, 100], [740, 100]); return {pts, end:'target'}; } pts.push([620, 250], [740, 250]); return {pts, end:'water'}; }
+      pts.push([320, 70]); return {pts, end:'collapse'};
+    }
+    pts.push([560, 300]); return {pts, end:'heap'};
+  }
+  function loreView() {
+    const p = P(), f = F();
+    const sw = () => [f.sw1 || 0, f.sw2 || 0, f.sw3 || 0];
+    const desk = viewShell('Steuerkasten der Lorenkreuzung', `
+      <p style="font-size:.9rem;color:#b8acd8;text-align:center;max-width:36rem">Tippe auf eine Weiche (W1–W3), um sie umzustellen. Die goldene Linie zeigt, wohin die Lore fahren würde.</p>
+      <svg class="km-vsvg" id="kmLore" viewBox="0 0 800 360" aria-label="Gleisplan"></svg>
+      <div class="km-row"><button type="button" class="km-btn gold" id="kmLoreGo">▶ Lore starten</button></div>
+      <p class="km-feedback" id="kmLoreFb"></p>`);
+    const svg = desk.querySelector('#kmLore'), fb = desk.querySelector('#kmLoreFb'), go = desk.querySelector('#kmLoreGo');
+    const SEG = {
+      s:'M40 300 L180 300', w1a:'M180 300 L560 300', w1b:'M180 300 L320 180', w2a:'M320 180 L320 70', w2b:'M320 180 L500 180', w3a:'M500 180 L620 100 L740 100', w3b:'M500 180 L620 250 L740 250'
+    };
+    let riding = false;
+    function draw(cart) {
+      const s = sw(), route = loreRoute(s), on = new Set(['s', s[0] ? 'w1b' : 'w1a', ...(s[0] ? [s[1] ? 'w2b' : 'w2a'] : []), ...(s[0] && s[1] ? [s[2] ? 'w3b' : 'w3a'] : [])]);
+      const active = {w1a:!s[0], w1b:!!s[0], w2a:!s[1], w2b:!!s[1], w3a:!s[2], w3b:!!s[2], s:true};
+      let o = `<rect width="800" height="360" rx="14" fill="#1a2018" stroke="#3a4a3a" stroke-width="4"/>`;
+      Object.entries(SEG).forEach(([k, d]) => { o += `<path d="${d}" fill="none" stroke="${on.has(k) ? '#ffd35a' : active[k] ? '#8a9a8a' : '#3a4a3a'}" stroke-width="${on.has(k) ? 8 : 6}" stroke-dasharray="${active[k] ? '' : '8 8'}" stroke-linecap="round" ${on.has(k) ? 'style="filter:drop-shadow(0 0 6px rgba(255,211,90,.7))"' : ''}/>`; });
+      o += `<g font-size="13" font-weight="800" fill="#c9d4c0">
+        <text x="20" y="330">Lore</text>
+        <text x="580" y="305">Erzhalde ⛔</text><text x="280" y="56">Eingestürzt ⚠️</text>
+        <text x="660" y="88" fill="#ffd35a">Bremshebel ✦</text><text x="650" y="275">Wasserlauf 💧</text></g>
+        <path d="M300 60 l10 -14 10 10 10 -12 10 16 Z" fill="#6a6a72"/>`;
+      [[180, 300, 1], [320, 180, 2], [500, 180, 3]].forEach(([x, y, n]) => { o += `<g class="km-sw" data-sw="${n}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="22" fill="#2a3a2a" stroke="#c9a04a" stroke-width="3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#f3d58f">W${n}</text><text x="${x}" y="${y + 40}" text-anchor="middle" font-size="11" fill="#c9d4c0">${s[n - 1] ? 'Abzweig' : 'gerade'}</text><circle cx="${x}" cy="${y}" r="34" fill="transparent"/></g>`; });
+      const cp = cart || route.pts[0];
+      o += `<g transform="translate(${cp[0]} ${cp[1]})"><path d="M-22 -26 L22 -26 L18 -4 L-18 -4 Z" fill="#8a6a40" stroke="#2a1a10" stroke-width="3"/><circle cx="-12" cy="0" r="6" fill="#2a2a30" stroke="#aaa" stroke-width="2"/><circle cx="12" cy="0" r="6" fill="#2a2a30" stroke="#aaa" stroke-width="2"/></g>`;
+      svg.innerHTML = o;
+      svg.querySelectorAll('.km-sw').forEach(el => el.addEventListener('click', () => { if (riding || P().done[2]) return; const n = el.dataset.sw; F()['sw' + n] = F()['sw' + n] ? 0 : 1; save(); playSound('switchClank'); fb.textContent = ''; draw(); }));
+    }
+    function ride() {
+      if (P().done[2]) { renderRoom(); return; }
+      if (!F().wheel) { playSound('locked'); fb.className = 'km-feedback'; fb.textContent = 'Die Lore hat nur drei Räder – so fährt sie nicht los.'; return; }
+      if (riding) return;
+      riding = true; go.disabled = true; fb.textContent = '';
+      const route = loreRoute(sw()), pts = route.pts;
+      const lens = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(l); tot += l; }
+      const stopAt = route.end === 'collapse' ? .9 : 1;
+      let lastRumble = 0;
+      playAnim(2600, t => {
+        let d = Math.min(t, stopAt) * tot, i = 0;
+        while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
+        const f2 = Math.min(1, d / lens[i]), a = pts[i], b = pts[i + 1];
+        draw([a[0] + (b[0] - a[0]) * f2, a[1] + (b[1] - a[1]) * f2]);
+        if (performance.now() - lastRumble > 230 && t < 1) { lastRumble = performance.now(); playSound('cartRoll'); }
+      }, () => {
+        riding = false; go.disabled = false;
+        if (route.end === 'target') {
+          playSound('switchClank'); g.later(() => playSound('unlock'), 250);
+          finishRoom(3);
+          fb.className = 'km-feedback ok'; fb.innerHTML = '✨ Rumms! Die Lore kracht gegen den Bremshebel – er legt sich um. Die Steintür zur Kristallhöhle öffnet sich, und das Gitter vor dem Seitentunnel hebt sich!';
+          go.textContent = 'Zurück zur Kreuzung';
+        } else {
+          playSound('wrong'); fb.className = 'km-feedback';
+          fb.textContent = {heap:'Die Lore rollt gemütlich auf die Erzhalde und bleibt stehen. Nicht ganz das Ziel …', collapse:'Kurz vor dem eingestürzten Stollen bremst die Lore quietschend ab. Hier geht es nicht weiter.', water:'Platsch! Die Lore rollt in einen flachen Wasserlauf und bleibt stecken.'}[route.end] + ' Die Lore wird zurückgezogen – stelle die Weichen neu.';
+          g.later(() => { if (svg.isConnected) draw(); }, 1600);
+        }
+      });
+    }
+    go.addEventListener('click', ride);
+    if (p.done[2]) { go.textContent = 'Zurück zur Kreuzung'; fb.className = 'km-feedback ok'; fb.textContent = '✓ Die Lore hat den Bremshebel erreicht.'; draw([740, 100]); } else draw();
+  }
+
+  // ---------- Raum 4 ----------
+  const KM_DRAWINGS = [
+    {title:'Wandzeichnung I', txt:'Drei leuchtende Kristalle über dem Tor – <b>Blau, Violett und Türkis</b>. Daneben sind ein roter und ein grüner Kristall durchgestrichen.', cap:'„Nur was im Dunkeln leuchtet, weckt das Tor.“'},
+    {title:'Wandzeichnung II', txt:'Ein blauer Kristall, ein Pfeil, ein violetter Kristall.', cap:'„Das Blau steht links vom Violett.“'},
+    {title:'Wandzeichnung III', txt:'Drei Sockel, der mittlere ist markiert – darüber ein durchgestrichener türkiser Kristall.', cap:'„Das Türkis steht niemals in der Mitte.“'},
+    {title:'Wandzeichnung IV', txt:'Ein violetter Kristall, der sich von einem senkrechten Strich am rechten Rand abwendet.', cap:'„Das Violett meidet den rechten Rand.“'}
+  ];
+  function hot4(k, sel) {
+    const p = P(), f = F();
+    if (k.startsWith('draw')) {
+      const d = KM_DRAWINGS[Number(k.slice(4))];
+      overlay(`<h4>🖌️ ${d.title}</h4><p>${d.txt}</p><p class="km-text" style="margin-top:.4rem;color:#4a2a10">${d.cap}</p>`);
+      f['d' + k.slice(4)] = true; save();
+    } else if (k === 'niche') { if (sel) return wrongItem(); if (!P().found.includes('cBlue')) { give('cBlue'); refresh(); playSound('crystal'); } else g.toast('Eine leere Nische im Fels.'); }
+    else if (k === 'crack') {
+      if (!f.crack) { f.crack = true; save(); playSound('rockFall'); refresh(); g.toast('Du drückst gegen den Riss – ein Stück Fels gibt nach. Dahinter liegt eine versteckte Nische!', 4000); return; }
+      const fresh = ['cViolet', 'mirror'].filter(x => !P().found.includes(x));
+      if (fresh.length) { fresh.forEach(x => give(x, true)); playSound('crystal'); refresh(); g.toast(`In der Nische: ${fresh.map(x => `<b>${KM_ITEMS[x].name}</b>`).join(' und ')} – jetzt in deinem Inventar.`, 4200); }
+      else g.toast('Die versteckte Nische ist leer.');
+    } else if (k === 'crust') {
+      if (!f.crust) {
+        if (sel === 'pickaxe') { f.crust = true; save(); playSound('pickaxe'); g.later(() => playSound('crystal'), 250); refresh(); g.toast('Die Kalkkruste platzt ab – darunter funkelt ein türkiser Kristall!'); return; }
+        if (sel) return wrongItem('Die Kruste ist zu hart dafür.');
+        g.toast('Eine harte Kalkkruste am Fuß des Tropfsteins. Darunter schimmert es türkis …'); return;
+      }
+      if (!P().found.includes('cTurq')) { give('cTurq'); refresh(); } else g.toast('Nur noch Kalksplitter.');
+    } else if (k === 'ledge') {
+      const fresh = ['cRed', 'cGreen'].filter(x => !P().found.includes(x));
+      if (fresh.length) { fresh.forEach(x => give(x, true)); playSound('crystal'); refresh(); g.toast('Auf dem Felsvorsprung liegen ein <b>roter</b> und ein <b>grüner Kristall</b>. Seltsam – sie leuchten nicht.', 4200); }
+      else g.toast('Ein leerer Felsvorsprung.');
+    } else if (k.startsWith('sock')) {
+      const i = Number(k.slice(4)), cur = f['s' + i] || '';
+      if (p.done[3]) { g.toast('Die Kristalle leuchten ruhig auf ihren Sockeln.'); return; }
+      if (sel && KM_CRYSTALS.includes(sel)) {
+        if (cur) unstash(cur);
+        f['s' + i] = sel; stash(sel); playSound('crystal'); save(); refresh();
+        checkSockets(); return;
+      }
+      if (sel) return wrongItem('Auf den Sockel gehört ein Kristall.');
+      if (cur) { f['s' + i] = ''; unstash(cur); save(); playSound('tick'); refresh(); return; }
+      g.toast('Ein leerer Kristallsockel. Wähle einen Kristall im Inventar und tippe dann hierher.');
+    } else if (k === 'shard') { give('shard'); refresh(); }
+    else if (k === 'gate') goRoom(5);
+  }
+  function checkSockets() {
+    const f = F();
+    const cur = [0, 1, 2].map(i => f['s' + i] || '');
+    if (cur.some(x => !x)) return;
+    if (cur.every((x, i) => x === KM_SOCKET_SOLUTION[i])) {
+      KM_SOCKET_SOLUTION.forEach(x => { const p = P(); if (!p.used.includes(x)) p.used.push(x); });
+      playSound('magic'); finishRoom(4);
+      g.later(() => { refresh(); g.toast('✨ Die drei Kristalle leuchten auf – Licht fließt in das Tor, und es öffnet sich! Zurück bleibt eine weiße <b>Kristallscherbe</b>.', 5500); }, 400);
+    } else {
+      g.later(() => {
+        playSound('fizzSoft'); g.toast('Die Kristalle flackern kurz auf … und erlöschen wieder. Sie fallen in deine Hände zurück. Vergleiche mit den Wandzeichnungen.', 5000);
+        cur.forEach((x, i) => { f['s' + i] = ''; unstash(x); });
+        save(); refresh();
+      }, 700);
+    }
+  }
+
+  // ---------- Raum 5 ----------
+  function hot5(k, sel) {
+    const p = P(), f = F();
+    if (k === 'door6') { goRoom(6); return; }
+    if (k === 'cell') { give('cell'); refresh(); return; }
+    if (p.done[4] && k !== 'source') { g.toast('Das Licht fließt ruhig durch alle Empfänger.'); return; }
+    if (k === 'source') { if (sel) return wrongItem(); if (!f.src) { f.src = true; save(); playSound('magic'); refresh(); g.toast('Du stößt den Kristall an – er beginnt hell zu leuchten und sendet einen Lichtstrahl aus!'); checkLight(); } else g.toast('Die Lichtquelle leuchtet hell.'); return; }
+    if (k.startsWith('mir')) {
+      if (sel) return wrongItem('Den Spiegel kannst du einfach antippen, um ihn zu drehen.');
+      const i = Number(k.slice(3)); const m = KM_GRID.mirrors.map((_, j) => mirrorState(j)); m[i] = 1 - m[i]; f.m = m; save(); playSound('switchClank'); refresh(); checkLight(); return;
+    }
+    if (k === 'mount') {
+      if (!f.mirrorIn) {
+        if (sel === 'mirror') { consume('mirror'); f.mirrorIn = true; f.ms = 1; save(); playSound('placePiece'); refresh(); g.toast('Der Spiegel rastet in der Fassung ein. Tippe ihn an, um ihn zu drehen.'); checkLight(); return; }
+        if (sel) return wrongItem('In die Fassung gehört ein Spiegel.');
+        g.toast('Eine leere Spiegelfassung aus Messing. Hier fehlt etwas.'); return;
+      }
+      if (sel) return wrongItem();
+      f.ms = (typeof f.ms === 'number' ? f.ms : 1) ? 0 : 1; save(); playSound('switchClank'); refresh(); checkLight(); return;
+    }
+    if (k === 'lensHolder') {
+      if (!f.lensIn) {
+        if (sel === 'lens') { consume('lens'); f.lensIn = true; save(); playSound('crystal'); refresh(); g.toast('Die Linse sitzt im Halter – Licht, das hier durchfällt, wird jetzt gebündelt.'); checkLight(); return; }
+        if (sel) return wrongItem('In den Halter passt eine Linse.');
+        g.toast('Ein leerer Linsenhalter. Ohne Linse verliert sich das Licht an dieser Stelle.'); return;
+      }
+      g.toast('Die Kristalllinse bündelt das Licht.');
+    }
+  }
+  function checkLight() {
+    const L = traceLight();
+    if (L.stop === 'weak') g.toast('Das Licht verliert sich am leeren Linsenhalter – zu schwach, um weiterzukommen.', 2600);
+    if (L.hits.length && !(L.hits.length === 3 && L.hits.every((h, i) => h === i))) {
+      const ok = L.hits.every((h, i) => h === i);
+      if (!ok) g.toast('Ein Empfänger leuchtet – aber nicht in der richtigen Reihenfolge (I → II → III).', 2600);
+    }
+    if (L.hits.length === 3 && L.hits.every((h, i) => h === i)) {
+      playSound('magic'); g.later(() => playSound('unlock'), 400);
+      finishRoom(5);
+      g.later(() => { refresh(); g.toast('✨ Der Strahl trifft I, II und III – die Empfänger erstrahlen golden! Der Durchgang öffnet sich, und neben Empfänger III gibt ein Fach eine <b>Energiezelle</b> frei.', 6000); }, 500);
+    }
+  }
+
+  // ---------- Raum 6 ----------
+  function hot6(k, sel) {
+    const p = P(), f = F();
+    if (k === 'gears') { if (sel) return wrongItem('Hier helfen nur die großen Zahnräder aus dem Gestell.'); gearTrainView(); }
+    else if (k === 'pressure') { if (sel) return wrongItem(); pressureView(); }
+    else if (k === 'power') {
+      if (!f.cellIn && sel === 'cell') { consume('cell'); f.cellIn = true; save(); playSound('magic'); refresh(); g.toast('Die Energiezelle rastet in die Fassung ein und summt leise.'); return; }
+      if (sel) return wrongItem(f.cellIn ? 'Die Fassung ist schon belegt.' : 'In die Fassung passt nur eine Energiezelle.');
+      powerView();
+    } else if (k === 'machine') {
+      if (p.done[5]) { g.toast('Die Förderanlage läuft gleichmäßig und kraftvoll.'); return; }
+      const miss = [!f.p1 && 'Kraftübertragung', !f.p2 && 'Drucksystem', !f.p3 && 'Energieversorgung'].filter(Boolean);
+      if (miss.length) { playSound('locked'); g.toast(`Die Maschine regt sich nicht. Noch nicht bereit: <b>${miss.join(', ')}</b>.`, 4000); return; }
+      startMachine();
+    } else if (k === 'conveyor') { give('cGold'); refresh(); }
+    else if (k === 'door7') goRoom(7);
+  }
+  function gearTrainView() {
+    const f = F();
+    const R = KM_R6;
+    const desk = viewShell('Kraftübertragung', `
+      <p style="font-size:.9rem;color:#b8acd8;text-align:center;max-width:36rem">Vom Motor (links) muss die Kraft bis zur Förderwelle (rechts) übertragen werden. Wähle ein Rad aus dem Gestell und tippe auf eine freie Achse.</p>
+      <svg class="km-vsvg" id="kmTrain" viewBox="0 0 470 330" aria-label="Zahnradkette"></svg>
+      <div class="km-row"><button type="button" class="km-btn gold" id="kmTrainGo">⬇ Kraft übertragen</button></div>
+      <p class="km-feedback" id="kmTrainFb"></p>`);
+    const svg = desk.querySelector('#kmTrain'), fb = desk.querySelector('#kmTrainFb');
+    let pick = null;
+    const teeth = r => Math.round(r / 4);
+    function draw(spin) {
+      const b = f.r6b || 0, c = f.r6c || 0, Y = 120;
+      const meshB = b ? (R.motor.r + b === R.b.x - R.motor.x ? 'ok' : R.motor.r + b > R.b.x - R.motor.x ? 'over' : 'gap') : '';
+      const meshC = c ? (b + c === R.c.x - R.b.x && b ? 'ok' : (b + c > R.c.x - R.b.x) ? 'over' : 'gap') : '';
+      const meshD = c ? (c + R.out.r === R.out.x - R.c.x ? 'ok' : c + R.out.r > R.out.x - R.c.x ? 'over' : 'gap') : '';
+      const col = m => m === 'ok' ? '#c9953f' : m === 'over' ? '#c0503a' : '#8a7a6a';
+      let o = `<rect width="470" height="330" rx="14" fill="#2a2018" stroke="#14100a" stroke-width="4"/><text x="${R.motor.x}" y="${Y + 80}" text-anchor="middle" font-size="12" fill="#e8c890" font-weight="700">Motor</text><text x="${R.out.x}" y="${Y + 80}" text-anchor="middle" font-size="12" fill="#e8c890" font-weight="700">Förderwelle</text>`;
+      o += kmGear(R.motor.x, Y, R.motor.r, teeth(R.motor.r), '#b8863a', spin ? 'km-spin' : '');
+      o += kmGear(R.out.x, Y, R.out.r, teeth(R.out.r), '#b8863a', spin ? 'km-spinr' : '');
+      [['b', b, meshB], ['c', c, meshC]].forEach(([id, r, m], i) => {
+        const x = R[id].x;
+        if (r) o += `<g data-ax="${id}" style="cursor:pointer;opacity:.95">${kmGear(x, Y, r, teeth(r), col(m === 'ok' && (id === 'b' || meshD === 'ok' || true) ? m : m), spin ? (i % 2 ? 'km-spin' : 'km-spinr') : '')}</g>`;
+        o += `<g data-ax="${id}" style="cursor:pointer"><circle cx="${x}" cy="${Y}" r="${r ? 9 : 30}" fill="${r ? '#9aa0aa' : 'rgba(255,255,255,.05)'}" stroke="${r ? '#3a3a40' : 'rgba(255,215,120,.5)'}" stroke-width="2" stroke-dasharray="${r ? '' : '5 4'}"/><circle cx="${x}" cy="${Y}" r="7" fill="#9aa0aa"/></g>`;
+      });
+      o += `<text x="235" y="236" text-anchor="middle" font-size="12" fill="#b8acd8">Zahnrad-Gestell – tippe ein Rad an:</text>`;
+      R.rack.forEach((r, i) => { const x = 70 + i * 110, y = 285, used = r === f.r6b || r === f.r6c; o += `<g data-rack="${r}" style="cursor:pointer;opacity:${used ? .3 : 1}"><circle cx="${x}" cy="${y}" r="38" fill="${pick === r ? 'rgba(255,215,120,.25)' : 'transparent'}" stroke="${pick === r ? '#ffd77a' : 'transparent'}" stroke-width="3"/>${kmGear(x, y, r * .45, teeth(r), '#c9953f')}<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#2a1a08">${r}</text></g>`; });
+      svg.innerHTML = o;
+      svg.querySelectorAll('[data-rack]').forEach(el => el.addEventListener('click', () => { if (f.p1) return; const r = Number(el.dataset.rack); if (r === f.r6b || r === f.r6c) return; pick = pick === r ? null : r; playSound('click'); draw(); }));
+      svg.querySelectorAll('[data-ax]').forEach(el => el.addEventListener('click', () => {
+        if (f.p1) return;
+        const id = el.dataset.ax, key = 'r6' + id;
+        if (pick) { f[key] = pick; pick = null; playSound('placePiece'); }
+        else if (f[key]) { f[key] = 0; playSound('tick'); }
+        else { fb.className = 'km-feedback'; fb.textContent = 'Wähle zuerst ein Rad aus dem Gestell.'; return; }
+        save(); fb.textContent = ''; draw();
+      }));
+    }
+    desk.querySelector('#kmTrainGo').addEventListener('click', () => {
+      if (f.p1) { renderRoom(); return; }
+      if (!f.r6b || !f.r6c) { playSound('locked'); fb.className = 'km-feedback'; fb.textContent = 'An beiden freien Achsen muss ein Rad sitzen.'; return; }
+      if (f.r6b === R.needB && f.r6c === R.needC) {
+        f.p1 = true; save(); playSound('gear'); g.later(() => playSound('correct'), 300); draw(true);
+        fb.className = 'km-feedback ok'; fb.innerHTML = '✨ Die Kraft läuft vom Motor bis zur Förderwelle – alle Räder greifen sauber ineinander!';
+        desk.querySelector('#kmTrainGo').textContent = 'Zurück zur Anlage';
+      } else { playSound('wrong'); svg.classList.add('km-shake'); g.later(() => svg.classList.remove('km-shake'), 900); fb.className = 'km-feedback'; fb.textContent = 'Die Räder greifen nicht richtig – rot heißt: zu groß, grau heißt: Lücke. Der Abstand zweier Achsen ist die Summe ihrer Radien.'; }
+    });
+    draw(!!f.p1);
+    if (f.p1) { fb.className = 'km-feedback ok'; fb.textContent = '✓ Die Kraftübertragung ist wiederhergestellt.'; desk.querySelector('#kmTrainGo').textContent = 'Zurück zur Anlage'; }
+  }
+  function pressureView() {
+    const f = F();
+    if (f.v1 === undefined) { f.v1 = false; f.v2 = true; f.v3 = false; }
+    const desk = viewShell('Das Drucksystem', `
+      <div class="km-paper" style="max-width:30rem;text-align:center"><h4 style="text-align:center">Messingschild</h4><i>„Betriebsdruck <b>6 – 7 bar</b>. Beide Leitungen zur Maschine öffnen – die Ablassleitung bleibt geschlossen!“</i></div>
+      <svg class="km-vsvg" id="kmPipes" viewBox="0 0 520 210" style="max-width:520px" aria-label="Ventile"></svg>
+      <svg class="km-gauge" id="kmGauge" viewBox="0 0 200 150" aria-label="Druckanzeige"></svg>
+      <div class="km-row"><button type="button" class="km-btn gold" id="kmPump" style="min-width:9rem">⇡ Pumpen</button></div>
+      <p class="km-feedback" id="kmPrFb"></p>`);
+    const pipes = desk.querySelector('#kmPipes'), gauge = desk.querySelector('#kmGauge'), fb = desk.querySelector('#kmPrFb'), pumpBtn = desk.querySelector('#kmPump');
+    const ang = v => -120 + v / 10 * 240;
+    const arc = (a0, a1, r) => { const p0 = [100 + r * Math.sin(a0 * Math.PI / 180), 100 - r * Math.cos(a0 * Math.PI / 180)], p1 = [100 + r * Math.sin(a1 * Math.PI / 180), 100 - r * Math.cos(a1 * Math.PI / 180)]; return `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`; };
+    gauge.innerHTML = `<circle cx="100" cy="100" r="88" fill="#f2e8d0" stroke="#c9a04a" stroke-width="7"/><path d="${arc(ang(0), ang(10), 70)}" fill="none" stroke="#cbb88a" stroke-width="9"/><path d="${arc(ang(6), ang(7), 70)}" fill="none" stroke="#2f8a4e" stroke-width="12"/><path d="${arc(ang(8.5), ang(10), 70)}" fill="none" stroke="#c0392b" stroke-width="9"/>${[0, 2, 4, 6, 8, 10].map(v => { const a = ang(v) * Math.PI / 180; return `<text x="${(100 + 52 * Math.sin(a)).toFixed(1)}" y="${(104 - 52 * Math.cos(a)).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="800" fill="#3a2a18">${v}</text>`; }).join('')}<g id="kmNeedle"><path d="M97 100 L100 30 L103 100 Z" fill="#a3241c"/></g><circle cx="100" cy="100" r="7" fill="#3a2a18"/><circle id="kmHold" cx="100" cy="100" r="82" fill="none" stroke="#ffd35a" stroke-width="4" stroke-dasharray="515" stroke-dashoffset="515" transform="rotate(-90 100 100)"/><text x="100" y="140" text-anchor="middle" font-size="10" fill="#5a4a3a">bar</text>`;
+    const needle = gauge.querySelector('#kmNeedle'), holdRing = gauge.querySelector('#kmHold');
+    function drawPipes() {
+      const v = [f.v1, f.v2, f.v3];
+      let o = `<rect width="520" height="210" rx="12" fill="#2a2018" stroke="#14100a" stroke-width="3"/><rect x="20" y="80" width="60" height="60" rx="8" fill="#5a4a3a" stroke="#14100a" stroke-width="3"/><text x="50" y="160" text-anchor="middle" font-size="12" fill="#e8c890" font-weight="700">Pumpe</text>
+        <path d="M80 110 L140 110 L140 40 L400 40 M140 110 L400 110 M140 110 L140 180 L400 180" stroke="#8a6a4a" stroke-width="10" fill="none"/>
+        <rect x="400" y="20" width="100" height="40" rx="6" fill="#3a3440"/><text x="450" y="45" text-anchor="middle" font-size="12" fill="#ffd77a" font-weight="800">Maschine</text>
+        <rect x="400" y="90" width="100" height="40" rx="6" fill="#3a2a2a"/><text x="450" y="115" text-anchor="middle" font-size="12" fill="#f2b0a8" font-weight="800">Ablass ⇢</text>
+        <rect x="400" y="160" width="100" height="40" rx="6" fill="#3a3440"/><text x="450" y="185" text-anchor="middle" font-size="12" fill="#ffd77a" font-weight="800">Maschine</text>`;
+      [[270, 40], [270, 110], [270, 180]].forEach(([x, y], i) => { o += `<g data-v="${i + 1}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="24" fill="${v[i] ? '#2f8a4e' : '#a3241c'}" stroke="#14100a" stroke-width="3"/><g transform="rotate(${v[i] ? 0 : 90} ${x} ${y})" style="transition:transform .3s"><rect x="${x - 18}" y="${y - 4}" width="36" height="8" rx="4" fill="#efe6d0"/></g><text x="${x}" y="${y - 30}" text-anchor="middle" font-size="11" fill="#e8c890" font-weight="800">Ventil ${i + 1} · ${v[i] ? 'auf' : 'zu'}</text><circle cx="${x}" cy="${y}" r="34" fill="transparent"/></g>`; });
+      pipes.innerHTML = o;
+      pipes.querySelectorAll('[data-v]').forEach(el => el.addEventListener('click', () => { if (f.p2) return; const k = 'v' + el.dataset.v; f[k] = !f[k]; save(); playSound('switchClank'); drawPipes(); }));
+    }
+    drawPipes();
+    let pr = f.p2 ? 6.5 : 0, hold = 0, last = performance.now(), raf = 0, holdBtn = null;
+    const valvesOk = () => f.v1 && !f.v2 && f.v3;
+    const pump = () => { if (f.p2) return; pr = Math.min(10, pr + (valvesOk() ? .75 : f.v2 ? .4 : 1.1)); playSound('chuff', 60); };
+    pumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); pump(); clearInterval(holdBtn); holdBtn = setInterval(pump, 260); });
+    const stopHold = () => clearInterval(holdBtn);
+    pumpBtn.addEventListener('pointerup', stopHold); pumpBtn.addEventListener('pointerleave', stopHold); pumpBtn.addEventListener('pointercancel', stopHold);
+    pumpBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pump(); } });
+    const loop = now => {
+      if (!g.alive || !gauge.isConnected) return;
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (!f.p2) {
+        const leak = f.v2 ? 2.4 : .55;
+        pr = Math.max(0, pr - leak * dt);
+        if (pr > 8.5) { pr = 5; playSound('steamHiss'); fb.className = 'km-feedback'; fb.textContent = '⚠️ Überdruck! Das Sicherheitsventil bläst ab.'; }
+        const inZone = pr >= 6 && pr <= 7;
+        if (inZone && valvesOk()) hold += dt; else hold = Math.max(0, hold - dt * 1.5);
+        if (inZone && !valvesOk()) { fb.className = 'km-feedback'; fb.textContent = f.v2 ? 'Der Druck entweicht durch die Ablassleitung …' : 'Eine Leitung zur Maschine ist noch geschlossen – der Druck kommt dort nicht an.'; }
+        else if (inZone) { fb.className = 'km-feedback ok'; fb.textContent = 'Gut so – halten …'; }
+        if (hold >= 3) {
+          f.p2 = true; save(); playSound('steamHiss'); g.later(() => playSound('correct'), 400);
+          fb.className = 'km-feedback ok'; fb.innerHTML = '✨ Der Druck steht stabil im grünen Bereich! Das Drucksystem ist bereit.'; pumpBtn.disabled = true; stopHold();
+        }
+      }
+      needle.setAttribute('transform', `rotate(${ang(Math.min(10, pr)).toFixed(1)} 100 100)`);
+      holdRing.setAttribute('stroke-dashoffset', (515 * (1 - (f.p2 ? 1 : Math.min(1, hold / 3)))).toFixed(0));
+      raf = requestAnimationFrame(loop); g.rafs.push(raf);
+    };
+    raf = requestAnimationFrame(loop);
+    if (f.p2) { pumpBtn.disabled = true; fb.className = 'km-feedback ok'; fb.textContent = '✓ Das Drucksystem arbeitet stabil.'; }
+    g.cleanupView = () => { cancelAnimationFrame(raf); stopHold(); };
+    g.pressureDbg = {get pr() { return pr; }, set pr(v) { pr = v; }};
+  }
+  function tileConn(t, rot) {
+    const base = t === 'c' ? [0, 1] : t === 's' ? [1, 3] : [];
+    return base.map(d => (d + rot) % 4); // 0=N 1=O 2=S 3=W
+  }
+  function powerConnected() {
+    const f = F(), rots = Array.isArray(f.t) && f.t.length === 6 ? f.t : KM_TILE_START;
+    // Start: von links in Feld (0,0) hinein → braucht W; Ziel: Feld (2,1) nach rechts → braucht O
+    let c = 0, r = 0, from = 3, seen = 0;
+    while (seen++ < 10) {
+      if (c < 0 || c > 2 || r < 0 || r > 1) return false;
+      const idx = r * 3 + c, conn = tileConn(KM_TILES[idx].t, rots[idx]);
+      if (!conn.includes(from)) return false;
+      const out = conn.find(d => d !== from);
+      if (idx === 5 && out === 1) return true;
+      const dc = [0, 1, 0, -1][out], dr = [-1, 0, 1, 0][out];
+      c += dc; r += dr; from = (out + 2) % 4;
+    }
+    return false;
+  }
+  function powerView() {
+    const f = F();
+    const desk = viewShell('Energieversorgung', `
+      <p style="font-size:.9rem;color:#b8acd8;text-align:center;max-width:36rem">${f.cellIn ? 'Tippe die Kabelstücke an, um sie zu drehen. Die Leitung muss von der Energiezelle bis zur Maschine durchgehen.' : 'Die Fassung für die Energiezelle ist leer. Wähle eine Energiezelle aus und tippe im Raum auf die Energieversorgung.'}</p>
+      <svg class="km-vsvg" id="kmPower" viewBox="0 0 460 260" style="max-width:520px" aria-label="Kabelfeld"></svg>
+      <div class="km-row"><button type="button" class="km-btn gold" id="kmPowerGo">⚡ Energie einschalten</button></div>
+      <p class="km-feedback" id="kmPowerFb"></p>`);
+    const svg = desk.querySelector('#kmPower'), fb = desk.querySelector('#kmPowerFb');
+    const rots = () => (Array.isArray(f.t) && f.t.length === 6 ? f.t : KM_TILE_START).slice();
+    function draw() {
+      const R = rots(), lit = f.p3;
+      let o = `<rect width="460" height="260" rx="14" fill="#141e2a" stroke="#0a1018" stroke-width="4"/>
+        <rect x="14" y="40" width="44" height="70" rx="8" fill="${f.cellIn ? '#7ad0ff' : '#0a1018'}" stroke="#c9a04a" stroke-width="3" ${f.cellIn ? 'filter="url(#kmGlow)"' : ''}/><text x="36" y="132" text-anchor="middle" font-size="11" fill="#c9d4ea" font-weight="700">Zelle</text>
+        <path d="M58 75 L90 75" stroke="${f.cellIn ? '#7ad0ff' : '#3a4a5a'}" stroke-width="8"/>
+        <rect x="396" y="150" width="50" height="70" rx="8" fill="#3a3440" stroke="#c9a04a" stroke-width="3"/><text x="421" y="240" text-anchor="middle" font-size="11" fill="#c9d4ea" font-weight="700">Maschine</text>
+        <path d="M370 185 L396 185" stroke="${lit ? '#7ad0ff' : '#3a4a5a'}" stroke-width="8"/>`;
+      KM_TILES.forEach((tl, i) => {
+        const c = i % 3, r = Math.floor(i / 3), x = 90 + c * 93, y = 30 + r * 110, cx = x + 46, cy = y + 46;
+        o += `<g data-t="${i}" style="cursor:${tl.t === 'x' ? 'default' : 'pointer'}"><rect x="${x}" y="${y}" width="92" height="92" rx="10" fill="#1e2a3a" stroke="#2a3a4a" stroke-width="3"/>`;
+        if (tl.t === 'x') o += `<path d="M${x + 14} ${y + 70} Q${x + 18} ${y + 20} ${cx} ${y + 18} Q${x + 80} ${y + 24} ${x + 78} ${y + 72} Z" fill="#4a4658" stroke="#22202e" stroke-width="3"/>`;
+        else {
+          const ends = tileConn(tl.t, R[i]).map(d => [cx + [0, 46, 0, -46][d], cy + [-46, 0, 46, 0][d]]);
+          const col = lit ? '#7ad0ff' : '#c9a04a';
+          o += tl.t === 'c' ? `<path d="M${ends[0][0]} ${ends[0][1]} Q${cx} ${cy} ${ends[1][0]} ${ends[1][1]}" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round" ${lit ? 'filter="url(#kmGlow)"' : ''}/>` : `<path d="M${ends[0][0]} ${ends[0][1]} L${ends[1][0]} ${ends[1][1]}" stroke="${col}" stroke-width="10" stroke-linecap="round" ${lit ? 'filter="url(#kmGlow)"' : ''}/>`;
+          o += `<circle cx="${cx}" cy="${cy}" r="8" fill="#2a3a4a" stroke="${col}" stroke-width="3"/>`;
+        }
+        o += '</g>';
+      });
+      svg.innerHTML = o;
+      svg.querySelectorAll('[data-t]').forEach(el => el.addEventListener('click', () => {
+        const i = Number(el.dataset.t); if (KM_TILES[i].t === 'x' || f.p3) return;
+        if (!f.cellIn) { fb.className = 'km-feedback'; fb.textContent = 'Erst muss die Energiezelle in die Fassung.'; return; }
+        const R2 = rots(); R2[i] = (R2[i] + 1) % 4; f.t = R2; save(); playSound('tick'); draw();
+      }));
+    }
+    desk.querySelector('#kmPowerGo').addEventListener('click', () => {
+      if (f.p3) { renderRoom(); return; }
+      if (!f.cellIn) { playSound('locked'); fb.className = 'km-feedback'; fb.textContent = 'Ohne Energiezelle passiert nichts.'; return; }
+      if (powerConnected()) {
+        f.p3 = true; save(); playSound('magic'); g.later(() => playSound('correct'), 300); draw();
+        fb.className = 'km-feedback ok'; fb.innerHTML = '✨ Bläuliches Licht fließt durch die Leitung bis zur Maschine – die Energieversorgung steht!';
+        desk.querySelector('#kmPowerGo').textContent = 'Zurück zur Anlage';
+      } else { playSound('fizzSoft'); fb.className = 'km-feedback'; fb.textContent = 'Es knistert kurz – aber die Leitung ist irgendwo unterbrochen.'; }
+    });
+    draw();
+    if (f.p3) { fb.className = 'km-feedback ok'; fb.textContent = '✓ Die Energieversorgung steht.'; desk.querySelector('#kmPowerGo').textContent = 'Zurück zur Anlage'; }
+  }
+  function startMachine() {
+    const scene = body.querySelector('#kmScene');
+    playSound('magic'); g.later(() => playSound('gear'), 300);
+    scene.querySelectorAll('.km-g').forEach((el, i) => el.classList.add(i % 2 ? 'km-spinr' : 'km-spin'));
+    let rumble = 0;
+    playAnim(4200, t => { if (performance.now() - rumble > 300) { rumble = performance.now(); playSound('cartRoll'); } scene.style.filter = `brightness(${1 + Math.sin(t * Math.PI) * .25})`; }, () => {
+      scene.style.filter = '';
+      finishRoom(6); playSound('unlock');
+      refresh();
+      g.later(() => g.toast('✨ Die Förderanlage erwacht! Zahnräder drehen sich, Anzeigen leuchten, das Förderband läuft – und bringt einen funkelnden <b>Goldkristall</b> aus der Tiefe herauf.', 6000), 300);
+    });
+  }
+
+  // ---------- Raum 7 ----------
+  function hot7(k, sel) {
+    const p = P(), f = F();
+    if (k.startsWith('hold')) {
+      const i = Number(k.slice(4)), h = KM_HOLDERS[i];
+      if (f['h' + i]) { if (sel) return wrongItem('Diese Halterung ist schon belegt.'); g.toast(`Der ${KM_ITEMS[f['h' + i]].name} sitzt fest in der Halterung.`); return; }
+      if (sel && KM_CRYSTALS.includes(sel)) {
+        if (sel !== h.item) { playSound('starWrong'); g.toast('Der Kristall flackert kurz und weigert sich – die Farbe des Rings passt nicht.'); return; }
+        consume(sel); f['h' + i] = sel; save(); playSound('crystal'); refresh();
+        if (KM_HOLDERS.every((_, j) => f['h' + j])) g.later(() => g.toast('Alle vier Halterungen sind besetzt. Jetzt der zentrale Mechanismus …', 3500), 400);
+        return;
+      }
+      if (sel) return wrongItem('In die Halterung gehört ein Kristall.');
+      g.toast(`Eine Kristallhalterung mit ${['rotem', 'grünem', 'weißem', 'goldenem'][i]} Ring. Sie ist leer.`);
+    } else if (k === 'mech') { if (sel) return wrongItem(); mechView(); }
+    else if (k === 'energy') {
+      if (p.finished) { g.toast('Die Energie fließt – das Herz der Mine leuchtet.'); return; }
+      if (!p.done[5]) { playSound('locked'); g.toast('Der Hebel ist ohne Wirkung – die Förderanlage liefert noch keine Energie.'); return; }
+      if (!f.mech) { playSound('locked'); g.toast('Der Hebel lässt sich nicht umlegen. Erst muss der zentrale Mechanismus ausgerichtet sein.'); return; }
+      finale();
+    } else if (k === 'compartment') {
+      if (p.finished) showFragment(); else g.toast('Eine glatte Felsplatte mit feinen Fugen. Fast wie eine Tür … aber sie rührt sich nicht.');
+    }
+  }
+  function mechView() {
+    const f = F();
+    const rings = () => (Array.isArray(f.rg) && f.rg.length === 4 ? f.rg : KM_RING_START).slice();
+    const ready = KM_HOLDERS.every((_, j) => f['h' + j]);
+    const desk = viewShell('Der zentrale Mechanismus', `
+      <p style="font-size:.9rem;color:#b8acd8;text-align:center;max-width:36rem">Vier verschachtelte Ringe, jeder mit einer farbigen Markierung. Tippe einen Ring an, um ihn zu drehen. Die kleinen Edelsteine am Rand zeigen, wo die Halterungen liegen.</p>
+      <svg class="km-vsvg" id="kmMech" viewBox="-160 -160 320 320" style="max-width:380px" aria-label="Ringmechanismus"></svg>
+      <p class="km-feedback" id="kmMechFb"></p>`);
+    const svg = desk.querySelector('#kmMech'), fb = desk.querySelector('#kmMechFb');
+    const RAD = [130, 102, 74, 46];
+    function draw() {
+      const R = rings();
+      let o = `<circle r="155" fill="#1a1630" stroke="#3a3456" stroke-width="4"/>`;
+      KM_HOLDERS.forEach(h => { const a = h.ang * Math.PI / 180; o += `<circle cx="${(Math.sin(a) * 148).toFixed(1)}" cy="${(-Math.cos(a) * 148).toFixed(1)}" r="8" fill="${h.col}" stroke="#fff" stroke-width="1.5"/>`; });
+      RAD.forEach((rr, i) => {
+        const a = R[i] * Math.PI / 180, ok = R[i] % 360 === KM_HOLDERS[i].ang;
+        o += `<g data-ring="${i}" style="cursor:pointer"><circle r="${rr}" fill="none" stroke="rgba(255,255,255,.001)" stroke-width="26"/><circle r="${rr}" fill="none" stroke="${ok && f.mech ? KM_HOLDERS[i].col : '#5a5280'}" stroke-width="16"/><circle r="${rr}" fill="none" stroke="#2a2444" stroke-width="2" stroke-dasharray="4 8"/><circle cx="${(Math.sin(a) * rr).toFixed(1)}" cy="${(-Math.cos(a) * rr).toFixed(1)}" r="10" fill="${KM_HOLDERS[i].col}" stroke="#fff" stroke-width="2"/></g>`;
+      });
+      o += `<circle r="22" fill="${f.mech ? '#e6d8ff' : '#2a2444'}" stroke="#9a8ad0" stroke-width="3" ${f.mech ? 'filter="url(#kmGlow)"' : ''}/>`;
+      svg.innerHTML = kmDefs() + o;
+      svg.querySelectorAll('[data-ring]').forEach(el => el.addEventListener('click', () => {
+        if (f.mech) return;
+        const i = Number(el.dataset.ring), R2 = rings(); R2[i] = (R2[i] + 90) % 360; f.rg = R2; save(); playSound('gear', 40); draw(); check();
+      }));
+    }
+    function check() {
+      const R = rings(), aligned = R.every((v, i) => v % 360 === KM_HOLDERS[i].ang);
+      if (!aligned) { fb.className = 'km-feedback'; fb.textContent = ''; return; }
+      if (!KM_HOLDERS.every((_, j) => f['h' + j])) { fb.className = 'km-feedback'; fb.textContent = 'Die Ringe stehen richtig – aber noch sind nicht alle Halterungen mit Kristallen besetzt. Der Mechanismus bleibt dunkel.'; return; }
+      f.mech = true; save(); playSound('magic'); g.later(() => playSound('unlock'), 300); draw();
+      fb.className = 'km-feedback ok'; fb.innerHTML = '✨ Klick – klick – klick – klick! Alle Ringe rasten ein, und aus jeder Halterung fließt ein Lichtstrahl zum großen Kristall. Jetzt fehlt nur noch die Energie der Förderanlage.';
+    }
+    draw();
+    if (f.mech) { fb.className = 'km-feedback ok'; fb.textContent = '✓ Der Mechanismus ist ausgerichtet.'; }
+    else if (!ready) { fb.className = 'km-feedback'; fb.textContent = 'Tipp: Ohne Kristalle in allen vier Halterungen bleibt der Mechanismus dunkel.'; }
+  }
+  function finale() {
+    const scene = body.querySelector('#kmScene');
+    const heart = scene.querySelector('#kmHeart'), glow = scene.querySelector('#kmHeartGlow'), beams = scene.querySelector('#kmBeams');
+    const walls = [...scene.querySelectorAll('.km-wallc')];
+    playSound('deepBoom');
+    let lastLit = -1;
+    playAnim(9000, t => {
+      const hp = Math.min(1, t / .35);
+      heart.querySelector('path').setAttribute('fill', `rgb(${Math.round(74 + (230 - 74) * hp)},${Math.round(64 + (216 - 64) * hp)},${Math.round(112 + (255 - 112) * hp)})`);
+      if (hp > .5) heart.setAttribute('filter', 'url(#kmGlowBig)');
+      glow.setAttribute('r', (120 + 160 * Math.min(1, t / .5)).toFixed(0));
+      beams.setAttribute('opacity', (Math.max(0, (t - .3) / .3) * .6).toFixed(2));
+      const n = Math.floor(Math.max(0, (t - .45) / .45) * walls.length);
+      for (let i = lastLit + 1; i < Math.min(walls.length, n); i++) { walls[i].setAttribute('opacity', '1'); bell([659, 784, 880, 988, 1047, 1175, 1319, 1568][i], Number(sfxVol.value) * (g.sfxMuted ? 0 : .06), 0, 1.4); lastLit = i; }
+      scene.style.filter = `brightness(${1 + Math.max(0, t - .7) * 1.2})`;
+    }, () => {
+      walls.forEach(w => w.setAttribute('opacity', '1'));
+      scene.style.filter = '';
+      const p = P(); p.finished = true; p.done[6] = true; save();
+      if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Herz der Mine erweckt');
+      playSound('finale');
+      refresh();
+      g.later(() => { playSound('drawer'); g.toast('Mit einem tiefen Grollen schiebt sich eine Felsplatte zur Seite – ein verborgenes Fach öffnet sich!', 3500); }, 600);
+      g.later(showFragment, 2400);
+    });
+  }
+  function showFragment() {
+    body.querySelectorAll('.km-overlay').forEach(o => o.remove());
+    const frag = kmFragmentText();
+    const ov = document.createElement('div'); ov.className = 'km-overlay km-fade';
+    ov.innerHTML = `<div class="km-card"><div style="font-size:2.2rem">💎</div><p style="font-size:.9rem;color:#c8bce6">Im verborgenen Fach liegt ein vergilbter Zettel. Darauf steht in feiner Schrift:</p>
+      ${frag ? `<div class="km-frag"><small>Textfragment · Türchen 15</small>„${frag.replace(/</g, '&lt;')}“</div>` : ''}
+      <p class="km-text" style="margin-top:.9rem;color:#e6dcff">${KM_FINAL_MSG}</p>
+      <div class="km-row" style="margin-top:1rem"><button type="button" class="km-btn gold" data-back>Zurück zum Türchen</button><button type="button" class="km-btn ghost" data-stay>In der Mine bleiben</button></div></div>`;
+    body.appendChild(ov);
+    if (frag) playSound('fragment');
+    ov.querySelector('[data-back]').addEventListener('click', closeMineGame);
+    ov.querySelector('[data-stay]').addEventListener('click', () => ov.remove());
+  }
+
+  function showIntro() {
+    const ov = document.createElement('div'); ov.className = 'km-overlay';
+    ov.innerHTML = `<div class="km-card"><div style="font-size:2.4rem">⛏️💎</div>
+      <p class="km-text" style="margin-top:.4rem">Tief unter einem verschneiten Berg liegt eine vergessene Kristallmine. Einst wurden hier magische Kristalle abgebaut – dann standen die Maschinen still, und die große Kristallkammer wurde verschlossen.</p>
+      <p class="km-text" style="margin-top:.5rem">Heute stehst du vor dem alten, verschütteten Eingang …</p>
+      <p style="font-size:.88rem;margin-top:.7rem;line-height:1.6;color:#c8bce6">Tippe Dinge an, um sie zu untersuchen. <b>Gegenstände</b> wählst du unten im 🎒 Inventar aus und benutzt sie, indem du danach ein Objekt antippst – oder einen zweiten Gegenstand, um beide zu kombinieren. Die 🗺️ <b>Karte</b> bringt dich in entdeckte Räume, 💡 gibt dir drei Stufen von Hinweisen. Musik 🎵 und Geräusche 🔊 lassen sich getrennt ausschalten.</p>
+      <button type="button" class="km-btn gold" style="margin-top:.9rem" id="kmGo">Mine betreten</button></div>`;
+    body.appendChild(ov);
+    ov.querySelector('#kmGo').addEventListener('click', () => { ov.remove(); playSound('door'); });
+  }
+
+  renderInv();
+  renderRoom();
+  if (!P().found.length && !P().done.some(Boolean)) showIntro();
+  g.debug = {goRoom, roomHot, invTap, select, refresh, traceLight, powerConnected, give, F, crankView, machineView, loreView, gearTrainView, pressureView, powerView, mechView, showFragment};
+}
+
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
   'Ein weiteres Teil ist als winziges ✦ unterhalb des Kalenders versteckt. Es erscheint, sobald du Türchen 5 geöffnet hast.',
@@ -8929,7 +10436,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY || day===MINE_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -9050,6 +10557,7 @@ function closeMessageModal(silent=false){
   stopIceGame();
   stopPostGame();
   stopTrainGame();
+  stopMineGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
