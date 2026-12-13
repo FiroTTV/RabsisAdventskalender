@@ -83,6 +83,14 @@ body::before{
 .stars-on .bg-star{display:block}
 @keyframes bgStarFall{0%{transform:translate3d(0,-6vh,0) rotate(0deg)}50%{transform:translate3d(18px,52vh,0) rotate(180deg)}100%{transform:translate3d(-10px,112vh,0) rotate(360deg)}}
 @keyframes bgStarTwinkle{0%,100%{opacity:.35}50%{opacity:.85}}
+/* Gemeinsame Spiel-Verbesserungen */
+body.game-open .bg-star,body.game-open #thirdQrFragmentButton{animation-play-state:paused!important;visibility:hidden!important}
+#sgLayer,#arLayer,#lbLayer,#cgFullscreen,#mbLayer,#ipLayer,#ppLayer,#tzLayer,#kmLayer,#lkLayer{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#sgLayer button,#arLayer button,#lbLayer button,#cgFullscreen button,#mbLayer button,#ipLayer button,#ppLayer button,#tzLayer button,#kmLayer button,#lkLayer button{touch-action:manipulation}
+#cloudSaveBadge{position:fixed;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:.5rem;max-width:min(94vw,30rem);padding:.45rem .5rem .45rem .9rem;border-radius:999px;background:rgba(40,16,10,.94);color:#fff;font:600 .82rem/1.3 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);border:1px solid rgba(255,190,150,.5)}
+#cloudSaveBadge button{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:1rem;cursor:pointer}
+@media (prefers-reduced-motion: reduce){.bg-star,.km-dust,.km-fog,.lk-sparkles{display:none!important}.km-pulse,.lk-pulse,.lk-twinkle,.km-flicker{animation:none!important}}
+
 @keyframes fall{0%{transform:translateY(-10vh) translateX(0) rotate(0);opacity:1}50%{transform:translateY(50vh) translateX(20px) rotate(180deg)}100%{transform:translateY(110vh) translateX(-8px) rotate(360deg);opacity:0}}
 @keyframes starFall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}5%{opacity:1}45%{transform:translate3d(24px,48vh,0) rotate(160deg)}90%{opacity:1}100%{transform:translate3d(-12px,112vh,0) rotate(360deg);opacity:0}}
 .qr-fragment-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(3,18,13,.82);backdrop-filter:blur(7px)}
@@ -4313,8 +4321,10 @@ function saveDay9Progress(immediate = true) {
       try {
         await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(LAB_DAY))
           .set({opened:true, day9:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(9);
       } catch (e) {
         console.error('Spielstand von Türchen 9 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(9, () => saveDay9Progress(true));
         if (labGame) labGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
       }
     } else saveProgress();
@@ -5263,8 +5273,10 @@ async function saveDay11Progress() {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(MUSIC_DAY))
         .set({opened:true, day11:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(11);
     } catch (e) {
       console.error('Spielstand von Türchen 11 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(11, () => saveDay11Progress());
       if (musicGame) musicGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
     }
   } else saveProgress();
@@ -5860,8 +5872,10 @@ function saveDay12Progress(immediate = true) {
       try {
         await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(ICE_DAY))
           .set({opened:true, day12:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(12);
       } catch (e) {
         console.error('Spielstand von Türchen 12 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(12, () => saveDay12Progress(true));
         if (iceGame) iceGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
       }
     } else saveProgress();
@@ -5893,6 +5907,9 @@ function ensureIceStyles() {
 .ip-crys{display:flex;gap:.25rem;font-size:1.15rem}
 .ip-crys i{font-style:normal;opacity:.22;filter:grayscale(1);transition:opacity .4s,filter .4s}
 .ip-crys i.got{opacity:1;filter:none;text-shadow:0 0 10px currentColor}
+.ip-tp{background:linear-gradient(180deg,rgba(150,120,255,.45),rgba(70,50,160,.55))!important;border-color:rgba(200,180,255,.8)!important;font-weight:800;font-size:.9rem!important}
+.ip-tp.hidden{display:none}
+@media (max-width:520px){.ip-tplabel{display:none}}
 .ip-iconbtn{height:2.3rem;min-width:2.3rem;padding:0 .55rem;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(160,210,255,.4);color:#eaf4ff;font-size:1rem;line-height:1;flex:0 0 auto}
 .ip-body{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;margin-bottom:env(safe-area-inset-bottom)}
 .ip-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -5945,6 +5962,7 @@ function buildIceCard(section, day) {
 
 function stopIceGame() {
   if (!iceGame) return;
+  if (ipSaveTimer) { clearTimeout(ipSaveTimer); ipSaveTimer = 0; saveDay12Progress(true); } // ausstehende Bewegungen sichern
   const g = iceGame;
   g.alive = false;
   cancelAnimationFrame(g.raf);
@@ -5986,6 +6004,7 @@ function openIceGame(day) {
     <div class="ip-head">
       <span class="ip-title">❄️ Das Geheimnis des Eispalastes</span>
       <span class="ip-crys" id="ipCrys" aria-label="Gesammelte Kristalle">${Object.values(IP_CRYSTALS).map(c => `<i data-k="${c.key}" style="color:${c.color}" title="${c.name}">◆</i>`).join('')}</span>
+      <button type="button" class="ip-iconbtn ip-tp hidden" id="ipTpBtn" aria-label="Zum großen Eistor teleportieren" title="Zum großen Eistor teleportieren">🌀<span class="ip-tplabel"> Zum Tor</span></button>
       <button type="button" class="ip-iconbtn" id="ipMapBtn" aria-label="Karte ein-/ausblenden" title="Karte">🗺️</button>
       <button type="button" class="ip-iconbtn" id="ipMuteBtn" aria-label="Ton aus" title="Ton an/aus">🔊</button>
       <button type="button" class="ip-iconbtn" id="ipCloseBtn" aria-label="Eispalast verlassen" title="Schließen">✕</button>
@@ -6030,7 +6049,7 @@ function openIceGame(day) {
   let pos = P().pos && !isWallAt(P().pos[0], P().pos[1]) ? P().pos.slice() : start.slice();
   const rp = {x:pos[0], y:pos[1]};          // Darstellungsposition (animiert)
   let anim = null;                          // {fx,fy,tx,ty,t0,dur}
-  let heldDir = null, queued = null, busy = false, finale = null;
+  let heldDir = null, queued = null, busy = false, finale = null, moveGen = 0;
   const fx = [];                            // Effekte (Funkeln, Ringe)
   const trail = [];
   let mapZoom = coarse ? 7 : 5;
@@ -6066,6 +6085,7 @@ function openIceGame(day) {
   layer.querySelector('#ipCloseBtn').addEventListener('click', closeIceGame);
   const toggleMap = () => { mapPanel.classList.toggle('hidden'); playSound(mapPanel.classList.contains('hidden') ? 'toggleOff' : 'toggleOn'); drawMap(); };
   layer.querySelector('#ipMapBtn').addEventListener('click', toggleMap);
+  layer.querySelector('#ipTpBtn').addEventListener('click', () => { playSound('click'); teleportToGate(); });
   const mc = layer.querySelector('#ipMapClose'); if (mc) mc.addEventListener('click', toggleMap);
   layer.querySelector('#ipZoomIn').addEventListener('click', () => { mapZoom = Math.min(14, mapZoom + 1); drawMap(); });
   layer.querySelector('#ipZoomOut').addEventListener('click', () => { mapZoom = Math.max(3, mapZoom - 1); drawMap(); });
@@ -6119,7 +6139,8 @@ function openIceGame(day) {
     anim = {fx:pos[0], fy:pos[1], tx:nx, ty:ny, t0:performance.now(), dur};
     pos = [nx, ny];
     if (!sliding) playSound('gear', 90);
-    g.later(() => arrive(dx, dy), dur);
+    const gen = moveGen;
+    g.later(() => { if (gen === moveGen) arrive(dx, dy); }, dur);
   }
   function arrive(dx, dy) {
     anim = null; rp.x = pos[0]; rp.y = pos[1];
@@ -6332,6 +6353,10 @@ function openIceGame(day) {
   const snowParts = Array.from({length:40}, () => ({x:Math.random(), y:Math.random(), r:.6 + Math.random()*1.6, s:.02 + Math.random()*.04}));
   function frame(now) {
     if (!g.alive) return;
+    // Im Leerlauf (keine Bewegung, keine Effekte) genügen ~30 Bilder pro Sekunde – spart Akku
+    if (!anim && !fx.length && !finale && g.lastDraw && now - g.lastDraw < 31) { g.raf = requestAnimationFrame(frame); return; }
+    const dtf = g.lastDraw ? Math.min(4, (now - g.lastDraw) / 16.67) : 1;
+    g.lastDraw = now;
     const t = now / 1000;
     if (!W) resize();
     // Animierte Position
@@ -6384,7 +6409,7 @@ function openIceGame(day) {
     ctx.fillStyle = '#ffd77a'; for (let k = 0; k < 4; k++) { const a = t * 2.2 + k * Math.PI / 2; ctx.beginPath(); ctx.arc(px + Math.cos(a) * TS*.32, py + Math.sin(a) * TS*.32, Math.max(1.2, TS*.04), 0, Math.PI*2); ctx.fill(); }
     // Schnee im Lichtschein
     ctx.fillStyle = 'rgba(255,255,255,.55)';
-    snowParts.forEach(sp => { sp.y += sp.s / 60; sp.x += Math.sin(t + sp.r) * .0004; if (sp.y > 1) { sp.y = 0; sp.x = Math.random(); } ctx.beginPath(); ctx.arc(sp.x * W, sp.y * H, sp.r, 0, Math.PI*2); ctx.fill(); });
+    snowParts.forEach(sp => { sp.y += sp.s / 60 * dtf; sp.x += Math.sin(t + sp.r) * .0004 * dtf; if (sp.y > 1) { sp.y = 0; sp.x = Math.random(); } ctx.beginPath(); ctx.arc(sp.x * W, sp.y * H, sp.r, 0, Math.PI*2); ctx.fill(); });
     // Abschluss: goldenes Licht über allem
     if (finale) { finale.t = (now - finale.t0) / 1000; ctx.fillStyle = `rgba(255,205,110,${Math.min(.28, finale.t * .1)})`; ctx.fillRect(0, 0, W, H); }
     g.raf = requestAnimationFrame(frame);
@@ -6416,13 +6441,36 @@ function openIceGame(day) {
   }
   g.mapTimer = setInterval(() => { if (g.alive) drawMap(); }, 250);
 
-  function renderHud() { layer.querySelectorAll('#ipCrys i').forEach(i => i.classList.toggle('got', !!P().crys[i.dataset.k])); }
+  function renderHud() {
+    layer.querySelectorAll('#ipCrys i').forEach(i => i.classList.toggle('got', !!P().crys[i.dataset.k]));
+    // Teleport zum Tor: verfügbar, sobald mindestens ein Kristall gefunden ist (z. B. um aus dem Eisraum herauszukommen)
+    const tp = layer.querySelector('#ipTpBtn');
+    if (tp) tp.classList.toggle('hidden', !['c','m','k'].some(k => P().crys[k]) || !!P().done || !!finale);
+  }
+  // Feld direkt vor (südlich) dem großen Eistor
+  const IP_TP_TARGET = [17, 9];
+  function teleportToGate() {
+    if (finale || !g.alive || !['c','m','k'].some(k => P().crys[k])) return;
+    if (bodyEl.querySelector('.ip-overlay')) return;
+    moveGen++; anim = null; busy = false; queued = null; heldDir = null; g.sliding = false;
+    const now = performance.now();
+    for (let i = 0; i < 16; i++) fx.push({type:'spark', x:pos[0] + .5, y:pos[1] + .5, vx:(Math.random()-.5)*3, vy:(Math.random()-.5)*3, t:now, color:'#c9b6ff'});
+    pos = IP_TP_TARGET.slice(); rp.x = pos[0]; rp.y = pos[1];
+    trail.length = 0;
+    updateVisibility();
+    fx.push({type:'burst', x:pos[0], y:pos[1], t:now, color:'#c9b6ff'});
+    for (let i = 0; i < 18; i++) fx.push({type:'spark', x:pos[0] + .5, y:pos[1] + .5, vx:(Math.random()-.5)*3.5, vy:(Math.random()-.5)*3.5, t:now, color:'#e6dcff'});
+    playSound('secret');
+    g.toast(P().gate ? '🌀 Du stehst vor dem großen Eistor – es ist offen, geh hindurch!' : `🌀 Du stehst vor dem großen Eistor. Es fehlen noch <b>${3 - ['c','m','k'].filter(k => P().crys[k]).length}</b> Kristall(e).`, 3600);
+    g.persist(true);
+    drawMap();
+  }
 
   // ---------- Abschluss ----------
   function startFinale() {
     if (finale) return;
     finale = {t0:performance.now(), t:0};
-    heldDir = null; queued = null;
+    heldDir = null; queued = null; renderHud();
     day12Progress.done = true; g.persist(true);
     playSound('finale');
     [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => g.later(() => playTone(f, 1.6, Number(sfxVol.value) * .07, 'sine'), 600 + i * 220));
@@ -6523,8 +6571,10 @@ async function saveDay13Progress() {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(POST_DAY))
         .set({opened:true, day13:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(13);
     } catch (e) {
       console.error('Spielstand von Türchen 13 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(13, () => saveDay13Progress());
       if (postGame) postGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
     }
   } else saveProgress();
@@ -7492,8 +7542,10 @@ async function saveDay14Progress() {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(TRAIN_DAY))
         .set({opened:true, day14:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(14);
     } catch (e) {
       console.error('Spielstand von Türchen 14 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(14, () => saveDay14Progress());
       if (trainGame) trainGame.toast('Speichern gerade nicht möglich – bitte Internetverbindung prüfen.');
     }
   } else saveProgress();
@@ -7771,7 +7823,6 @@ function stopTrainGame() {
   document.querySelectorAll('.tz-ticket.float,.tz-pfloat').forEach(f => f.remove());
   if (g.layer) g.layer.remove();
   trainGame = null;
-  if (g.resumeSiteMusic && !musicPlaying) { try { toggleMusic(); } catch (_) {} }
   const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
   if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
   const section = document.getElementById('day14Game');
@@ -7814,7 +7865,6 @@ function openTrainGame(day) {
   const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
   if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
   // Hintergrundmusik der Website pausieren – das Spiel hat eigene Musik
-  if (musicPlaying) { g.resumeSiteMusic = true; musicPlaying = false; if (musicTimer) clearInterval(musicTimer); musicTimer = null; const mb = document.getElementById('musicToggleBtn'); if (mb) mb.textContent = '▶️ Musik abspielen'; }
 
   // ---------- Musik (eigene, sanfte Spieluhr-Melodie) ----------
   (function startMusic() {
@@ -9018,8 +9068,10 @@ async function saveDay15Progress() {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(MINE_DAY))
         .set({opened:true, day15:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(15);
     } catch (e) {
       console.error('Spielstand von Türchen 15 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(15, () => saveDay15Progress());
       if (mineGame) mineGame.toast('Speichern gerade nicht möglich – dein Fortschritt bleibt hier erhalten und wird später erneut gespeichert.');
       if (mineGame) mineGame.pendingSave = true;
     }
@@ -9202,7 +9254,6 @@ function stopMineGame() {
   g.stopAmbience();
   if (g.layer) g.layer.remove();
   mineGame = null;
-  if (g.resumeSiteMusic && !musicPlaying) { try { toggleMusic(); } catch (_) {} }
   const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
   if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
   const section = document.getElementById('day15Game');
@@ -9248,7 +9299,6 @@ function openMineGame(day) {
   const save = () => saveDay15Progress();
   const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
   if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
-  if (musicPlaying) { g.resumeSiteMusic = true; musicPlaying = false; if (musicTimer) clearInterval(musicTimer); musicTimer = null; const mb = document.getElementById('musicToggleBtn'); if (mb) mb.textContent = '▶️ Musik abspielen'; }
   g.onOnline = () => { if (g.pendingSave) { g.pendingSave = false; save(); } };
   window.addEventListener('online', g.onOnline);
 
@@ -10478,9 +10528,11 @@ async function saveDay16Progress() {
     try {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(LEB_DAY))
         .set({opened:true, day16:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(16);
       if (lebGame && lebGame.offline) { lebGame.offline = false; lebGame.setNet(true); }
     } catch (e) {
       console.error('Spielstand von Türchen 16 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(16, () => saveDay16Progress());
       if (lebGame) { lebGame.offline = true; lebGame.setNet(false); lebGame.toast('⚠️ Speichern gerade nicht möglich – dein Stand bleibt hier erhalten und wird automatisch erneut gespeichert.', 5000); }
     }
   } else saveProgress();
@@ -10646,7 +10698,6 @@ function stopLebGame() {
   document.querySelectorAll('.lk-float').forEach(f => f.remove());
   if (g.layer) g.layer.remove();
   lebGame = null;
-  if (g.resumeSiteMusic && !musicPlaying) { try { toggleMusic(); } catch (_) {} }
   const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
   if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
   const section = document.getElementById('day16Game');
@@ -10668,7 +10719,6 @@ function openLebGame(day) {
   layer.innerHTML = `
     <div class="lk-head">
       <span class="lk-title">🍪 Das Geheimnis des Lebkuchenhauses<small id="lkRoomName"></small></span>
-      <span class="lk-net" id="lkNet">offline</span>
       <button type="button" class="lk-iconbtn" id="lkMapBtn" title="Übersichtskarte">🏠<span class="hidden sm:inline"> Übersicht</span></button>
       <button type="button" class="lk-iconbtn" id="lkInvBtn" title="Inventar">🎒<span class="hidden sm:inline"> Inventar</span></button>
       <button type="button" class="lk-iconbtn" id="lkHintBtn" title="Tipp">💡</button>
@@ -10685,18 +10735,15 @@ function openLebGame(day) {
     layer, body, day, alive:true, timers:[], intervals:[], sfxMuted:false, musicMuted:false, coarse, cleanupView:null, festive:0,
     later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; },
     toast(text, ms = 3200) { toastEl.innerHTML = text; toastEl.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms); },
-    setNet(ok) { layer.querySelector('#lkNet').classList.toggle('show', !ok); }
+    setNet() {}
   };
   lebGame = g;
   const P = () => day16Progress, F = () => day16Progress.f;
   const save = () => saveDay16Progress();
   const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
   if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
-  if (musicPlaying) { g.resumeSiteMusic = true; musicPlaying = false; if (musicTimer) clearInterval(musicTimer); musicTimer = null; const mb = document.getElementById('musicToggleBtn'); if (mb) mb.textContent = '▶️ Musik abspielen'; }
   g.onOnline = () => { if (g.offline) save(); };
   window.addEventListener('online', g.onOnline);
-  // Erneuter Speicherversuch, falls die Verbindung kurz weg war
-  g.intervals.push(setInterval(() => { if (g.offline) save(); }, 15000));
 
   // ---------- Musik: sanfte Spieluhr ----------
   (function startMusic() {
@@ -11590,6 +11637,57 @@ function openLebGame(day) {
   if (!P().found.length && !P().done.some(Boolean) && !P().room) showIntro();
   g.debug = {goRoom, goMap, F, give, refresh, scaleView, bowlView, icingView, colorView, jarView, stripView, buildRoom, showEnd, showInventory};
 }
+
+// =====================================================================
+// Gemeinsame Verbesserungen für alle Vollbild-Spiele (Türchen 7–16)
+//  · Hintergrund (Sterne, Sternschnuppe) pausiert, solange ein Spiel offen ist → spart Akku
+//  · Website-Musik pausiert während eines Spiels und läuft danach weiter
+//  · Ton pausiert, wenn der Tab im Hintergrund ist
+//  · Fehlgeschlagene Cloud-Speicherungen werden automatisch wiederholt (mit Hinweis)
+// =====================================================================
+const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer'];
+let gameLayerOpen = false, gameSiteMusicResume = false;
+function onGameLayersChanged() {
+  const open = GAME_LAYER_IDS.some(id => document.getElementById(id));
+  if (open === gameLayerOpen) return;
+  gameLayerOpen = open;
+  document.body.classList.toggle('game-open', open);
+  if (open) {
+    if (musicPlaying) {
+      gameSiteMusicResume = true; musicPlaying = false;
+      if (musicTimer) clearInterval(musicTimer); musicTimer = null;
+      const mb = document.getElementById('musicToggleBtn'); if (mb) mb.textContent = '▶️ Musik abspielen';
+    }
+  } else if (gameSiteMusicResume) {
+    gameSiteMusicResume = false;
+    if (!musicPlaying) { try { toggleMusic(); } catch (_) {} }
+  }
+}
+new MutationObserver(onGameLayersChanged).observe(document.body, {childList:true});
+document.addEventListener('visibilitychange', () => {
+  if (!audioUnlocked || !audioContext) return;
+  try { (document.hidden ? audioContext.suspend() : audioContext.resume()).catch(() => {}); } catch (_) {}
+});
+window.addEventListener('pagehide', () => { if (ipSaveTimer) { clearTimeout(ipSaveTimer); ipSaveTimer = 0; saveDay12Progress(true); } });
+// --- Wiederholung fehlgeschlagener Speicherungen ---
+const cloudPending = new Map();
+let cloudRetryTimer = 0;
+function updateCloudBadge() {
+  let el = document.getElementById('cloudSaveBadge');
+  if (!cloudPending.size) { if (el) el.remove(); clearInterval(cloudRetryTimer); cloudRetryTimer = 0; return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'cloudSaveBadge'; el.setAttribute('role', 'status');
+    el.innerHTML = '☁️ <span>Spielstand noch nicht gespeichert – neuer Versuch läuft automatisch …</span><button type="button" aria-label="Jetzt erneut versuchen">↻</button>';
+    el.querySelector('button').addEventListener('click', retryCloudSaves);
+    document.body.appendChild(el);
+  }
+  if (!cloudRetryTimer) cloudRetryTimer = setInterval(retryCloudSaves, 20000);
+}
+function cloudSaveFailed(day, retry) { cloudPending.set(day, retry); updateCloudBadge(); }
+function cloudSaveOk(day) { if (cloudPending.delete(day)) updateCloudBadge(); }
+function retryCloudSaves() { if (navigator.onLine === false) return; [...cloudPending.values()].forEach(fn => { try { fn(); } catch (_) {} }); }
+window.addEventListener('online', retryCloudSaves);
+window.addEventListener('beforeunload', e => { if (cloudPending.size) { e.preventDefault(); e.returnValue = ''; } });
 
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
