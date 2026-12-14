@@ -553,7 +553,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 15:{emoji:"💎",text:"Die vergessene Kristallmine ⛏️\n\nTief unter einem verschneiten Berg liegt eine längst vergessene Mine. Die Maschinen stehen still, die große Kristallkammer ist verschlossen – doch die Kristalle schlafen nicht für immer.",hint:"Untersuche alles, sammle Gegenstände und kombiniere sie. Über die 🗺️ Karte wechselst du zwischen entdeckten Räumen, 💡 gibt dir drei Stufen von Hinweisen.",solution:"R1: Spitzhackenkopf + Holzstiel → Spitzhacke, gerissene Brocken weg, Griff aufs Förderrad, kurbeln · R2: Schlüssel → Schrank; groß – klein – mittel einsetzen, Hebel · R3: Lorenrad, Steuerkasten aufhebeln, W1 Abzweig, W2 Abzweig, W3 gerade · R4: Blau – Violett – Türkis · R5: Lichtquelle an, Linse + Spiegel einsetzen, Spiegel 1 ╱ 2 ╱ 3 ╲ 4 ╱ S ╱ · R6: Räder 60 + 30, Ventil 1+3 auf / 2 zu, 6–7 bar halten, Energiezelle + Kabel · R7: Kristalle nach Ringfarbe, Ringe ausrichten, Energiehebel.",answerMode:"text",correctAnswer:"",choices:[],explanation:"mit der jede Zählung beginnt."},
 // Türchen 16: Back-Abenteuer „Das Geheimnis des Lebkuchenhauses“ (Spiel weiter unten, LEB_DAY).
 16:{emoji:"🍪",text:"Das Geheimnis des Lebkuchenhauses 🏠\n\nIm Schnee steht ein magisches Lebkuchenhaus. Darin wartet eine alte Weihnachtsbäckerei – doch ihre Magie ist erloschen. Backe, rühre und verziere, bis das Haus wieder leuchtet.",hint:"Erkunde die fünf Räume über die Übersicht 🏠. Zutaten und Bauteile findest du im 🎒 Inventar, Tipps bei 💡.",solution:"R1: Stern → Herz → Tannenbaum · R2: Zutaten (Mehlsack, Schrank, Gewürzschublade, Kühlkiste, hinter dem Brotkorb), Mengen laut Rezeptbuch S. 24 (300 g Mehl, 100 g Zucker, 150 g Honig, 80 g Butter, 2 TL Zimt), rühren, ausrollen, 4× ausstechen, backen · R3: Puderzucker + Eiweiß + Zitronensaft; Rot 3×Rot, Grün 2×Gelb+1×Blau, Gold 3×Gelb+1×Rot; 5 Süßigkeiten · R4: Gläser gelbe Blüte, Bohne, Kirschen, Stern+Mond; Rezept in logischer Reihenfolge · R5: Boden, Wände, Dach, Deko frei, Stern auf die Spitze.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Schlüssel schließlich verrät dir"},
-17:{emoji:"💫",text:"Ich bin so stolz auf alles, was du tust.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"seine Zahl durch das, was"},
+// Türchen 17: Abenteuer „Die verlorene Rentierherde“ (Spiel weiter unten, DEER_DAY).
+17:{emoji:"🦌",text:"Die verlorene Rentierherde 🦌\n\nEin Schneesturm hat die sechs Rentiere des Weihnachtsmanns im Winterwald verstreut. Ohne sie kann der Schlitten nicht starten – hilfst du, sie wiederzufinden?",hint:"Folge im Spiel der Karte von Gebiet zu Gebiet. Oben findest du Inventar, Hinweissammlung und drei Stufen von Hinweisen.",solution:"Flocke: 4× die Halbmond-Spur, Tanne, Rentierfutter · Sternchen: Fell → Spuren → Lauschen → rechte kleine Tanne · Keks: Tafel ❄ 🌲 ★, Schlüssel (Holzstapel) → Truhe, Regal schieben, Futterbeutel · Komet: ❄ ✦ ○ … (Spalte 2,2,3,4,4,4,3,2,2,2), Rentierfutter · Wirbelwind: Glöckchen im linken Gang, Mitte → oberer Durchgang → Haken · Glöckchen: Band+Nachricht, Haare+Krümel → Lebkuchenhütte, Lebkuchen · Schlitten: vorne Flocke/Sternchen, Mitte Komet/Wirbelwind, hinten Keks/Glöckchen.",answerMode:"text",correctAnswer:"",choices:[],explanation:"seine Zahl durch das, was"},
 18:{emoji:"🍪",text:"Süßer als jedes Weihnachtsplätzchen bist du!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"er öffnet: Ein Schloss."},
 19:{emoji:"💑",text:"Wir beide gegen den Rest der Welt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"Wenn du alle vier Zeichen"},
 20:{emoji:"❄️",text:"Selbst im Schnee bist du am heißesten!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"entschlüsselt hast, setze sie"},
@@ -634,6 +635,8 @@ let day14Progress = {tk:[-1,-1,-1,-1], sw:[0,0,0,0], leg:0, clue:0};
 let day15Progress = {room:1, unlocked:1, done:[false,false,false,false,false,false,false], inv:[], used:[], found:[], f:{}, hints:{}, finished:false};
 // Spielstand Türchen 16 (Lebkuchenhaus: Räume, Zutaten, Mischungen, Bauteile, Deko-Positionen)
 let day16Progress = {room:0, unlocked:1, done:[false,false,false,false,false], found:[], used:[], f:{}, deco:[], finished:false};
+// Spielstand Türchen 17 (Rentierherde: Ort, Gebiete, Gegenstände, Hinweise, Rentiere, Schlittenplätze)
+let day17Progress = {loc:'intro', unlocked:1, visited:[], found:[], inv:[], used:[], notes:[], f:{}, deer:{}, slots:{}, hints:{}, finished:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -683,6 +686,7 @@ function loadProgress() {
     day14Progress = defaultDay14Progress();
     day15Progress = defaultDay15Progress();
     day16Progress = defaultDay16Progress();
+    day17Progress = defaultDay17Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -700,15 +704,16 @@ function loadProgress() {
     day14Progress = sanitizeDay14(saved.day14);
     day15Progress = sanitizeDay15(saved.day15);
     day16Progress = sanitizeDay16(saved.day16);
+    day17Progress = sanitizeDay17(saved.day17);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); day17Progress = defaultDay17Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress, day17:day17Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -744,6 +749,7 @@ async function clearCloudProgress() {
     day14Progress = defaultDay14Progress();
     day15Progress = defaultDay15Progress();
     day16Progress = defaultDay16Progress();
+    day17Progress = defaultDay17Progress();
     saveProgress();
     return;
   }
@@ -766,6 +772,7 @@ async function clearCloudProgress() {
   day14Progress = defaultDay14Progress();
   day15Progress = defaultDay15Progress();
   day16Progress = defaultDay16Progress();
+  day17Progress = defaultDay17Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -900,6 +907,8 @@ const SFX = {
   brew:      v => { [392,523,659,784,1047].forEach((f,i) => bell(f, v*.07, i*.12, 1.4)); playNoise(1.4, v*.05, 1500, 7000, .2, 2); },
   crystal:   v => { [1319,1568,1976,2637].forEach((f,i) => bell(f, v*.07, i*.07, 1.4)); playNoise(.8, v*.04, 4000, 9000, 0, 4); },
   secret:    v => { playNoise(.6, v*.1, 900, 3500, 0, .8); [784,1047,1319].forEach((f,i) => bell(f, v*.05, .2+i*.1, 1)); },
+  // Türchen 17: Winter-Geräusche
+  iceCrack:  v => { playNoise(.35, v*.16, 2600, 900, 0, 2); playSweep(900, 180, .4, v*.08, 'square'); playNoise(.6, v*.08, 500, 200, .2, 1); },
   // Türchen 16: Back-Geräusche
   stir:      v => { playNoise(.22, v*.05, 900, 600, 0, 1.4); },
   knead:     v => { playNoise(.14, v*.08, 380, 200, 0, 1); playTone(110, .1, v*.05, 'sine'); },
@@ -940,6 +949,7 @@ function playSound(name, minGap=0) {
   if (trainGame && trainGame.sfxMuted) return; // Geräusche im Zug-Abenteuer ausgeschaltet
   if (mineGame && mineGame.sfxMuted) return; // Geräusche in der Kristallmine ausgeschaltet
   if (lebGame && lebGame.sfxMuted) return; // Geräusche im Lebkuchenhaus ausgeschaltet
+  if (deerGame && deerGame.sfxMuted) return; // Geräusche bei der Rentierherde ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1213,9 +1223,9 @@ function cleanPuzzle(data, fallback) {
 }
 
 // Inhaltsversion je Türchen. Erhöhen, wenn eingebaute Inhalte (z. B. Textfragmente) neu verteilt werden müssen.
-// 9–16: eingebaute Spiele (komplett aktualisiert) · 17–23: nur das Textfragment wird aktualisiert.
-const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:3, 16:3, 17:2, 18:2, 19:2, 20:2, 21:2, 22:2, 23:2};
-const FRAGMENT_ONLY_DAYS = [17, 18, 19, 20, 21, 22, 23];
+// 9–17: eingebaute Spiele (komplett aktualisiert) · 18–23: nur das Textfragment wird aktualisiert.
+const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:3, 16:3, 17:3, 18:2, 19:2, 20:2, 21:2, 22:2, 23:2};
+const FRAGMENT_ONLY_DAYS = [18, 19, 20, 21, 22, 23];
 function puzzleVersionFor(day) { return PUZZLE_VERSIONS[day] || 1; }
 async function writePuzzleToCloud(day, puzzle) {
   if (!isAdmin) throw new Error('Keine Admin-Berechtigung.');
@@ -1271,9 +1281,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–16 werden bei veralteter
+  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–17 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3],[15,3],[16,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3],[15,3],[16,3],[17,3]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1375,15 +1385,16 @@ async function startCloudForUser(user) {
             13: {answerHash:''},
             14: {answerHash:''},
             15: {answerHash:''},
-            16: {answerHash:''}
+            16: {answerHash:''},
+            17: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
             const requiredVersion = puzzleVersionFor(day);
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14 || day === 15 || day === 16) && publishedVersion < requiredVersion);
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14 || day === 15 || day === 16 || day === 17) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1423,6 +1434,7 @@ async function startCloudForUser(user) {
           day14Progress = defaultDay14Progress();
           day15Progress = defaultDay15Progress();
           day16Progress = defaultDay16Progress();
+          day17Progress = defaultDay17Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1439,6 +1451,7 @@ async function startCloudForUser(user) {
               if (day === 14 && doc.data().day14) day14Progress = sanitizeDay14(doc.data().day14);
               if (day === 15 && doc.data().day15) day15Progress = sanitizeDay15(doc.data().day15);
               if (day === 16 && doc.data().day16) day16Progress = sanitizeDay16(doc.data().day16);
+              if (day === 17 && doc.data().day17) day17Progress = sanitizeDay17(doc.data().day17);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1553,7 +1566,8 @@ async function resetSingleDoor(day) {
     : day === 13 ? '\n\nAchtung: Alle Fundstücke, geöffneten Behälter und gelösten Rätsel im Postzimmer werden zurückgesetzt.'
     : day === 14 ? '\n\nAchtung: Fahrkarten, Weichen, Lok-Reparatur, Zugfahrt und Ankunft in Winterstern werden zurückgesetzt.'
     : day === 15 ? '\n\nAchtung: Alle Räume, Gegenstände, Rätsel und Hinweise in der Kristallmine werden zurückgesetzt.'
-    : day === 16 ? '\n\nAchtung: Alle Räume, Zutaten und das gebaute und dekorierte Lebkuchenhaus werden zurückgesetzt.' : '';
+    : day === 16 ? '\n\nAchtung: Alle Räume, Zutaten und das gebaute und dekorierte Lebkuchenhaus werden zurückgesetzt.'
+    : day === 17 ? '\n\nAchtung: Alle gefundenen Rentiere, Gegenstände, Hinweise und der Schlitten werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1567,6 +1581,7 @@ async function resetSingleDoor(day) {
   const oldDay14 = day14Progress;
   const oldDay15 = day15Progress;
   const oldDay16 = day16Progress;
+  const oldDay17 = day17Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1585,6 +1600,7 @@ async function resetSingleDoor(day) {
   if (day === 14) day14Progress = defaultDay14Progress();
   if (day === 15) day15Progress = defaultDay15Progress();
   if (day === 16) day16Progress = defaultDay16Progress();
+  if (day === 17) day17Progress = defaultDay17Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1606,6 +1622,7 @@ async function resetSingleDoor(day) {
     if (day === 14) day14Progress = oldDay14;
     if (day === 15) day15Progress = oldDay15;
     if (day === 16) day16Progress = oldDay16;
+    if (day === 17) day17Progress = oldDay17;
     renderCalendar();
     throw e;
   }
@@ -1889,6 +1906,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',iceSection);
     buildIceCard(iceSection, day);
   }
+  // Türchen 17: Rentierherde (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopDeerGame();
+  const oldDeerCard=document.getElementById('day17Game');
+  if (oldDeerCard) oldDeerCard.remove();
+  if (day===DEER_DAY) {
+    const deerSection=document.createElement('section');
+    deerSection.id='day17Game';
+    deerSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',deerSection);
+    buildDeerCard(deerSection, day);
+  }
   // Türchen 16: Lebkuchenhaus (Startkarte; das Spiel selbst öffnet sich im Vollbild).
   stopLebGame();
   const oldLebCard=document.getElementById('day16Game');
@@ -1945,7 +1973,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14 || day===15 || day===16);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14 || day===15 || day===16 || day===17);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -11645,7 +11673,7 @@ function openLebGame(day) {
 //  · Ton pausiert, wenn der Tab im Hintergrund ist
 //  · Fehlgeschlagene Cloud-Speicherungen werden automatisch wiederholt (mit Hinweis)
 // =====================================================================
-const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer'];
+const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer', 'rhLayer'];
 let gameLayerOpen = false, gameSiteMusicResume = false;
 function onGameLayersChanged() {
   const open = GAME_LAYER_IDS.some(id => document.getElementById(id));
@@ -11688,6 +11716,1284 @@ function cloudSaveOk(day) { if (cloudPending.delete(day)) updateCloudBadge(); }
 function retryCloudSaves() { if (navigator.onLine === false) return; [...cloudPending.values()].forEach(fn => { try { fn(); } catch (_) {} }); }
 window.addEventListener('online', retryCloudSaves);
 window.addEventListener('beforeunload', e => { if (cloudPending.size) { e.preventDefault(); e.returnValue = ''; } });
+
+// =====================================================================
+// Türchen 17: „Die verlorene Rentierherde“ – Point-and-Click-Abenteuer (Vollbild, neues Clean-Design)
+// Nordpol (Einstieg) → Karte → 6 Gebiete (je ein Rentier) → Rückkehr zum Nordpol (Rentiere anspannen) → Finale
+// Spielstand in Firebase: users/{uid}/progress/17 → Feld „day17“ (Admin/Vorschau: lokal)
+// =====================================================================
+const DEER_DAY = 17;
+const RH_AREAS = [
+  {id:1, name:'Der verschneite Waldeingang', short:'Waldeingang', deer:'flocke',     mx:250, my:560},
+  {id:2, name:'Die Tannenlichtung', short:'Tannenlichtung', deer:'sternchen',  mx:420, my:420},
+  {id:3, name:'Die alte Waldhütte', short:'Waldhütte', deer:'keks',       mx:250, my:290},
+  {id:4, name:'Der gefrorene See', short:'Gefrorener See', deer:'komet',      mx:560, my:250},
+  {id:5, name:'Die verschneite Felsenhöhle', short:'Felsenhöhle', deer:'wirbelwind', mx:820, my:170},
+  {id:6, name:'Der Weihnachtswald', short:'Weihnachtswald', deer:'gloeckchen', mx:860, my:420}
+];
+const RH_POLE = {mx:600, my:610};
+const RH_DEER = [
+  {id:'flocke',     name:'Flocke',     trait:'jung und neugierig',          row:'front', col:'#a8774e'},
+  {id:'sternchen',  name:'Sternchen',  trait:'klein und flink',              row:'front', col:'#b88a5e'},
+  {id:'keks',       name:'Keks',       trait:'gemütlich, liebt Leckereien',  row:'back',  col:'#8a5e3a'},
+  {id:'komet',      name:'Komet',      trait:'stark und ausdauernd',         row:'mid',   col:'#7a5236'},
+  {id:'wirbelwind', name:'Wirbelwind', trait:'kräftig und schnell',          row:'mid',   col:'#6e4a30'},
+  {id:'gloeckchen', name:'Glöckchen',  trait:'ruhig und verträumt',          row:'back',  col:'#9a6a44'}
+];
+const RH_SLOTS = [{id:'f1', row:'front'}, {id:'f2', row:'front'}, {id:'m1', row:'mid'}, {id:'m2', row:'mid'}, {id:'b1', row:'back'}, {id:'b2', row:'back'}];
+const RH_ITEMS = {
+  feed:     {name:'Rentierfutter', desc:'Eine Handvoll Flechten und Moos – das Lieblingsfutter der meisten Rentiere.'},
+  map:      {name:'Waldkarte', desc:'Die Karte des Winterwaldes, die dir der Weihnachtsmann gegeben hat.'},
+  key:      {name:'Alter Schlüssel', desc:'Ein kleiner, rostiger Schlüssel – zu klein für eine Tür, eher für eine Truhe.'},
+  bag:      {name:'Futterbeutel', desc:'Ein Leinenbeutel voller knackiger Möhren.'},
+  ginger:   {name:'Lebkuchen', desc:'Ein duftendes Lebkuchenherz aus der Futterkammer.'},
+  crystal:  {name:'Eiskristall', desc:'Ein klarer Eiskristall mit einer feinen Gravur: ❄ → ✦ → ○ → ❄ …'},
+  bell:     {name:'Rentierglöckchen', desc:'Ein kleines silbernes Glöckchen mit einem abgerissenen Lederband.'},
+  ribbon:   {name:'Geschenkband', desc:'Ein Stück rotes Geschenkband mit ein paar braunen Haaren daran.'},
+  goldbell: {name:'Goldenes Glöckchen', desc:'Ein goldenes Halsglöckchen – eingraviert ist ein kleines „G“.'}
+};
+const RH_NOTES = {
+  santa:  {title:'Brief des Weihnachtsmanns', text:'Sechs Rentiere sind im Schneesturm verschwunden: Flocke, Sternchen, Keks, Komet, Wirbelwind und Glöckchen. Bring sie bitte alle nach Hause!'},
+  prints: {title:'Spurenkunde', text:'Rentier: zwei schmale Halbmonde nebeneinander (gespaltener Huf). Hase: zwei lange und zwei kleine Abdrücke. Vogel: drei dünne Zehen wie ein Pfeil. Fuchs: ein Ballen mit vier Zehenpunkten.', prints:true},
+  sign3:  {title:'Holztafel an der Hütte', text:'Unter dem Schnee sind drei Zeichen eingebrannt: ❄  🌲  ★'},
+  msg3:   {title:'Nachricht in der Truhe', text:'„Für unsere Rentiere: Die Futterkammer liegt hinter dem großen Regal. Einfach beiseiteschieben!“'},
+  plan3:  {title:'Alter Grundriss', text:'Ein Grundriss der Hütte. Hinter dem Regal an der Rückwand ist eine kleine Kammer eingezeichnet – „Futter“.'},
+  lake:   {title:'Gravur am Ufer', text:'„Stabil trägt nur, wer dem Kristall folgt: ❄ → ✦ → ○ → ❄ → ✦ → ○ … Der erste Schritt beginnt mit ❄.“'},
+  c1:     {title:'Goldenes Glöckchen', text:'Hing an einem Zweig der großen Sternentanne. Eingraviert: „G“.', clue:true},
+  c2:     {title:'Rotes Geschenkband', text:'Verheddert im Dornenbusch am Weg zur Lebkuchenhütte. Braune Haare kleben daran.', clue:true},
+  c3:     {title:'Rentierhaare', text:'Ganz frische Haare am Zaun direkt neben der Lebkuchenhütte.', clue:true},
+  c4:     {title:'Futterreste', text:'Lebkuchenkrümel auf dem Weg – sie führen vom Geschenkelager in Richtung Hütte.', clue:true},
+  c5:     {title:'Nachricht des Weihnachtsmanns', text:'„Glöckchen trägt ein goldenes Glöckchen und ein rotes Band. Wenn es müde ist, versteckt es sich dort, wo es warm ist und nach Lebkuchen duftet.“', clue:true},
+  d1:     {title:'Schluss: Die Sternentanne', text:'Glöckchen hat sein goldenes Glöckchen an der Sternentanne verloren – es war dort, ist aber weitergezogen.', deduce:true},
+  d2:     {title:'Schluss: Der Weg zur Hütte', text:'Das rote Band gehört zu Glöckchen. Es ist den Weg zur Lebkuchenhütte entlanggelaufen.', deduce:true},
+  d3:     {title:'Schluss: Ganz frisch!', text:'Frische Haare am Zaun und Lebkuchenkrümel auf dem Weg: Glöckchen ist gerade erst zur Lebkuchenhütte gegangen.', deduce:true}
+};
+const RH_COMBOS = [{a:'c1', b:'c5', out:'d1'}, {a:'c2', b:'c5', out:'d2'}, {a:'c3', b:'c4', out:'d3'}];
+// Fährte im Waldeingang: je Abzweig die Optionen (Spurenart, Ziel)
+const RH_TRAIL = [
+  {at:[600, 690], opts:[{kind:'deer', to:[470, 600]}, {kind:'hare', to:[900, 640], end:'Die Hasenspur endet an einem kleinen Bau. Zwei lange Ohren lugen heraus – aber kein Rentier.'}]},
+  {at:[470, 600], opts:[{kind:'fox', to:[260, 540], end:'Die Fuchsspur führt zu einem verschneiten Fuchsbau. Hier war bestimmt kein Rentier.'}, {kind:'deer', to:[580, 500]}]},
+  {at:[580, 500], opts:[{kind:'bird', to:[820, 470], end:'Die Vogelspur endet einfach im Schnee – der Vogel ist davongeflogen.'}, {kind:'deer', to:[460, 400]}]},
+  {at:[460, 400], opts:[{kind:'deer', to:[650, 330]}, {kind:'hare', to:[260, 360], end:'Noch eine Hasenspur – sie verschwindet unter einer Schneewehe.'}]}
+];
+// Eissee: 5 × 6 Felder, 0 = ❄, 1 = ✦, 2 = ○ (genau ein sicherer Weg)
+const RH_LAKE = [[2, 0, 1, 1, 1], [0, 2, 2, 2, 2], [1, 1, 0, 2, 1], [2, 1, 1, 1, 1], [2, 1, 2, 0, 0], [2, 0, 0, 0, 0]];
+const RH_LAKE_SYM = ['❄', '✦', '○'];
+const RH_PADLOCK = ['❄', '🌲', '★'];
+const RH_PAD_SYMS = ['❄', '🌲', '★', '☾', '♥'];
+const RH_FINAL = 'Du hast sie alle wiedergefunden!\n\nSechs kleine Abenteurer haben sich im Winterwald verirrt. Doch dank deiner Aufmerksamkeit, deiner Geduld und deinem Mut sind sie nun wieder vereint.\n\nDer Schlitten ist bereit, die Glöckchen klingen und der Weihnachtsmann kann seine Reise antreten.\n\nDu hast Weihnachten ein kleines Stück gerettet.\n\nUnd manchmal braucht es nur jemanden, der nicht aufgibt, um selbst den längsten Weg nach Hause zu finden.\n\nDanke für deine Hilfe! ❤️';
+const RH_SANTA = 'Rabsi, ich brauche dringend deine Hilfe!\n\nIn der vergangenen Nacht hat ein heftiger Schneesturm meine sechs Rentiere auseinandergetrieben. Als ich heute Morgen zum Stall kam, waren sie verschwunden.\n\nNur einige Spuren im Schnee sind geblieben.\n\nOhne meine Rentiere kann der große Weihnachtsschlitten nicht starten. Und Weihnachten steht schon vor der Tür.\n\nIch habe eine Karte des Winterwaldes für dich vorbereitet. Vielleicht findest du heraus, wohin sie verschwunden sind.\n\nBitte hilf mir, meine kleine Herde wieder nach Hause zu bringen!';
+const RH_HINTS = {
+  1:['Am Waldeingang steht eine kleine Tafel. Sie erklärt, wie die Spuren der verschiedenen Tiere aussehen.',
+     'Rentierhufe sind gespalten: Sie hinterlassen zwei schmale Halbmonde nebeneinander. Folge an jeder Abzweigung nur diesen Abdrücken.',
+     'Wähle immer die Spur mit den zwei Halbmonden – viermal hintereinander. Am Ende tippst du auf die verschneite Tanne und lockst Flocke mit dem Rentierfutter (Inventar → Rentierfutter auswählen → Flocke antippen).'],
+  2:['Auf der Lichtung gibt es mehr zu entdecken, als man auf den ersten Blick sieht. Schau dir die Äste genau an.',
+     'Ein Hinweis führt zum nächsten: das Fell am Ast, dann die Hufspuren hinter der großen Tanne, dann das Glöckchenklingeln. Erst danach verrät sich das Versteck.',
+     'Untersuche das Fell am Ast (links), dann die Spuren hinter der großen Tanne, dann lausche am Ohr-Symbol. Das Klingeln kommt von rechts – tippe auf die rechte der drei kleinen Tannen, deren Schnee sich bewegt.'],
+  3:['Die Hütte ist verschlossen. Rund um die Hütte liegen Dinge, die weiterhelfen – auch unter dem Schnee.',
+     'Die Holztafel neben der Tür ist verschneit – wische sie frei, sie zeigt den Code für das Symbolschloss. Im Holzstapel steckt ein Schlüssel, am Zaun hängt ein Futterbeutel.',
+     'Code an der Tür: ❄ 🌲 ★. Drinnen öffnest du die Truhe mit dem alten Schlüssel, liest Grundriss und Nachricht und schiebst das Regal beiseite. In der Futterkammer lockst du Keks mit dem Futterbeutel.'],
+  4:['Am Ufer liegt ein Stein mit einer Gravur. Die Eisfelder tragen kleine Zeichen.',
+     'Die Gravur nennt die Reihenfolge: ❄ → ✦ → ○ → ❄ … Beginne in der untersten Reihe auf einem ❄ und gehe nur auf direkt benachbarte Felder.',
+     'Der sichere Weg (Spalte von links gezählt, unten beginnend): 2 ❄, nach oben 2 ✦, rechts 3 ○, rechts 4 ❄, oben 4 ✦, oben 4 ○, links 3 ❄, links 2 ✦, oben 2 ○, oben 2 ❄ – dann Komet mit dem Rentierfutter anlocken.'],
+  5:['Lausche an den Gängen. Jedes Geräusch wird auch als Text angezeigt.',
+     'Wirbelwind schnaubt und läuft durch Schnee. Folge diesen Geräuschen. Im Gang mit den Tropfgeräuschen liegt außerdem etwas Wichtiges.',
+     'Hole im linken Tropfgang das Rentierglöckchen. Dann: mittlerer Gang → der Durchgang mit „Schnauben und Schritten“ → in der Nische das Glöckchen an den Haken hängen.'],
+  6:['Im Weihnachtswald sind fünf Hinweise versteckt: an der Sternentanne, im Dornenbusch, am Zaun, auf dem Weg und auf einem Schild.',
+     'Öffne die Hinweissammlung und verbinde jeweils zwei Hinweise, die zusammenpassen. Aus den Schlüssen ergibt sich Glöckchens Versteck.',
+     'Verbinde Band + Nachricht und Haare + Futterreste. Glöckchen ist hinter der Lebkuchenhütte. Dort lockst du es mit dem Lebkuchen aus der Waldhütte.'],
+  pole:['Der Weihnachtsmann hat eine Regel für die Reihenfolge der Rentiere.',
+        'Vorne laufen die Jungen und Flinken, in der Mitte die Kräftigsten, hinten die Gemütlichen. Die Eigenschaften stehen unter jedem Namen.',
+        'Vorne: Flocke und Sternchen. Mitte: Komet und Wirbelwind. Hinten: Keks und Glöckchen. Danach „Anspannen“ antippen.']
+};
+
+let deerGame = null;
+
+function defaultDay17Progress() { return {loc:'intro', unlocked:1, visited:[], found:[], inv:[], used:[], notes:[], f:{}, deer:{}, slots:{}, hints:{}, finished:false}; }
+function sanitizeDay17(d) {
+  const p = defaultDay17Progress();
+  if (!d || typeof d !== 'object') return p;
+  const un = Number(d.unlocked); p.unlocked = Number.isInteger(un) ? Math.max(1, Math.min(7, un)) : 1;
+  const locOk = v => v === 'intro' || v === 'map' || v === 'pole' || /^a[1-6]$/.test(v);
+  p.loc = locOk(d.loc) ? d.loc : 'intro';
+  if (/^a[1-6]$/.test(p.loc) && Number(p.loc.slice(1)) > p.unlocked) p.loc = 'map';
+  if (p.loc === 'pole' && p.unlocked < 7) p.loc = 'map';
+  const items = a => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && RH_ITEMS[x]))] : [];
+  p.found = items(d.found); p.used = items(d.used).filter(x => p.found.includes(x));
+  p.inv = items(d.inv).filter(x => p.found.includes(x) && !p.used.includes(x));
+  p.notes = Array.isArray(d.notes) ? [...new Set(d.notes.filter(x => typeof x === 'string' && RH_NOTES[x]))] : [];
+  p.visited = Array.isArray(d.visited) ? [...new Set(d.visited.filter(x => Number.isInteger(x) && x >= 1 && x <= 6))] : [];
+  if (d.f && typeof d.f === 'object') Object.keys(d.f).forEach(k => {
+    if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) return;
+    const v = d.f[k];
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 24)) p.f[k] = v;
+    else if (Array.isArray(v) && v.length <= 40 && v.every(x => typeof x === 'number' || typeof x === 'string')) p.f[k] = v.slice();
+  });
+  if (d.deer && typeof d.deer === 'object') RH_DEER.forEach(r => { if (d.deer[r.id] === true) p.deer[r.id] = true; });
+  if (d.slots && typeof d.slots === 'object') { const used = new Set(); RH_SLOTS.forEach(s => { const v = d.slots[s.id]; if (typeof v === 'string' && RH_DEER.some(r => r.id === v) && !used.has(v)) { p.slots[s.id] = v; used.add(v); } }); }
+  if (d.hints && typeof d.hints === 'object') Object.keys(RH_HINTS).forEach(k => { const n = Number(d.hints[k]); if (Number.isInteger(n) && n > 0) p.hints[k] = Math.min(3, n); });
+  p.finished = d.finished === true;
+  return p;
+}
+async function saveDay17Progress() {
+  const data = JSON.parse(JSON.stringify(day17Progress));
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(DEER_DAY))
+        .set({opened:true, day17:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(17);
+    } catch (e) {
+      console.error('Spielstand von Türchen 17 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(17, () => saveDay17Progress());
+    }
+  } else saveProgress();
+}
+function rhFragmentText() { return String(appData.puzzles[DEER_DAY]?.explanation || defaultMessages[DEER_DAY]?.explanation || '').trim(); }
+
+// ---------------- Illustrationen ----------------
+function rhFir(x, y, h, col = '#1f4a3a', snow = true) {
+  const w = h * .42;
+  let s = `<g><rect x="${x - h * .035}" y="${y - h * .12}" width="${h * .07}" height="${h * .12}" fill="#4a3424"/>`;
+  [[0, 1], [.28, .8], [.52, .6]].forEach(([o, k]) => {
+    const yy = y - h * .1 - o * h, ww = w * k;
+    s += `<path d="M${x - ww} ${yy} Q${x - ww * .4} ${yy - h * .12} ${x} ${yy - h * .42} Q${x + ww * .4} ${yy - h * .12} ${x + ww} ${yy} Q${x} ${yy - h * .06} ${x - ww} ${yy} Z" fill="${col}"/>`;
+    if (snow) s += `<path d="M${x - ww * .55} ${yy - h * .1} Q${x - ww * .2} ${yy - h * .2} ${x} ${yy - h * .42} Q${x + ww * .2} ${yy - h * .2} ${x + ww * .55} ${yy - h * .1} Q${x} ${yy - h * .16} ${x - ww * .55} ${yy - h * .1} Z" fill="#f4f8fc" opacity=".92"/>`;
+  });
+  return s + '</g>';
+}
+function rhDeer(x, y, s = 1, opt = {}) {
+  const c = opt.col || '#8a5e3a', flip = opt.flip ? -1 : 1, light = '#e8d6bc';
+  return `<g transform="translate(${x} ${y}) scale(${s * flip} ${s})" class="${opt.cls || ''}">
+    <ellipse cx="0" cy="62" rx="44" ry="6" fill="rgba(30,50,70,.18)"/>
+    ${[[-24, 1], [-14, 0], [16, 1], [26, 0]].map(([lx, d]) => `<path d="M${lx} 18 L${lx + (d ? 2 : -2)} 58" stroke="${c}" stroke-width="5" stroke-linecap="round"/><rect x="${lx + (d ? 0 : -4)}" y="55" width="5" height="5" rx="1" fill="#3a2618"/>`).join('')}
+    <path d="M-34 4 Q-36 -18 -6 -20 L22 -20 Q40 -18 38 4 Q36 22 10 24 L-16 24 Q-34 22 -34 4 Z" fill="${c}"/>
+    <path d="M-26 14 Q0 24 28 14 Q20 22 0 22 Q-18 22 -26 14 Z" fill="${light}" opacity=".7"/>
+    <path d="M-36 -6 Q-44 -8 -40 0 Q-38 4 -34 2 Z" fill="#f4ece0"/>
+    <path d="M24 -16 Q30 -40 40 -52 L50 -48 Q44 -30 38 -12 Z" fill="${c}"/>
+    <path d="M36 -58 Q52 -62 62 -52 Q66 -44 58 -40 L44 -42 Q34 -46 36 -58 Z" fill="${c}"/>
+    <circle cx="63" cy="-46" r="4" fill="${opt.red ? '#d8323a' : '#2a1a12'}"/>
+    <circle cx="48" cy="-53" r="2.2" fill="#1a120c"/><circle cx="48.6" cy="-53.6" r=".8" fill="#fff"/>
+    <path d="M38 -60 Q34 -68 28 -66 Q32 -60 38 -58 Z" fill="${c}"/>
+    <path d="M42 -60 Q40 -78 32 -86 M38 -74 Q30 -76 26 -84 M42 -62 Q50 -80 46 -92 M47 -78 Q56 -84 58 -92" stroke="#d8c3a0" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    ${opt.scarf ? `<path d="M26 -22 Q36 -14 44 -26 L46 -18 Q36 -8 24 -14 Z" fill="${opt.scarf}"/>` : ''}
+    ${opt.bell ? `<circle cx="36" cy="-12" r="4.5" fill="#e8c060" stroke="#a8802a" stroke-width="1.2"/>` : ''}
+  </g>`;
+}
+function rhSanta(x, y, s = 1) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="96" rx="40" ry="6" fill="rgba(30,50,70,.18)"/>
+    <rect x="-22" y="60" width="16" height="34" rx="4" fill="#2a1e1a"/><rect x="6" y="60" width="16" height="34" rx="4" fill="#2a1e1a"/>
+    <path d="M-34 70 Q-40 10 0 0 Q40 10 34 70 Z" fill="#b8282e"/><rect x="-34" y="40" width="68" height="9" fill="#2a1e1a"/><rect x="-6" y="39" width="12" height="11" rx="2" fill="#e8c060"/>
+    <path d="M-4 0 L-4 70 M4 0 L4 70" stroke="#f4ece0" stroke-width="4" opacity=".9"/>
+    <circle cx="0" cy="-18" r="18" fill="#f2cfb0"/>
+    <path d="M-20 -14 Q-22 18 0 26 Q22 18 20 -14 Q10 -4 0 -6 Q-10 -4 -20 -14 Z" fill="#f8f6f2"/>
+    <path d="M-10 -10 Q0 -4 10 -10" stroke="#e8e2da" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <circle cx="-6" cy="-22" r="2" fill="#2a1a12"/><circle cx="6" cy="-22" r="2" fill="#2a1a12"/><circle cx="0" cy="-15" r="3.5" fill="#e8a090"/>
+    <path d="M-20 -30 Q0 -64 26 -46 Q14 -40 18 -30 Z" fill="#b8282e"/><rect x="-22" y="-34" width="44" height="8" rx="4" fill="#f8f6f2"/><circle cx="28" cy="-46" r="6" fill="#f8f6f2"/>
+  </g>`;
+}
+function rhSleigh(x, y, s = 1, lit = false) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <path d="M-120 56 Q-140 56 -140 40 M-140 40 Q-140 64 -110 66 L120 66 Q150 66 150 40" stroke="#c9a04a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M-110 50 L-118 -10 Q-110 -30 -80 -30 L60 -30 Q90 -30 100 -60 Q120 -70 130 -50 Q118 -40 116 0 L110 50 Z" fill="#9a1e24"/>
+    <path d="M-104 30 L104 30" stroke="#e8c060" stroke-width="4"/><path d="M-96 -16 Q-10 -6 92 -16" stroke="#e8c060" stroke-width="3" fill="none"/>
+    ${[-80, -40, 0, 40, 80].map(px => `<circle cx="${px}" cy="12" r="5" fill="${lit ? '#fff3b0' : '#5a3a2a'}" ${lit ? 'filter="url(#rhGlow)"' : ''}/>`).join('')}
+    <rect x="-60" y="-56" width="60" height="30" rx="6" fill="#2f6a4a"/><rect x="-36" y="-56" width="8" height="30" fill="#e8c060"/>
+    <rect x="10" y="-48" width="40" height="22" rx="5" fill="#2a5a8a"/><rect x="26" y="-48" width="6" height="22" fill="#f4f8fc"/>
+  </g>`;
+}
+function rhPrint(kind, x, y, ang, sc = 1) {
+  const t = `transform="translate(${x} ${y}) rotate(${ang}) scale(${sc})"`, c = 'rgba(70,96,130,.55)';
+  if (kind === 'deer') return `<g ${t}><path d="M-7 -9 Q-12 0 -6 9 Q-2 2 -3 -8 Z" fill="${c}"/><path d="M7 -9 Q12 0 6 9 Q2 2 3 -8 Z" fill="${c}"/></g>`;
+  if (kind === 'hare') return `<g ${t}><ellipse cx="-6" cy="-8" rx="3.6" ry="9" fill="${c}"/><ellipse cx="6" cy="-8" rx="3.6" ry="9" fill="${c}"/><circle cx="-2" cy="10" r="3" fill="${c}"/><circle cx="3" cy="17" r="3" fill="${c}"/></g>`;
+  if (kind === 'bird') return `<g ${t}><path d="M0 10 L0 -4 M0 -4 L-8 -12 M0 -4 L8 -12 M0 -4 L0 -14" stroke="${c}" stroke-width="2.6" stroke-linecap="round" fill="none"/></g>`;
+  return `<g ${t}><ellipse cx="0" cy="4" rx="6" ry="5" fill="${c}"/>${[-7, -2.5, 2.5, 7].map((dx, i) => `<circle cx="${dx}" cy="${-5 - (i === 1 || i === 2 ? 3 : 0)}" r="2.4" fill="${c}"/>`).join('')}</g>`;
+}
+function rhItemSvg(id, size = 42) {
+  const g = {
+    feed:'<path d="M10 30 Q8 18 20 14 Q32 18 30 30 Z" fill="#8a6a3a"/><path d="M12 16 Q16 6 20 12 Q24 4 28 14" stroke="#7ab86a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="16" cy="12" r="3" fill="#a8d890"/><circle cx="26" cy="10" r="2.6" fill="#a8d890"/>',
+    map:'<path d="M6 10 L16 6 L26 10 L34 6 L34 30 L26 34 L16 30 L6 34 Z" fill="#f0e6d2" stroke="#b8a07a" stroke-width="1.5"/><path d="M16 6 V30 M26 10 V34" stroke="#d8c8a8"/><path d="M10 26 Q16 18 22 22 T32 14" stroke="#c0392b" stroke-width="1.6" stroke-dasharray="2 2" fill="none"/>',
+    key:'<circle cx="13" cy="20" r="7" fill="none" stroke="#a8763a" stroke-width="3.5"/><path d="M20 20 H34 M29 20 V26 M33 20 V25" stroke="#a8763a" stroke-width="3.5" stroke-linecap="round"/>',
+    bag:'<path d="M12 14 Q8 34 20 34 Q32 34 28 14 Z" fill="#d8c4a0"/><path d="M12 14 Q20 10 28 14" stroke="#8a6a3a" stroke-width="2.5" fill="none"/><path d="M18 8 L20 13 L23 7" stroke="#6ab04a" stroke-width="2.5" fill="none"/><path d="M17 12 L20 20 L23 12 Z" fill="#f08a2a"/>',
+    ginger:'<path d="M20 32 C6 22 8 10 15 10 C18 10 20 13 20 15 C20 13 22 10 25 10 C32 10 34 22 20 32 Z" fill="#b8722e"/><path d="M14 16 Q20 22 26 16" stroke="#fff" stroke-width="2" fill="none"/>',
+    crystal:'<path d="M20 4 L30 14 L26 34 L14 34 L10 14 Z" fill="#cfe8f8" stroke="#8ab4d4" stroke-width="1.5"/><path d="M20 4 L20 34 M10 14 L30 14" stroke="#fff" stroke-width="1.2" opacity=".8"/>',
+    bell:'<path d="M20 8 Q11 10 11 22 Q11 28 7 30 H33 Q29 28 29 22 Q29 10 20 8 Z" fill="#c8ccd4" stroke="#8a909a" stroke-width="1.5"/><circle cx="20" cy="32" r="3" fill="#8a909a"/><path d="M20 4 V8" stroke="#6a4a30" stroke-width="2.5"/>',
+    ribbon:'<path d="M6 22 Q14 10 20 20 Q26 30 34 18" stroke="#d8323a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M22 22 L28 32 M22 22 L16 32" stroke="#d8323a" stroke-width="4" stroke-linecap="round"/>',
+    goldbell:'<path d="M20 8 Q11 10 11 22 Q11 28 7 30 H33 Q29 28 29 22 Q29 10 20 8 Z" fill="#e8c060" stroke="#a8802a" stroke-width="1.5"/><circle cx="20" cy="32" r="3" fill="#a8802a"/><text x="20" y="25" text-anchor="middle" font-size="8" font-weight="800" fill="#7a5a1a">G</text>'
+  }[id];
+  return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">${g}</svg>`;
+}
+
+function ensureDeerStyles() {
+  if (document.getElementById('rhStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'rhStyles';
+  st.textContent = `
+#rhLayer{position:fixed;inset:0;z-index:200;overflow:hidden;color:#eef3f8;font-family:'Nunito',system-ui,sans-serif;background:linear-gradient(180deg,#1c3550 0%,#5a7a98 55%,#e8eef4 55.1%,#f4f8fb 100%);user-select:none;-webkit-user-select:none;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.rh-rot{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;transform-origin:0 0;background:inherit;container-type:size}
+#rhLayer *{outline:none;-webkit-tap-highlight-color:transparent}
+#rhLayer button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;padding:0}
+#rhLayer button::-moz-focus-inner{border:0}
+.rh-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.rh-svg{width:100%;height:100%;display:block}
+.rh-fade{animation:rhFade .6s ease both}
+@keyframes rhFade{from{opacity:0}to{opacity:1}}
+.rh-hot{cursor:pointer;transition:filter .25s ease,transform .25s ease;transform-box:fill-box;transform-origin:center}
+@media (hover:hover){.rh-hot:hover{filter:drop-shadow(0 0 10px rgba(255,236,190,.85)) brightness(1.06)}}
+.rh-hot:focus-visible{filter:drop-shadow(0 0 12px rgba(255,220,150,1)) brightness(1.1)}
+.rh-hot:active{transform:scale(.97)}
+.rh-hot.rh-shimmer{animation:rhShimmer 1.2s ease 2}
+@keyframes rhShimmer{50%{filter:drop-shadow(0 0 14px rgba(240,200,110,1)) brightness(1.15)}}
+.rh-bar{position:absolute;left:0;right:0;top:0;z-index:20;display:flex;align-items:flex-start;gap:.6rem;padding:max(.7rem,env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) 1.6rem max(1rem,env(safe-area-inset-left));background:linear-gradient(180deg,rgba(14,30,44,.72),rgba(14,30,44,0));pointer-events:none}
+.rh-where{flex:1;min-width:0;pointer-events:auto}
+.rh-where b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:clamp(1rem,2.4vmin,1.35rem);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.rh-where span{display:block;font-size:clamp(.74rem,1.7vmin,.86rem);color:#d6e4f0;margin-top:.15rem;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.rh-nav{display:flex;gap:.15rem;align-items:center;pointer-events:auto}
+.rh-nb{position:relative;display:flex;flex-direction:column;align-items:center;gap:.1rem;min-width:2.9rem;padding:.35rem .4rem;border-radius:14px;color:#f2f6fa;transition:background .2s,transform .15s}
+.rh-nb svg{width:22px;height:22px}
+.rh-nb small{font-size:.62rem;letter-spacing:.03em;color:#d6e4f0}
+@media (hover:hover){.rh-nb:hover{background:rgba(255,255,255,.12)}}
+.rh-nb:focus-visible{background:rgba(255,236,190,.18);box-shadow:0 0 18px rgba(255,220,150,.45)}
+.rh-nb:active{transform:scale(.94)}
+.rh-nb.on{background:rgba(255,255,255,.16)}
+.rh-nb .rh-badge{position:absolute;top:.1rem;right:.35rem;min-width:1rem;height:1rem;border-radius:999px;background:#d8a84a;color:#1a2a3a;font-size:.6rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 .2rem}
+.rh-deerpill{font-variant-numeric:tabular-nums;font-weight:800;font-size:.78rem!important;color:#f2e2b8!important}
+.rh-narrow .rh-nb small{display:none}.rh-narrow .rh-nb{min-width:2.5rem;padding:.45rem .3rem}
+.rh-short .rh-bar{padding-top:.45rem}.rh-short .rh-where span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-caption{position:absolute;left:0;right:0;bottom:0;z-index:15;padding:2.4rem max(1.2rem,env(safe-area-inset-left)) max(1.2rem,env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(12,26,40,.82),rgba(12,26,40,0));text-align:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.rh-caption.show{opacity:1;transform:none}
+.rh-caption p{max-width:40rem;margin:0 auto;font-size:clamp(.92rem,2.2vmin,1.05rem);line-height:1.55;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.rh-sel{position:absolute;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:18;display:flex;align-items:center;gap:.55rem;padding:.35rem .4rem .35rem .5rem;border-radius:999px;background:rgba(14,30,44,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 24px rgba(0,0,0,.25),0 0 0 1px rgba(232,192,96,.35);font-size:.86rem}
+.rh-sel.hidden{display:none}
+.rh-sel button{width:1.9rem;height:1.9rem;border-radius:50%;background:rgba(255,255,255,.12)!important}
+.rh-panel{position:absolute;z-index:30;top:0;right:0;bottom:0;width:min(380px,92vw);padding:calc(max(.7rem,env(safe-area-inset-top)) + 3.6rem) 1.2rem 1.4rem;background:rgba(12,26,40,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:-12px 0 40px rgba(0,0,0,.3);transform:translateX(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow-y:auto}
+.rh-panel.open{transform:none}
+.rh-narrow .rh-panel{top:auto;left:0;width:auto;max-height:72%;border-radius:22px 22px 0 0;padding:1rem 1.1rem max(1.2rem,env(safe-area-inset-bottom));transform:translateY(105%);box-shadow:0 -12px 40px rgba(0,0,0,.3)}
+.rh-narrow .rh-panel.open{transform:none}
+.rh-short .rh-panel{padding-top:3.6rem}.rh-short .rh-close{top:3.4rem}
+.rh-panel h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:1.15rem;margin:0 0 .7rem;color:#f2e2b8}
+.rh-close{position:absolute;right:.9rem;top:calc(max(.7rem,env(safe-area-inset-top)) + 3.6rem);width:2.2rem;height:2.2rem;border-radius:50%;color:#d6e4f0;font-size:1.1rem}
+.rh-narrow .rh-close{top:.8rem}
+.rh-tabs{display:flex;gap:1.2rem;margin:-.2rem 0 .9rem}
+.rh-tab{font-size:.92rem;color:#a8bccc;padding:.2rem 0;position:relative}
+.rh-tab.on{color:#f2e2b8}
+.rh-tab.on::after{content:'';position:absolute;left:0;right:0;bottom:-.25rem;height:2px;border-radius:2px;background:#d8a84a}
+.rh-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.2rem,1fr));gap:.5rem}
+.rh-it{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.6rem .3rem;border-radius:16px;font-size:.72rem;line-height:1.2;text-align:center;color:#e6eef5;transition:background .2s,transform .15s,box-shadow .2s}
+@media (hover:hover){.rh-it:hover{background:rgba(255,255,255,.07)}}
+.rh-it:focus-visible{box-shadow:0 0 18px rgba(255,220,150,.45)}
+.rh-it.sel{background:rgba(232,192,96,.18);box-shadow:0 0 22px rgba(232,192,96,.35)}
+.rh-it.used{opacity:.4}
+.rh-desc{margin-top:.9rem;font-size:.9rem;line-height:1.5;color:#d6e4f0;min-height:2.6em}
+.rh-note{padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.rh-note b{display:block;font-size:.92rem;color:#f2e2b8;margin-bottom:.15rem}
+.rh-note p{margin:0;font-size:.88rem;line-height:1.5;color:#d6e4f0}
+.rh-clue{display:flex;gap:.6rem;align-items:flex-start;width:100%;text-align:left;padding:.6rem .5rem;border-radius:14px;transition:background .2s,box-shadow .2s}
+.rh-clue.pick{background:rgba(232,192,96,.16);box-shadow:0 0 18px rgba(232,192,96,.3)}
+.rh-clue .dot{flex:0 0 auto;width:.7rem;height:.7rem;margin-top:.3rem;border-radius:50%;background:#7aa8c8}
+.rh-clue.ded .dot{background:#d8a84a}
+.rh-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.7rem 1.3rem;border-radius:999px;font-weight:700;font-size:.95rem;color:#1a2a3a!important;background:linear-gradient(180deg,#f2dca0,#d8a84a)!important;box-shadow:0 6px 20px rgba(216,168,74,.3);transition:transform .15s,box-shadow .2s,opacity .2s}
+.rh-btn.soft{color:#eef3f8!important;background:rgba(255,255,255,.12)!important;box-shadow:none}
+.rh-btn:disabled{opacity:.4;cursor:default}
+@media (hover:hover){.rh-btn:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 8px 26px rgba(216,168,74,.45)}}
+.rh-btn:focus-visible{box-shadow:0 0 0 3px rgba(255,236,190,.35),0 8px 26px rgba(216,168,74,.45)}
+.rh-hint{padding:.7rem 0;font-size:.92rem;line-height:1.55;color:#e6eef5}
+.rh-hint small{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:#d8a84a;margin-bottom:.2rem}
+.rh-pop{position:absolute;z-index:31;top:calc(max(.7rem,env(safe-area-inset-top)) + 3.4rem);right:max(1rem,env(safe-area-inset-right));min-width:14rem;padding:.9rem 1.1rem;border-radius:18px;background:rgba(12,26,40,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.3);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.rh-pop.open{opacity:1;transform:none;pointer-events:auto}
+.rh-deerrow{display:flex;align-items:center;gap:.6rem;padding:.3rem 0;font-size:.92rem;color:#a8bccc}
+.rh-deerrow.got{color:#f2f6fa}
+.rh-deerrow i{font-style:normal;width:1.3rem;text-align:center;color:#d8a84a}
+.rh-toggle{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;padding:.45rem 0;font-size:.92rem}
+.rh-toggle span.sw{width:2.4rem;height:1.35rem;border-radius:999px;background:rgba(255,255,255,.2);position:relative;transition:background .2s}
+.rh-toggle span.sw::after{content:'';position:absolute;top:.15rem;left:.15rem;width:1.05rem;height:1.05rem;border-radius:50%;background:#fff;transition:transform .2s}
+.rh-toggle.on span.sw{background:#d8a84a}
+.rh-toggle.on span.sw::after{transform:translateX(1.05rem)}
+.rh-story{position:absolute;inset:0;z-index:25;display:flex;align-items:flex-end;justify-content:center;padding:0 1.2rem max(1.6rem,env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(10,22,34,.94) 0%,rgba(10,22,34,.78) 50%,rgba(10,22,34,0) 82%)}
+.rh-short .rh-scrolltext{max-height:52%}.rh-short .rh-story-in p{font-size:.95rem;line-height:1.5}
+.rh-story-in{max-width:42rem;width:100%;text-align:center}
+.rh-story-in p{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1rem,2.4vmin,1.22rem);line-height:1.65;white-space:pre-line;text-shadow:0 1px 10px rgba(0,0,0,.4);margin:0 0 1.1rem}
+.rh-story-in .who{font-family:'Nunito',sans-serif;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#d8a84a;margin-bottom:.5rem}
+.rh-scrolltext{max-height:min(46vh,24rem);max-height:min(46cqh,24rem);overflow-y:auto;padding-right:.3rem}
+.rh-pad{display:flex;gap:1rem;justify-content:center;margin:.6rem 0 1rem}
+.rh-dial{display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.rh-dial .v{width:3.4rem;height:3.4rem;border-radius:16px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:1.7rem}
+.rh-dial button{width:2.6rem;height:1.8rem;border-radius:10px;background:rgba(255,255,255,.08)!important;font-size:.8rem}
+.rh-center{position:absolute;inset:0;z-index:26;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:rgba(10,22,34,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.rh-center-in{max-width:34rem;width:100%;text-align:center}
+.rh-center-in h3{font-family:'Playfair Display',Georgia,serif;font-weight:600;font-size:1.3rem;margin:0 0 .6rem;color:#f2e2b8}
+.rh-frag{margin:1.1rem auto 0;max-width:30rem;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(1.15rem,3vmin,1.45rem);color:#f8e8c0;text-shadow:0 0 18px rgba(232,192,96,.5)}
+.rh-frag small{display:block;font-family:'Nunito',sans-serif;font-style:normal;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#d8a84a;margin-bottom:.35rem}
+.rh-snow{position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+.rh-snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:rhSnow linear infinite}
+@keyframes rhSnow{to{transform:translate(30px,1100px)}}
+.rh-wave{animation:rhWave 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes rhWave{0%{opacity:.8;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+.rh-tremble{animation:rhTremble .9s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes rhTremble{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
+.rh-appear{animation:rhAppear .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rhAppear{from{opacity:0;transform:translateY(20px) scale(.92)}to{opacity:1;transform:none}}
+.rh-pulse{animation:rhPulse 2.4s ease-in-out infinite}
+@keyframes rhPulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.rh-crack{animation:rhCrack .7s ease both}
+@keyframes rhCrack{0%{opacity:0}30%{opacity:1}100%{opacity:1}}
+.rh-skip{position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:40}
+.rh-token{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.45rem .5rem;border-radius:16px;min-width:6.2rem;font-size:.78rem;color:#eef3f8;touch-action:none;transition:background .2s,box-shadow .2s,opacity .2s}
+.rh-token small{font-size:.66rem;color:#a8bccc;line-height:1.2;text-align:center}
+.rh-token.pick{background:rgba(232,192,96,.18);box-shadow:0 0 20px rgba(232,192,96,.35)}
+.rh-token.placed{opacity:.3}
+.rh-hastokens .rh-caption{bottom:auto;top:3.6rem;background:linear-gradient(180deg,rgba(12,26,40,.7),rgba(12,26,40,0));padding:1rem 1.2rem 2rem}
+.rh-short .rh-token svg{display:none}.rh-short .rh-tokens .rh-btn{padding:.45rem 1.1rem}.rh-short .rh-token{min-width:5rem;padding:.25rem .3rem}.rh-short .rh-tokens{padding-top:1rem}
+.rh-tokens{position:absolute;left:0;right:0;bottom:0;z-index:16;display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem;padding:1.6rem 1rem max(.9rem,env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(12,26,40,.85),rgba(12,26,40,0))}
+.rh-float{position:fixed;z-index:500;pointer-events:none;transform:translate(-50%,-50%) scale(1.05);filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+@media (prefers-reduced-motion: reduce){.rh-snow{display:none}.rh-pulse,.rh-tremble,.rh-wave{animation:none!important}}
+`;
+  document.head.appendChild(st);
+}
+
+function buildDeerCard(section, day) {
+  const p = day17Progress, n = RH_DEER.filter(r => p.deer[r.id]).length;
+  let status = '', btn = 'Zum Nordpol 🦌';
+  if (solvedDays.includes(day) || p.finished) { status = '✓ Alle sechs Rentiere sind wieder zu Hause.'; btn = 'Den Winterwald besuchen 🦌'; }
+  else if (n || p.loc !== 'intro') { status = `Gefundene Rentiere: ${n}/6`; btn = 'Suche fortsetzen 🦌'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:linear-gradient(180deg,#1c3550,#3a5a78);color:#eef3f8;box-shadow:0 10px 30px rgba(20,40,60,.25)">
+      <div style="font-size:2.4rem;line-height:1">🦌</div>
+      <p style="font-family:'Playfair Display',serif;font-size:1.55rem;color:#f2e2b8;margin-top:.35rem">Die verlorene Rentierherde</p>
+      <p class="text-sm mt-2 leading-relaxed" style="color:#d6e4f0">Ein Schneesturm hat die sechs Rentiere des Weihnachtsmanns auseinandergetrieben. Hilfst du, sie wiederzufinden?</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#f2e2b8">${status}</p>` : ''}
+      <button type="button" id="rhStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#a8bccc">Öffnet sich im Vollbild · ca. 20–30 Minuten · dein Fortschritt wird gespeichert.</p>
+    </div>`;
+  section.querySelector('#rhStartBtn').addEventListener('click', () => openDeerGame(day));
+}
+
+function stopDeerGame() {
+  if (!deerGame) return;
+  const g = deerGame;
+  g.alive = false;
+  g.timers.forEach(t => clearTimeout(t));
+  g.intervals.forEach(t => clearInterval(t));
+  if (g.raf) cancelAnimationFrame(g.raf);
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  if (g.onResize) window.removeEventListener('resize', g.onResize);
+  if (g.onFocusIn) document.removeEventListener('focusin', g.onFocusIn);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  document.querySelectorAll('.rh-float').forEach(f => f.remove());
+  if (g.layer) g.layer.remove();
+  deerGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(()=>{}); } catch (_) {} }
+  const section = document.getElementById('day17Game');
+  if (section && activePuzzleDay === DEER_DAY) buildDeerCard(section, DEER_DAY);
+}
+function closeDeerGame() { if (!deerGame) return; stopDeerGame(); playSound('modalClose'); }
+
+const RH_ICONS = {
+  map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+  hint:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+  deer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 4c0 2 1 3 3 4M16 4c0 2-1 3-3 4M6 6c1 0 2 0 3 1M18 6c-1 0-2 0-3 1"/><path d="M9 9c0 3 1 6 3 9 2-3 3-6 3-9-1-1-2-1-3-1s-2 0-3 1z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+};
+
+function openDeerGame(day) {
+  stopDeerGame();
+  ['stopLebGame', 'stopMineGame', 'stopTrainGame', 'stopPostGame'].forEach(fn => { if (typeof window[fn] === 'function') window[fn](); });
+  stopIceGame(); stopMusicGame(); stopLabGame(); stopArchiveGame(); stopStarGame(); stopCatchGame();
+  ensureDeerStyles();
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  let g_resize = null;
+  const layer = document.createElement('div');
+  layer.id = 'rhLayer';
+  layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Die verlorene Rentierherde');
+  layer.innerHTML = `<div class="rh-rot" id="rhRot">
+    <div class="rh-stage" id="rhStage"></div>
+    <div class="rh-snow" id="rhSnow">${Array.from({length:28}, (_, i) => `<i style="left:${(i * 37) % 100}%;animation-duration:${7 + (i % 7)}s;animation-delay:-${(i * 1.7).toFixed(1)}s;opacity:${.35 + (i % 4) * .15};transform:scale(${.6 + (i % 3) * .3})"></i>`).join('')}</div>
+    <div class="rh-bar">
+      <div class="rh-where"><b id="rhWhere"></b><span id="rhTask"></span></div>
+      <nav class="rh-nav" aria-label="Spielmenü">
+        <button type="button" class="rh-nb" id="rhMapBtn" aria-label="Karte">${RH_ICONS.map}<small>Karte</small></button>
+        <button type="button" class="rh-nb" id="rhInvBtn" aria-label="Inventar">${RH_ICONS.bag}<small>Inventar</small><span class="rh-badge" id="rhInvCount">0</span></button>
+        <button type="button" class="rh-nb" id="rhHintBtn" aria-label="Hinweise">${RH_ICONS.hint}<small>Hinweis</small></button>
+        <button type="button" class="rh-nb" id="rhDeerBtn" aria-label="Gefundene Rentiere">${RH_ICONS.deer}<small class="rh-deerpill" id="rhDeerCount">0/6</small></button>
+        <button type="button" class="rh-nb" id="rhSetBtn" aria-label="Musik und Sound">${RH_ICONS.gear}<small>Ton</small></button>
+        <button type="button" class="rh-nb" id="rhCloseBtn" aria-label="Spiel verlassen">${RH_ICONS.close}<small>Ende</small></button>
+      </nav>
+    </div>
+    <div class="rh-caption" id="rhCaption" aria-live="polite"><p></p></div>
+    <div class="rh-sel hidden" id="rhSel"><span></span><button type="button" aria-label="Auswahl aufheben">✕</button></div>
+    <aside class="rh-panel" id="rhPanel" aria-label="Seitenleiste"><button type="button" class="rh-close" id="rhPanelClose" aria-label="Schließen">✕</button><div id="rhPanelBody"></div></aside>
+    <div class="rh-pop" id="rhPop"></div></div>`;
+  document.body.appendChild(layer);
+  const root = layer.querySelector('#rhRot');
+  // Hochformat: Spielfläche ins Querformat drehen (die Szenen sind für das Querformat gezeichnet).
+  function fitRot() {
+    const W = layer.clientWidth, H = layer.clientHeight, turn = H > W * 1.05;
+    root.classList.toggle('rh-turned', turn);
+    root.style.width = (turn ? H : W) + 'px'; root.style.height = (turn ? W : H) + 'px';
+    root.style.transform = turn ? `translateX(${W}px) rotate(90deg)` : '';
+    root.classList.toggle('rh-narrow', (turn ? H : W) < 640);
+    root.classList.toggle('rh-short', (turn ? W : H) < 520);
+  }
+  fitRot();
+  g_resize = () => { if (deerGame && deerGame.layer === layer) fitRot(); };
+  window.addEventListener('resize', g_resize);
+  const stage = layer.querySelector('#rhStage'), capEl = layer.querySelector('#rhCaption'), panel = layer.querySelector('#rhPanel'), panelBody = layer.querySelector('#rhPanelBody'), pop = layer.querySelector('#rhPop'), selEl = layer.querySelector('#rhSel');
+  let capTimer = 0;
+  const g = {
+    layer, root, day, alive:true, onResize:g_resize, timers:[], intervals:[], raf:0, sfxMuted:false, musicMuted:false, coarse, sel:null, sub:null,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; }
+  };
+  deerGame = g;
+  const P = () => day17Progress, F = () => day17Progress.f;
+  const save = () => saveDay17Progress();
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(()=>{}); } catch (_) {} }
+
+  function say(text, ms = 4200) { capEl.querySelector('p').innerHTML = text; capEl.classList.add('show'); clearTimeout(capTimer); capTimer = setTimeout(() => capEl.classList.remove('show'), ms); }
+  g.say = say;
+
+  // ---------- Musik: ruhige Winterweise ----------
+  (function music() {
+    const mel = [659, 0, 784, 0, 880, 0, 784, 659, 587, 0, 659, 0, 523, 0, 0, 0, 587, 0, 659, 0, 784, 0, 659, 587, 523, 0, 494, 0, 523, 0, 0, 0];
+    const pad = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]];
+    let step = 0;
+    g.intervals.push(setInterval(() => {
+      if (!g.alive) return;
+      const fest = g.festive && g.festive > performance.now();
+      if (g.musicMuted || !audioUnlocked || document.hidden) { step++; return; }
+      const v = Number(musicVol.value); if (v <= 0) { step++; return; }
+      const f = mel[step % mel.length], mv = .05 * Math.max(.3, v) * (fest ? 1.6 : 1);
+      if (f) { bell(f, mv, 0, 1.4); if (fest) bell(f * 2, mv * .5, .03, 1); }
+      if (step % 8 === 0) pad[(step / 8) % 4].forEach(c => playTone(c / 2, 3, mv * .35, 'sine'));
+      if (fest && step % 2 === 0) bell(1568 + (step % 4) * 200, mv * .25, 0, .5);
+      step++;
+    }, 330));
+  })();
+
+  // ---------- Leiste ----------
+  const navBtns = ['#rhMapBtn', '#rhInvBtn', '#rhHintBtn', '#rhDeerBtn', '#rhSetBtn'].map(s => layer.querySelector(s));
+  function setActive(btn) { navBtns.forEach(b => b.classList.toggle('on', b === btn)); }
+  function closeOverlays() { panel.classList.remove('open'); pop.classList.remove('open'); panel.inert = true; pop.inert = true; setActive(null); }
+  panel.inert = true; pop.inert = true;
+  layer.querySelector('#rhMapBtn').addEventListener('click', () => { playSound('click'); closeOverlays(); if (P().loc === 'intro' && !P().f.introDone) return say('Hör dir zuerst an, was der Weihnachtsmann zu erzählen hat.'); goMap(); });
+  layer.querySelector('#rhInvBtn').addEventListener('click', () => { playSound('click'); togglePanel('inv'); });
+  layer.querySelector('#rhHintBtn').addEventListener('click', () => { playSound('hint'); togglePanel('hint'); });
+  layer.querySelector('#rhDeerBtn').addEventListener('click', () => { playSound('click'); togglePop('deer'); });
+  layer.querySelector('#rhSetBtn').addEventListener('click', () => { playSound('click'); togglePop('set'); });
+  layer.querySelector('#rhCloseBtn').addEventListener('click', closeDeerGame);
+  layer.querySelector('#rhPanelClose').addEventListener('click', () => { playSound('click'); closeOverlays(); });
+  selEl.querySelector('button').addEventListener('click', () => select(null));
+  stage.addEventListener('pointerdown', () => { if (panel.classList.contains('open') || pop.classList.contains('open')) closeOverlays(); });
+  g.onKeyDown = e => {
+    if (e.key !== 'Escape') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (panel.classList.contains('open') || pop.classList.contains('open')) { closeOverlays(); return; }
+    const c = layer.querySelector('.rh-center'); if (c && c.dataset.dismiss) { c.remove(); return; }
+    if (g.sel) { select(null); return; }
+    if (g.sub && g.subBack) { g.subBack(); return; }
+    if (/^a\d$/.test(P().loc) || P().loc === 'pole') { goMap(); return; }
+    closeDeerGame();
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  g.onFocusIn = e => { if (g.alive && !layer.contains(e.target)) { const f = root.querySelector('.rh-center button, .rh-story button') || layer.querySelector('#rhMapBtn'); if (f) f.focus({preventScroll:true}); } };
+  document.addEventListener('focusin', g.onFocusIn);
+  let wasFs = false;
+  g.onFsChange = () => { const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl === layer) wasFs = true; else if (wasFs && deerGame === g) closeDeerGame(); };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  // ---------- Fortschritt & Inventar ----------
+  const has = id => P().inv.includes(id);
+  function give(id, text) {
+    const p = P(); if (p.found.includes(id)) return false;
+    p.found.push(id); p.inv.push(id); save(); updateBar();
+    playSound('pickup');
+    say(text || `<b>${RH_ITEMS[id].name}</b> aufgenommen.`);
+    const b = layer.querySelector('#rhInvBtn'); b.classList.remove('rh-shimmer'); void b.offsetWidth; b.classList.add('rh-shimmer');
+    return true;
+  }
+  function consume(id) { const p = P(); p.inv = p.inv.filter(x => x !== id); if (!p.used.includes(id)) p.used.push(id); if (g.sel === id) select(null); save(); updateBar(); }
+  function note(id, quiet) { const p = P(); if (p.notes.includes(id)) return false; p.notes.push(id); save(); if (!quiet) playSound('paper'); return true; }
+  function select(id) {
+    g.sel = id;
+    if (id) { selEl.classList.remove('hidden'); selEl.querySelector('span').innerHTML = `${rhItemSvg(id, 24)} <span>${RH_ITEMS[id].name} – tippe auf ein Ziel</span>`; }
+    else selEl.classList.add('hidden');
+  }
+  function findDeer(id) {
+    const p = P(); if (p.deer[id]) return;
+    p.deer[id] = true;
+    const a = RH_AREAS.find(x => x.deer === id); if (a && p.unlocked < a.id + 1) p.unlocked = a.id + 1;
+    save(); updateBar();
+    const r = RH_DEER.find(x => x.id === id), n = RH_DEER.filter(x => p.deer[x.id]).length;
+    playSound('success'); [1047, 1319, 1568].forEach((f, i) => g.later(() => bell(f, Number(sfxVol.value) * (g.sfxMuted ? 0 : .06), 0, 1.2), 200 + i * 160));
+    g.later(() => {
+      const c = document.createElement('div'); c.className = 'rh-center rh-fade';
+      c.innerHTML = `<div class="rh-center-in"><svg viewBox="-80 -110 160 190" width="150" height="170" aria-hidden="true">${rhDeer(0, 0, 1, {col:r.col, scarf:'#c0392b'})}</svg>
+        <h3>${r.name} ist gefunden!</h3><p style="color:#d6e4f0;line-height:1.6">${r.name} ist ${r.trait} – und trottet jetzt fröhlich zurück zum Nordpol.<br><b style="color:#f2e2b8">Gefundene Rentiere: ${n}/6</b></p>
+        <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap"><button type="button" class="rh-btn" data-go>${n === 6 ? 'Zurück zum Nordpol' : 'Zur Karte'}</button></div></div>`;
+      root.appendChild(c);
+      c.querySelector('[data-go]').addEventListener('click', () => { c.remove(); playSound('click'); goMap(true); });
+      c.querySelector('[data-go]').focus({preventScroll:true});
+    }, 1100);
+  }
+  function updateBar() {
+    const p = P(), n = RH_DEER.filter(r => p.deer[r.id]).length;
+    layer.querySelector('#rhDeerCount').textContent = `${n}/6`;
+    const cnt = layer.querySelector('#rhInvCount'); cnt.textContent = p.inv.length; cnt.style.display = p.inv.length ? '' : 'none';
+    let where = '', task = '';
+    const loc = p.loc;
+    if (loc === 'intro') { where = 'Der Nordpol'; task = 'Hör dem Weihnachtsmann zu.'; }
+    else if (loc === 'map') { where = 'Der Winterwald'; task = p.unlocked >= 7 ? 'Alle Rentiere sind gefunden – kehre zum Nordpol zurück!' : `Wähle ein Gebiet auf der Karte · nächstes Ziel: ${RH_AREAS[Math.min(5, p.unlocked - 1)].name}`; }
+    else if (loc === 'pole') { where = 'Zurück am Nordpol'; task = p.finished ? 'Der Schlitten ist unterwegs. Danke!' : 'Spanne die Rentiere in der richtigen Reihenfolge an.'; }
+    else { const a = RH_AREAS[Number(loc.slice(1)) - 1]; where = a.name; task = currentTask(a.id); }
+    layer.querySelector('#rhWhere').textContent = where;
+    layer.querySelector('#rhTask').textContent = task ? 'Aufgabe: ' + task : '';
+  }
+  function currentTask(n) {
+    const p = P(), f = F();
+    if (p.deer[RH_AREAS[n - 1].deer]) return 'Erledigt – das Rentier ist auf dem Heimweg.';
+    switch (n) {
+      case 1: return (f.trail || 0) < 4 ? 'Folge der Fährte des Rentiers.' : !f.flockeSeen ? 'Untersuche die verschneite Tanne am Ende der Fährte.' : 'Locke Flocke mit etwas Futter an.';
+      case 2: return !f.fur ? 'Untersuche die Lichtung nach Spuren von Sternchen.' : !f.tracks ? 'Wohin führt das Fell? Sieh dich um.' : !f.bell2 ? 'Lausche – hörst du etwas?' : 'Finde Sternchens Versteck.';
+      case 3: return !f.lockOpen ? 'Finde einen Weg in die verschlossene Hütte.' : !f.chest ? 'Untersuche die Hütte – vielleicht hilft die Truhe.' : !f.shelf ? 'Finde die Futterkammer.' : 'Locke Keks aus der Futterkammer.';
+      case 4: return !f.lakeDone ? 'Finde den sicheren Weg über das Eis.' : 'Locke Komet am anderen Ufer an.';
+      case 5: return !has('bell') && !P().used.includes('bell') ? 'Folge den Geräuschen in der Höhle.' : !f.hookBell ? 'Finde die Stelle, an die das Glöckchen gehört.' : 'Warte auf Wirbelwind.';
+      case 6: { const cl = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(c => p.notes.includes(c)).length; return cl < 5 ? `Suche Hinweise auf Glöckchen (${cl}/5).` : !f.where6 ? 'Verbinde die Hinweise in der Hinweissammlung.' : 'Locke Glöckchen mit dem richtigen Futter.'; }
+    }
+    return '';
+  }
+
+  // ---------- Seitenleiste ----------
+  function togglePanel(kind) {
+    if (panel.classList.contains('open') && panel.dataset.kind === kind) { closeOverlays(); return; }
+    pop.classList.remove('open');
+    panel.dataset.kind = kind;
+    if (kind === 'inv') renderInv(g.invTab || 'items');
+    else renderHints();
+    panel.classList.add('open'); panel.inert = false; pop.inert = true; setActive(layer.querySelector(kind === 'inv' ? '#rhInvBtn' : '#rhHintBtn'));
+  }
+  function renderInv(tab) {
+    g.invTab = tab;
+    const p = P();
+    let html = `<h3>Inventar</h3><div class="rh-tabs"><button type="button" class="rh-tab ${tab === 'items' ? 'on' : ''}" data-tab="items">Gegenstände</button><button type="button" class="rh-tab ${tab === 'notes' ? 'on' : ''}" data-tab="notes">Hinweissammlung (${p.notes.length})</button></div>`;
+    if (tab === 'items') {
+      const list = p.found;
+      html += list.length ? `<div class="rh-items">${list.map(id => `<button type="button" class="rh-it ${g.sel === id ? 'sel' : ''} ${p.used.includes(id) ? 'used' : ''}" data-it="${id}">${rhItemSvg(id, 40)}${RH_ITEMS[id].name}${p.used.includes(id) ? '<br><span style="opacity:.7">benutzt</span>' : ''}</button>`).join('')}</div><p class="rh-desc" id="rhDesc">Tippe einen Gegenstand an, um ihn anzusehen und auszuwählen.</p>` : '<p class="rh-desc">Noch leer.</p>';
+    } else {
+      const notes = p.notes.filter(n => !RH_NOTES[n].clue && !RH_NOTES[n].deduce);
+      const clues = p.notes.filter(n => RH_NOTES[n].clue || RH_NOTES[n].deduce);
+      html += notes.map(n => `<div class="rh-note"><b>${RH_NOTES[n].title}</b><p>${RH_NOTES[n].text}</p>${RH_NOTES[n].prints ? printChart() : ''}</div>`).join('');
+      if (clues.length) {
+        html += `<p style="margin:1rem 0 .3rem;font-size:.82rem;color:#a8bccc">Spuren von Glöckchen – tippe zwei passende Hinweise an, um sie zu verbinden.</p>`;
+        html += clues.map(n => `<button type="button" class="rh-clue ${RH_NOTES[n].deduce ? 'ded' : ''} ${(g.pick || []).includes(n) ? 'pick' : ''}" data-clue="${n}"><span class="dot"></span><span><b style="display:block;font-size:.9rem;color:#f2e2b8">${RH_NOTES[n].title}</b><span style="font-size:.86rem;color:#d6e4f0;line-height:1.45">${RH_NOTES[n].text}</span></span></button>`).join('');
+        html += `<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem"><button type="button" class="rh-btn" id="rhCombine" ${(g.pick || []).length === 2 ? '' : 'disabled'}>Hinweise verbinden</button>${p.notes.filter(n => RH_NOTES[n].deduce).length >= 2 && !F().where6 ? '<button type="button" class="rh-btn soft" id="rhConclude">Schlussfolgerung ziehen</button>' : ''}</div><p class="rh-desc" id="rhClueFb"></p>`;
+      }
+      if (!p.notes.length) html += '<p class="rh-desc">Noch keine Hinweise.</p>';
+    }
+    panelBody.innerHTML = html;
+    panelBody.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { playSound('click'); renderInv(b.dataset.tab); }));
+    panelBody.querySelectorAll('[data-it]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.it, d = panelBody.querySelector('#rhDesc');
+      playSound('click');
+      if (P().used.includes(id)) { d.innerHTML = `<b>${RH_ITEMS[id].name}</b> – ${RH_ITEMS[id].desc} <i>(bereits benutzt)</i>`; return; }
+      if (id === 'map') { d.innerHTML = RH_ITEMS.map.desc; closeOverlays(); goMap(); return; }
+      if (g.sel === id) { select(null); renderInv('items'); return; }
+      select(id); closeOverlays(); say(`<b>${RH_ITEMS[id].name}</b> ausgewählt. ${RH_ITEMS[id].desc}`, 3600);
+    }));
+    panelBody.querySelectorAll('[data-clue]').forEach(b => b.addEventListener('click', () => {
+      const n = b.dataset.clue; const pk = (g.pick || []).slice();
+      if (pk.includes(n)) pk.splice(pk.indexOf(n), 1); else { if (pk.length >= 2) pk.shift(); pk.push(n); }
+      g.pick = pk; playSound('click'); renderInv('notes');
+    }));
+    const cb = panelBody.querySelector('#rhCombine');
+    if (cb) cb.addEventListener('click', () => {
+      const [a, b] = g.pick || [];
+      const c = RH_COMBOS.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+      g.pick = [];
+      if (c && !P().notes.includes(c.out)) { note(c.out, true); playSound('correct'); renderInv('notes'); panelBody.querySelector('#rhClueFb').innerHTML = `✨ <b style="color:#f2e2b8">${RH_NOTES[c.out].title}</b>`; }
+      else if (c) { renderInv('notes'); panelBody.querySelector('#rhClueFb').textContent = 'Diese Verbindung hast du schon gezogen.'; }
+      else { playSound('wrong'); renderInv('notes'); panelBody.querySelector('#rhClueFb').textContent = 'Diese beiden Hinweise passen nicht richtig zusammen. Versuche eine andere Kombination.'; }
+    });
+    const cc = panelBody.querySelector('#rhConclude');
+    if (cc) cc.addEventListener('click', () => { closeOverlays(); conclude(); });
+  }
+  function printChart() {
+    return `<svg viewBox="0 0 320 70" style="width:100%;max-width:320px;margin-top:.4rem" aria-label="Spurentafel"><rect width="320" height="70" rx="12" fill="rgba(240,246,252,.92)"/>${[['deer', 'Rentier'], ['hare', 'Hase'], ['bird', 'Vogel'], ['fox', 'Fuchs']].map(([k, n], i) => `${rhPrint(k, 40 + i * 80, 28, 0, 1.3)}<text x="${40 + i * 80}" y="62" text-anchor="middle" font-size="12" fill="#2a4a6a" font-weight="700">${n}</text>`).join('')}</svg>`;
+  }
+  function hintKey() { const l = P().loc; return /^a\d$/.test(l) ? Number(l.slice(1)) : l === 'pole' ? 'pole' : null; }
+  function renderHints() {
+    const k = hintKey(), p = P();
+    let html = '<h3>Hinweise</h3>';
+    if (!k) html += '<p class="rh-hint">Wähle auf der Karte ein Gebiet. Dort kannst du dir bei Bedarf Hinweise holen.</p>';
+    else if (k !== 'pole' && p.deer[RH_AREAS[k - 1].deer]) html += '<p class="rh-hint">Hier ist alles erledigt. Auf der Karte wartet das nächste Gebiet.</p>';
+    else {
+      const lv = p.hints[k] || 0, names = ['Kleiner Denkanstoß', 'Konkreter Hinweis', 'Deutliche Hilfestellung'];
+      html += RH_HINTS[k].slice(0, lv).map((h, i) => `<div class="rh-hint"><small>${names[i]}</small>${h}</div>`).join('');
+      if (lv < 3) html += `<button type="button" class="rh-btn ${lv ? 'soft' : ''}" id="rhMoreHint" style="margin-top:.5rem">${lv ? 'Weiteren Hinweis zeigen' : 'Hinweis anzeigen'}</button>`;
+    }
+    panelBody.innerHTML = html;
+    const m = panelBody.querySelector('#rhMoreHint');
+    if (m) m.addEventListener('click', () => { const p = P(); p.hints[k] = Math.min(3, (p.hints[k] || 0) + 1); save(); playSound('hint'); renderHints(); });
+  }
+  function togglePop(kind) {
+    if (pop.classList.contains('open') && pop.dataset.kind === kind) { closeOverlays(); return; }
+    panel.classList.remove('open');
+    pop.dataset.kind = kind;
+    const p = P();
+    if (kind === 'deer') {
+      const n = RH_DEER.filter(r => p.deer[r.id]).length;
+      pop.innerHTML = `<p style="margin:0 0 .4rem;font-size:.82rem;color:#a8bccc">Gefundene Rentiere: <b style="color:#f2e2b8">${n}/6</b></p>` + RH_DEER.map(r => `<div class="rh-deerrow ${p.deer[r.id] ? 'got' : ''}"><i>${p.deer[r.id] ? '✓' : '·'}</i>${r.name}</div>`).join('');
+      setActive(layer.querySelector('#rhDeerBtn'));
+    } else {
+      pop.innerHTML = `<button type="button" class="rh-toggle ${g.musicMuted ? '' : 'on'}" id="rhTglMusic">Musik<span class="sw"></span></button><button type="button" class="rh-toggle ${g.sfxMuted ? '' : 'on'}" id="rhTglSfx">Geräusche<span class="sw"></span></button>`;
+      pop.querySelector('#rhTglMusic').addEventListener('click', e => { g.musicMuted = !g.musicMuted; e.currentTarget.classList.toggle('on', !g.musicMuted); });
+      pop.querySelector('#rhTglSfx').addEventListener('click', e => { g.sfxMuted = !g.sfxMuted; e.currentTarget.classList.toggle('on', !g.sfxMuted); if (!g.sfxMuted) playSound('click'); });
+      setActive(layer.querySelector('#rhSetBtn'));
+    }
+    pop.classList.add('open'); pop.inert = false; panel.inert = true;
+  }
+
+  // ---------- Szenen-Rahmen ----------
+  function defs() {
+    return `<defs>
+      <linearGradient id="rhSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c3550"/><stop offset=".6" stop-color="#5a7a98"/><stop offset="1" stop-color="#a8c0d4"/></linearGradient>
+      <linearGradient id="rhDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16263e"/><stop offset=".7" stop-color="#3a4e72"/><stop offset="1" stop-color="#7a7a9a"/></linearGradient>
+      <linearGradient id="rhSnowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4f9"/><stop offset="1" stop-color="#d4e2ee"/></linearGradient>
+      <linearGradient id="rhIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd8ea"/><stop offset="1" stop-color="#8ab4d0"/></linearGradient>
+      <linearGradient id="rhCave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3442"/><stop offset="1" stop-color="#141a22"/></linearGradient>
+      <radialGradient id="rhWarm"><stop offset="0" stop-color="rgba(255,210,130,.55)"/><stop offset="1" stop-color="rgba(255,190,100,0)"/></radialGradient>
+      <radialGradient id="rhMoonG"><stop offset="0" stop-color="rgba(255,250,230,.5)"/><stop offset="1" stop-color="rgba(255,250,230,0)"/></radialGradient>
+      <filter id="rhGlow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="rhClip"><rect width="1200" height="750"/></clipPath>
+      <filter id="rhSoft"><feGaussianBlur stdDeviation="2.5"/></filter>
+    </defs>`;
+  }
+  function hot(key, label, hit, inner = '') {
+    return `<g class="rh-hot" data-hot="${key}" tabindex="0" role="button" aria-label="${label}">${inner}${hit.replace('/>', ' fill="transparent"/>')}</g>`;
+  }
+  function stars(n = 40, maxY = 260) { return Array.from({length:n}, (_, i) => `<circle cx="${(i * 197) % 1200}" cy="${(i * 53) % maxY}" r="${.7 + (i % 3) * .5}" fill="#fff" opacity="${.3 + (i % 4) * .15}"/>`).join(''); }
+  function hills(col, y, amp, seed) { let d = `M0 750 L0 ${y}`; for (let x = 0; x <= 1200; x += 100) d += ` Q${x + 50} ${y - amp * Math.sin((x + seed) * .01)} ${x + 100} ${y + amp * .3 * Math.cos((x + seed) * .013)}`; return `<path d="${d} L1200 750 Z" fill="${col}"/>`; }
+  function scene(svgInner, opts = {}) {
+    // Ränder (bei anderen Bildformaten) passend weiterführen, Inhalt sauber auf das Bild begrenzen
+    const [top, mid, ground, hz] = opts.bleed || ['#1c3550', 'url(#rhSky)', '#e2ebf3', 390];
+    const gr = ground === '#e2ebf3' ? `<linearGradient id="rhGB" gradientUnits="userSpaceOnUse" x1="0" y1="${hz}" x2="0" y2="750"><stop offset="0" stop-color="#eef4f9"/><stop offset="1" stop-color="#d4e2ee"/></linearGradient>` : '';
+    const bleed = `${gr}<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${gr ? 'url(#rhGB)' : ground}"/>`;
+    stage.innerHTML = `<svg class="rh-svg rh-fade" id="rhScene" viewBox="${opts.vb || '0 0 1200 750'}" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#rhClip)">${svgInner}</g></svg>`;
+    stage.querySelectorAll('.rh-hot').forEach(h => {
+      const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
+      h.addEventListener('click', fire);
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+    });
+    root.style.background = top.startsWith('url') ? '#1c3550' : top;
+  }
+  let hotHandler = () => {};
+  function wrongItem(msg) { playSound('locked'); say(msg || `${RH_ITEMS[g.sel].name} hilft hier nicht weiter.`, 3000); }
+
+  // =================== Einstieg ===================
+  function showIntro() {
+    const p = P(); p.loc = 'intro'; save(); updateBar(); g.sub = null;
+    scene(`<rect width="1200" height="750" fill="url(#rhDusk)"/>${stars(60, 300)}
+      <circle cx="980" cy="110" r="40" fill="#fdf8e8"/><circle cx="980" cy="110" r="120" fill="url(#rhMoonG)"/>
+      <path d="M0 300 Q200 200 400 260 T800 230 T1200 270 L1200 750 L0 750 Z" fill="#3a5a72" opacity=".5"/>
+      ${hills('#dfe9f2', 470, 30, 0)}
+      ${[60, 150, 1080, 1150].map((x, i) => rhFir(x, 500 + (i % 2) * 12, 190 + (i % 2) * 40, '#1f4a3a')).join('')}
+      <!-- Rentierstall -->
+      <g><rect x="160" y="360" width="250" height="150" fill="#6a4a32"/><path d="M140 366 L285 280 L430 366 Z" fill="#8a3a2a"/><path d="M146 362 L285 284 L424 362" stroke="#f4f8fc" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <rect x="245" y="420" width="80" height="90" fill="#3a2618"/><path d="M245 420 L325 510 M325 420 L245 510" stroke="#6a4a32" stroke-width="5"/>
+        <rect x="185" y="390" width="40" height="34" fill="#f2c870" opacity=".85"/><circle cx="205" cy="407" r="60" fill="url(#rhWarm)"/>
+        <text x="285" y="350" text-anchor="middle" font-size="14" fill="#f2e2b8" font-family="Playfair Display, serif">Rentierstall</text></g>
+      ${rhSleigh(800, 470, 1.1, false)}
+      ${rhSanta(560, 420, 1.15)}
+      ${[0, 1, 2, 3, 4, 5].map(i => rhPrint('deer', 420 + i * 46, 560 + (i % 2) * 14, 80, 1.1)).join('')}
+      <rect y="690" width="1200" height="60" fill="#eef4f9"/>`, {label:'Der Nordpol', bleed:['#16263e', 'url(#rhDusk)', '#e8eff5', 470]});
+    hotHandler = () => {};
+    const st = document.createElement('div'); st.className = 'rh-story rh-fade';
+    st.innerHTML = `<div class="rh-story-in"><div class="who">Der Weihnachtsmann</div><div class="rh-scrolltext"><p>${RH_SANTA}</p></div><button type="button" class="rh-btn" id="rhIntroGo">Zur Karte des Winterwaldes</button></div>`;
+    root.appendChild(st);
+    st.querySelector('#rhIntroGo').addEventListener('click', () => {
+      st.remove(); playSound('click');
+      const pp = P(); pp.f.introDone = true;
+      ['feed', 'map'].forEach(id => { if (!pp.found.includes(id)) { pp.found.push(id); pp.inv.push(id); } });
+      note('santa', true); save();
+      goMap(true);
+      g.later(() => say('Der Weihnachtsmann hat dir <b>Rentierfutter</b> und die <b>Waldkarte</b> mitgegeben – beides findest du im Inventar.', 5200), 700);
+    });
+    st.querySelector('#rhIntroGo').focus({preventScroll:true});
+  }
+
+  // =================== Karte ===================
+  function goMap(fromAction) {
+    const p = P(); p.loc = 'map'; save(); updateBar(); g.sub = null; select(null);
+    layer.querySelectorAll('.rh-center,.rh-story,.rh-tokens').forEach(e => e.remove()); root.classList.remove('rh-hastokens');
+    const fresh = g.lastUnlocked && p.unlocked > g.lastUnlocked ? p.unlocked : 0;
+    g.lastUnlocked = p.unlocked;
+    const nodes = RH_AREAS.map(a => {
+      const locked = a.id > p.unlocked, done = !!p.deer[a.deer], cur = g.lastArea === a.id;
+      const ico = mapIcon(a.id, locked);
+      return `<g class="${locked ? '' : 'rh-hot'}" ${locked ? '' : `data-hot="a${a.id}" tabindex="0" role="button"`} aria-label="${a.name}${locked ? ' (noch nicht erreichbar)' : done ? ' (Rentier gefunden)' : ''}" style="${locked ? 'opacity:.45;filter:grayscale(.7)' : ''}">
+        ${cur ? `<circle cx="${a.mx}" cy="${a.my}" r="64" fill="rgba(255,236,190,.35)" class="rh-pulse"/>` : ''}
+        ${fresh === a.id ? `<circle cx="${a.mx}" cy="${a.my}" r="56" fill="none" stroke="#e8c060" stroke-width="3" class="rh-wave"/>` : ''}
+        <g transform="translate(${a.mx} ${a.my})">${ico}</g>
+        <text x="${a.mx}" y="${a.my + 62}" text-anchor="middle" font-size="17" font-family="Playfair Display, serif" fill="#1e3a4e">${locked ? '· · ·' : a.short}</text>
+        ${done ? `<g transform="translate(${a.mx + 36} ${a.my - 38})"><circle r="13" fill="#d8a84a"/><path d="M-6 0 l4 4 8 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>` : ''}
+        ${locked ? `<g transform="translate(${a.mx} ${a.my - 4})" opacity=".85"><rect x="-9" y="-2" width="18" height="14" rx="3" fill="#4a5a6a"/><path d="M-5 -2 v-4 a5 5 0 0 1 10 0 v4" stroke="#4a5a6a" stroke-width="2.5" fill="none"/></g>` : ''}
+        <circle cx="${a.mx}" cy="${a.my + 10}" r="74" fill="transparent"/></g>`;
+    }).join('');
+    const poleOpen = p.unlocked >= 7;
+    const route = [RH_POLE, ...RH_AREAS.map(a => ({mx:a.mx, my:a.my}))];
+    let path = `M${route[0].mx} ${route[0].my}`; for (let i = 1; i < route.length; i++) { const a = route[i - 1], b = route[i]; path += ` Q${(a.mx + b.mx) / 2 + (i % 2 ? 50 : -50)} ${(a.my + b.my) / 2} ${b.mx} ${b.my}`; }
+    scene(`<rect width="1200" height="750" fill="#f4f1ea"/>
+      <rect x="30" y="30" width="1140" height="690" rx="28" fill="#eef3f6"/>
+      <path d="M520 180 Q620 150 700 200 Q740 260 680 300 Q600 330 520 300 Q470 250 520 180 Z" fill="#cfe2ee"/><path d="M540 210 Q600 190 660 220" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+      <path d="M700 60 Q760 80 790 140 L860 110 Q900 70 950 90 L1000 160 Q930 180 900 220 L760 230 Q720 170 700 60 Z" fill="#c8ccd4" opacity=".8"/>
+      <path d="M40 470 Q200 430 330 480 Q420 520 540 470" stroke="#cfe2ee" stroke-width="10" fill="none" opacity=".8"/>
+      ${[[120, 200], [170, 420], [360, 140], [470, 560], [700, 470], [990, 300], [1080, 560], [960, 610], [330, 640], [140, 650], [1060, 220], [620, 380]].map(([x, y], i) => `${rhFir(x, y, 46 + (i % 3) * 10, '#3a6a52')}${rhFir(x + 26, y + 8, 38, '#2f5a46')}`).join('')}
+      <path d="${path}" stroke="#b89a6a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" fill="none"/>
+      ${nodes}
+      <g class="${poleOpen ? 'rh-hot' : ''}" ${poleOpen ? 'data-hot="pole" tabindex="0" role="button"' : ''} aria-label="Nordpol${poleOpen ? ' – zurückkehren' : ''}">
+        ${poleOpen ? `<circle cx="${RH_POLE.mx}" cy="${RH_POLE.my}" r="66" fill="rgba(232,192,96,.3)" class="rh-pulse"/>` : ''}
+        <g transform="translate(${RH_POLE.mx} ${RH_POLE.my})"><rect x="-5" y="-50" width="10" height="56" rx="4" fill="#d8323a"/><path d="M-5 -46 h10 M-5 -34 h10 M-5 -22 h10 M-5 -10 h10" stroke="#fff" stroke-width="5"/><circle cy="-56" r="9" fill="#e8c060"/><path d="M-60 12 Q0 0 60 12" stroke="#d4e2ee" stroke-width="8" stroke-linecap="round"/></g>
+        <text x="${RH_POLE.mx}" y="${RH_POLE.my + 40}" text-anchor="middle" font-size="18" font-family="Playfair Display, serif" fill="#1e3a4e">Nordpol</text>
+        <circle cx="${RH_POLE.mx}" cy="${RH_POLE.my - 10}" r="60" fill="transparent"/></g>
+      <text x="1140" y="700" text-anchor="end" font-size="14" font-family="Playfair Display, serif" fill="#8a9aaa" font-style="italic">Karte des Winterwaldes</text>
+      <g transform="translate(1080 110)" opacity=".7"><circle r="30" fill="none" stroke="#8a9aaa" stroke-width="1.5"/><path d="M0 -36 L5 0 L0 36 L-5 0 Z" fill="#8a9aaa"/><text y="-42" text-anchor="middle" font-size="13" fill="#8a9aaa">N</text></g>`, {label:'Karte des Winterwaldes', bleed:['#f4f1ea', '#f4f1ea', '#f4f1ea', 0]});
+    hotHandler = k => {
+      if (k === 'pole') { playSound('door'); showPole(); return; }
+      const n = Number(k.slice(1)); playSound('door'); goArea(n);
+    };
+    if (fresh && fresh <= 6) g.later(() => say(`Ein neues Gebiet ist erreichbar: <b>${RH_AREAS[fresh - 1].name}</b>.`, 3800), 500);
+    if (poleOpen && !p.finished && fromAction) g.later(() => say('Alle sechs Rentiere sind gefunden! Kehre zum <b>Nordpol</b> zurück.', 5000), 500);
+  }
+  function mapIcon(id, locked) {
+    const c = locked ? '#8a9aaa' : '#2f5a46';
+    switch (id) {
+      case 1: return `<rect x="-30" y="-24" width="8" height="40" fill="#7a5a3a"/><rect x="22" y="-24" width="8" height="40" fill="#7a5a3a"/><path d="M-34 -24 Q0 -44 34 -24" stroke="#7a5a3a" stroke-width="7" fill="none"/>${rhFir(-44, 18, 40, c)}${rhFir(44, 18, 40, c)}`;
+      case 2: return `<ellipse cx="0" cy="10" rx="44" ry="14" fill="#fff"/>${rhFir(-28, 10, 52, c)}${rhFir(0, 4, 64, c)}${rhFir(28, 10, 50, c)}`;
+      case 3: return `<rect x="-30" y="-10" width="60" height="34" fill="#8a5e3a"/><path d="M-38 -8 L0 -36 L38 -8 Z" fill="#6a3a2a"/><path d="M-34 -10 L0 -32 L34 -10" stroke="#fff" stroke-width="6" fill="none"/><rect x="-8" y="6" width="16" height="18" fill="#3a2618"/><rect x="12" y="0" width="10" height="10" fill="#f2c870"/>`;
+      case 4: return `<ellipse cx="0" cy="4" rx="46" ry="22" fill="#cfe2ee" stroke="#9ab8cc" stroke-width="2"/><path d="M-26 0 l10 6 M8 -6 l12 8 M-4 12 l14 -2" stroke="#fff" stroke-width="2"/>`;
+      case 5: return `<path d="M-48 22 Q-40 -30 0 -36 Q40 -30 48 22 Z" fill="#8a96a4"/><path d="M-18 22 Q-16 -6 0 -8 Q16 -6 18 22 Z" fill="#2a3442"/><path d="M-30 -24 Q0 -40 30 -24" stroke="#fff" stroke-width="5" fill="none"/>`;
+      case 6: return `${rhFir(0, 24, 80, c)}${locked ? '' : [[-10, -14, '#e8c060'], [12, -4, '#d8323a'], [-14, 8, '#7ab8e8'], [8, 14, '#e8c060']].map(([x, y, co]) => `<circle cx="${x}" cy="${y}" r="3.5" fill="${co}"/>`).join('')}<path d="M0 -66 l3 6 7 1 -5 4 1 7 -6 -3 -6 3 1 -7 -5 -4 7 -1 Z" fill="${locked ? '#aab4be' : '#e8c060'}"/>`;
+    }
+    return '';
+  }
+
+  // =================== Gebiete ===================
+  function goArea(n) {
+    const p = P(); if (n > p.unlocked) return;
+    p.loc = 'a' + n; if (!p.visited.includes(n)) p.visited.push(n); save();
+    g.lastArea = n; g.sub = null; g.subBack = null; select(null);
+    layer.querySelectorAll('.rh-center,.rh-story').forEach(e => e.remove());
+    updateBar();
+    ({1:area1, 2:area2, 3:area3, 4:area4, 5:area5, 6:area6})[n]();
+  }
+  function refreshArea() { const n = Number(P().loc.slice(1)); ({1:area1, 2:area2, 3:area3, 4:area4, 5:area5, 6:area6})[n](); updateBar(); }
+  function forestBase(extra = '') {
+    return `<rect width="1200" height="750" fill="url(#rhSky)"/>${stars(30, 200)}
+      <path d="M0 320 Q300 240 600 300 T1200 280 L1200 750 L0 750 Z" fill="#7a96ae" opacity=".55"/>
+      ${[80, 190, 330, 880, 1010, 1130].map((x, i) => rhFir(x, 360 + (i % 3) * 8, 180 + (i % 3) * 30, '#2a5444', true)).join('')}
+      ${hills('url(#rhSnowG)', 380, 26, 40)}${extra}`;
+  }
+
+  // ---------- Gebiet 1: Waldeingang (Flocke) ----------
+  function area1() {
+    const p = P(), f = F(), step = f.trail || 0, found = !!p.deer.flocke;
+    let prints = '';
+    // bereits gefolgte Rentierfährte
+    for (let i = 0; i < step; i++) { const a = RH_TRAIL[i].at, b = RH_TRAIL[i].opts.find(o => o.kind === 'deer').to; prints += trailPrints('deer', a, b, .55); }
+    let opts = '';
+    if (step < 4 && !found) {
+      RH_TRAIL[step].opts.forEach((o, i) => { opts += hot(`step${i}`, `${{deer:'Zweihufige', hare:'Lange', bird:'Dreizehige', fox:'Pfotenartige'}[o.kind]} Spuren`, `<circle cx="${(RH_TRAIL[step].at[0] + o.to[0]) / 2}" cy="${(RH_TRAIL[step].at[1] + o.to[1]) / 2}" r="70"/>`, trailPrints(o.kind, RH_TRAIL[step].at, o.to, 1)); });
+    }
+    const here = step < 4 ? RH_TRAIL[step].at : [650, 330];
+    scene(forestBase(`
+      ${hot('sign1', 'Kleine Holztafel', '<rect x="60" y="560" width="120" height="140" rx="10"/>', '<rect x="112" y="600" width="10" height="96" fill="#6a4a32"/><rect x="70" y="566" width="96" height="58" rx="8" fill="#8a6a4a"/><rect x="78" y="574" width="80" height="42" rx="5" fill="#efe6d2"/><g transform="translate(118 595) scale(.9)">' + rhPrint('deer', -20, 0, 0, 1) + rhPrint('hare', 0, 0, 0, .7) + rhPrint('fox', 20, 0, 0, .8) + '</g>')}
+      ${prints}${opts}
+      <circle cx="${here[0]}" cy="${here[1]}" r="10" fill="#e8c060" opacity=".85" filter="url(#rhGlow)" class="rh-pulse"/>
+      <!-- verschneite Tanne am Ende -->
+      ${hot('tree1', 'Große verschneite Tanne', '<rect x="680" y="70" width="200" height="300" rx="20"/>', `${found ? '' : (f.flockeSeen ? rhDeer(720, 300, .9, {col:'#a8774e', cls:'rh-appear'}) : '')}${rhFir(790, 360, 300, '#1f4a3a')}${f.flockeSeen && !found ? '<g transform="translate(700 236)"><circle r="4" fill="#2a1a12"/></g>' : ''}`)}
+      ${found ? rhDeer(980, 520, .7, {col:'#a8774e', scarf:'#c0392b', flip:true}) : ''}`), {label:'Der verschneite Waldeingang'});
+    hotHandler = (k, el) => {
+      const f = F(), sel = g.sel;
+      if (k === 'sign1') { if (note('prints')) say('Eine kleine Tafel: <b>Spurenkunde</b>. Sie zeigt, wie die Abdrücke von Rentier, Hase, Vogel und Fuchs aussehen. (In der Hinweissammlung gespeichert.)', 5200); else say('Rentiere hinterlassen zwei schmale Halbmonde – Hasen, Vögel und Füchse sehen ganz anders aus.', 4200); return; }
+      if (k.startsWith('step')) {
+        if (sel) return wrongItem();
+        if ((f.trail || 0) >= 4) return;
+        const o = RH_TRAIL[f.trail || 0].opts[Number(k.slice(4))];
+        playSound('crunch');
+        if (o.kind === 'deer') {
+          f.trail = (f.trail || 0) + 1; save();
+          say(f.trail < 4 ? 'Zwei schmale Halbmonde – das ist die Fährte eines Rentiers! Du folgst ihr.' : 'Die Fährte endet bei einer großen, verschneiten Tanne …', 3400);
+          area1(); updateBar();
+        } else { playSound('starWrong'); say(o.end + ' <i>Zurück zur letzten Abzweigung.</i>', 4600); }
+        return;
+      }
+      if (k === 'tree1') {
+        if (P().deer.flocke) return say('Flocke ist schon auf dem Heimweg.');
+        if ((f.trail || 0) < 4) return say('Eine wunderschöne verschneite Tanne. Folge erst der Fährte.', 3000);
+        if (!f.flockeSeen) { f.flockeSeen = true; save(); playSound('secret'); area1(); updateBar(); say('Hinter der Tanne lugt ein junges Rentier hervor – <b>Flocke</b>! Sie ist scheu. Vielleicht hilft etwas Futter?', 5200); return; }
+        if (sel === 'feed') { playSound('crunch'); say('Flocke schnuppert … und frisst dir vorsichtig aus der Hand!', 3000); g.later(() => findDeer('flocke'), 600); select(null); return; }
+        if (sel) return wrongItem('Flocke schnuppert kurz – das interessiert sie nicht.');
+        say('Flocke versteckt sich wieder halb hinter der Tanne. Mit leeren Händen kommt sie nicht näher.', 3600);
+      }
+    };
+  }
+  function trailPrints(kind, a, b, alpha) {
+    const n = 4, ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90;
+    let s = `<g opacity="${alpha}">`;
+    for (let i = 1; i <= n; i++) { const t = i / (n + 1), side = i % 2 ? -7 : 7, nx = -(b[1] - a[1]), ny = b[0] - a[0], L = Math.hypot(nx, ny) || 1; s += rhPrint(kind, a[0] + (b[0] - a[0]) * t + nx / L * side, a[1] + (b[1] - a[1]) * t + ny / L * side, ang, 1.25); }
+    return s + '</g>';
+  }
+
+  // ---------- Gebiet 2: Tannenlichtung (Sternchen) ----------
+  function area2() {
+    const p = P(), f = F(), found = !!p.deer.sternchen;
+    scene(forestBase(`
+      <ellipse cx="600" cy="560" rx="420" ry="90" fill="#f4f8fb"/>
+      ${hot('fur', 'Ast mit etwas Fell', '<rect x="90" y="250" width="240" height="220" rx="20"/>', `${rhFir(200, 520, 280, '#21503e')}<path d="M210 330 Q260 320 300 336" stroke="#4a3424" stroke-width="6" stroke-linecap="round"/>${f.fur ? '' : '<path d="M286 334 q6 10 0 18 q8 -4 10 -14 Z" fill="#b8a08a" class="rh-pulse"/>'}`)}
+      ${hot('bigtree', 'Große Tanne in der Mitte', '<rect x="470" y="140" width="220" height="400" rx="20"/>', `${rhFir(580, 540, 380, '#1c4636')}${f.fur ? trailPrints('deer', [600, 600], [760, 560], .7) + trailPrints('deer', [760, 560], [880, 540], .7) : ''}`)}
+      ${f.fur ? hot('tracks', 'Hufspuren hinter der Tanne', '<circle cx="740" cy="575" r="80"/>', '') : ''}
+      ${f.tracks ? hot('listen', 'Lauschen', '<circle cx="980" cy="330" r="56"/>', `<g transform="translate(980 330)"><circle r="30" fill="none" stroke="#e8c060" stroke-width="2.5" class="rh-wave"/><circle r="30" fill="none" stroke="#e8c060" stroke-width="2.5" class="rh-wave" style="animation-delay:-1s"/><path d="M-6 -12 Q8 -16 10 -2 Q10 6 2 10 Q-2 14 -6 10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`) : ''}
+      ${[0, 1, 2].map(i => { const x = 830 + i * 110; const tremble = f.bell2 && i === 2 && !found; return hot('small' + i, `Kleine Tanne ${i + 1}`, `<rect x="${x - 60}" y="400" width="120" height="180" rx="16"/>`, `<g class="${tremble ? 'rh-tremble' : ''}">${rhFir(x, 580, 170 + (i % 2) * 20, '#24543f')}</g>${tremble ? `<g fill="#fff">${[0, 1, 2].map(j => `<circle cx="${x - 20 + j * 20}" cy="${440 + j * 18}" r="3"><animate attributeName="cy" values="${440 + j * 18};${590}" dur="${1.2 + j * .3}s" repeatCount="indefinite"/></circle>`).join('')}</g>` : ''}`); }).join('')}
+      ${found ? rhDeer(1060, 640, .7, {col:'#b88a5e', scarf:'#c0392b', flip:true}) : (f.starSeen ? rhDeer(1050, 600, .75, {col:'#b88a5e', cls:'rh-appear', flip:true}) : '')}
+      ${hot('bush', 'Verschneiter Busch', '<ellipse cx="360" cy="610" rx="90" ry="50"/>', '<ellipse cx="360" cy="616" rx="80" ry="40" fill="#2a5444"/><ellipse cx="360" cy="596" rx="70" ry="22" fill="#f4f8fb"/>')}`), {label:'Die Tannenlichtung'});
+    hotHandler = k => {
+      const f = F();
+      if (g.sel && k !== 'small2') return wrongItem();
+      if (k === 'fur') { if (!f.fur) { f.fur = true; save(); playSound('paper'); area2(); updateBar(); say('Ein kleines Büschel graubraunes <b>Rentierfell</b> hängt am Ast. Es weht in Richtung der großen Tanne.', 4600); } else say('Der Ast, an dem das Fell hing.'); return; }
+      if (k === 'bigtree') { say(f.fur ? 'Hinter der großen Tanne zeichnen sich frische Spuren im Schnee ab.' : 'Eine mächtige alte Tanne.', 3200); return; }
+      if (k === 'tracks') { if (!f.tracks) { f.tracks = true; save(); playSound('crunch'); area2(); updateBar(); say('<b>Frische Hufspuren!</b> Sie führen zu einer Gruppe von drei kleinen Tannen … dann verlieren sie sich. Vielleicht hilft es, genau hinzuhören.', 5200); } else say('Die Spuren führen zu den drei kleinen Tannen.'); return; }
+      if (k === 'listen') { if (!f.bell2) { f.bell2 = true; save(); bell(1760, Number(sfxVol.value) * (g.sfxMuted ? 0 : .06), 0, .8); g.later(() => bell(1568, Number(sfxVol.value) * (g.sfxMuted ? 0 : .05), 0, .8), 300); area2(); updateBar(); say('<i>Klingeling …</i> Ein leises <b>Glöckchenklingeln</b> – es kommt von <b>rechts</b>. Und dort rieselt Schnee von einer Tanne.', 5400); } else say('Das Klingeln kommt von rechts – bei der Tanne, deren Schnee rieselt.'); return; }
+      if (k === 'bush') { say('Nur ein verschneiter Busch. Ein Rotkehlchen hüpft davon.'); return; }
+      if (k.startsWith('small')) {
+        if (P().deer.sternchen) return say('Sternchen ist schon auf dem Heimweg.');
+        const i = Number(k.slice(5));
+        if (!f.bell2) { playSound('crunch'); say('Schnee rieselt herab – sonst nichts. Hier fehlt dir noch ein Hinweis.', 3200); return; }
+        if (i !== 2) { playSound('crunch'); say('Nichts. Nur ein paar Schneeflocken.', 2600); return; }
+        if (!f.starSeen) { f.starSeen = true; save(); playSound('secret'); area2(); say('Da ist es! Zwischen den Zweigen glitzern zwei dunkle Augen – <b>Sternchen</b>!', 4000); g.later(() => findDeer('sternchen'), 1500); return; }
+      }
+    };
+  }
+
+  // ---------- Gebiet 3: Waldhütte (Keks) ----------
+  function area3() {
+    const f = F();
+    if (g.sub === 'inside') return area3in();
+    g.subBack = null;
+    scene(forestBase(`
+      <!-- Hütte -->
+      <g><rect x="380" y="260" width="420" height="300" fill="#7a5232"/>${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M380 ${290 + i * 38} H800" stroke="rgba(40,24,12,.3)" stroke-width="3"/>`).join('')}
+        <path d="M350 270 L590 130 L830 270 Z" fill="#5a3424"/><path d="M356 266 L590 136 L824 266" stroke="#f4f8fc" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <rect x="660" y="170" width="40" height="70" fill="#5a4a42"/><path d="M670 160 q-8 -14 4 -24 q12 -10 2 -24" stroke="rgba(230,236,244,.6)" stroke-width="6" fill="none" class="rh-pulse"/>
+        <rect x="430" y="320" width="80" height="70" fill="#f2c870" opacity="${f.lockOpen ? .9 : .35}"/><path d="M470 320 v70 M430 355 h80" stroke="#5a3a22" stroke-width="5"/></g>
+      ${hot('door3', f.lockOpen ? 'Offene Hüttentür' : 'Verschlossene Hüttentür', '<rect x="560" y="360" width="120" height="200" rx="8"/>', `<rect x="570" y="370" width="100" height="190" rx="4" fill="${f.lockOpen ? '#2a1a10' : '#5a3a22'}"/>${f.lockOpen ? '<circle cx="620" cy="470" r="70" fill="url(#rhWarm)"/>' : '<rect x="634" y="456" width="18" height="22" rx="4" fill="#9aa0aa"/><path d="M637 456 v-6 a6 6 0 0 1 12 0 v6" stroke="#9aa0aa" stroke-width="3" fill="none"/>'}`)}
+      ${hot('sign3', 'Holztafel neben der Tür', '<rect x="690" y="330" width="110" height="100" rx="8"/>', `<rect x="700" y="344" width="90" height="70" rx="6" fill="#8a6a4a"/>${f.sign ? '<text x="745" y="388" text-anchor="middle" font-size="22" fill="#2a1a10">❄ 🌲 ★</text>' : '<path d="M700 350 Q745 330 790 352 L790 400 Q745 410 700 396 Z" fill="#f4f8fb"/>'}`)}
+      ${hot('wood', 'Holzstapel', '<rect x="140" y="470" width="220" height="140" rx="12"/>', `${[0, 1, 2].map(r => [0, 1, 2, 3].map(c => `<circle cx="${170 + c * 50 + (r % 2) * 25}" cy="${580 - r * 40}" r="22" fill="#9a6a42" stroke="#6a4a2a" stroke-width="3"/><circle cx="${170 + c * 50 + (r % 2) * 25}" cy="${580 - r * 40}" r="8" fill="#c9a07a"/>`).join('')).join('')}<path d="M150 490 Q250 456 350 492 L350 510 Q250 480 150 512 Z" fill="#f4f8fb"/>${f.wood && !P().found.includes('key') ? '<g transform="translate(330 600)"><circle r="6" fill="none" stroke="#a8763a" stroke-width="3"/><path d="M6 0 h14 M15 0 v5" stroke="#a8763a" stroke-width="3"/></g>' : ''}`)}
+      ${hot('fence', 'Zaun mit Beutel', '<rect x="860" y="450" width="260" height="160" rx="12"/>', `${[0, 1, 2, 3, 4].map(i => `<rect x="${880 + i * 50}" y="480" width="12" height="120" fill="#8a6a4a"/><path d="M${876 + i * 50} 480 h20" stroke="#f4f8fb" stroke-width="6" stroke-linecap="round"/>`).join('')}<path d="M870 520 H1110 M870 570 H1110" stroke="#8a6a4a" stroke-width="8"/>${P().found.includes('bag') ? '' : '<g transform="translate(1000 530)"><path d="M-14 0 Q-18 34 0 34 Q18 34 14 0 Z" fill="#d8c4a0"/><path d="M-14 0 Q0 -6 14 0" stroke="#8a6a3a" stroke-width="2.5" fill="none"/><path d="M-3 -6 L0 2 L4 -8" stroke="#6ab04a" stroke-width="3" fill="none"/></g>'}`)}`), {label:'Die alte Waldhütte'});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (k === 'sign3') { if (sel) return wrongItem(); if (!f.sign) { f.sign = true; note('sign3', true); save(); playSound('paper'); area3(); say('Du wischst den Schnee von der Tafel. Drei Zeichen sind eingebrannt: <b>❄ 🌲 ★</b>.', 4600); } else say('Die Holztafel zeigt: ❄ 🌲 ★'); return; }
+      if (k === 'wood') { if (sel) return wrongItem(); if (!f.wood) { f.wood = true; save(); playSound('crunch'); area3(); say('Du ziehst ein paar Scheite heraus – zwischen dem Holz glitzert etwas Metallisches!', 3600); } else if (!P().found.includes('key')) { give('key', '<b>Alter Schlüssel</b> gefunden – klein und rostig. Zu klein für die Tür.'); area3(); } else say('Ordentlich gestapeltes Brennholz.'); return; }
+      if (k === 'fence') { if (sel) return wrongItem(); if (!P().found.includes('bag')) { give('bag', '<b>Futterbeutel</b> aufgenommen – voller knackiger Möhren.'); area3(); } else say('Ein alter Holzzaun.'); return; }
+      if (k === 'door3') {
+        if (f.lockOpen) { playSound('door'); g.sub = 'inside'; area3in(); return; }
+        if (sel === 'key') return wrongItem('Der Schlüssel ist viel zu klein für dieses Schloss. Das Türschloss hat drei Symbolräder.');
+        if (sel) return wrongItem();
+        padlock();
+      }
+    };
+  }
+  function padlock() {
+    const f = F(); const vals = Array.isArray(f.pad) && f.pad.length === 3 ? f.pad.slice() : [3, 4, 1];
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+    const render = () => {
+      c.innerHTML = `<div class="rh-center-in"><h3>Das Symbolschloss</h3><p style="color:#d6e4f0;font-size:.92rem">Drei Räder mit eingebrannten Zeichen.</p>
+        <div class="rh-pad">${vals.map((v, i) => `<div class="rh-dial"><button type="button" data-d="${i}" data-s="-1" aria-label="Rad ${i + 1} zurück">▲</button><div class="v">${RH_PAD_SYMS[v]}</div><button type="button" data-d="${i}" data-s="1" aria-label="Rad ${i + 1} weiter">▼</button></div>`).join('')}</div>
+        <div style="display:flex;gap:.6rem;justify-content:center"><button type="button" class="rh-btn" data-try>Öffnen</button><button type="button" class="rh-btn soft" data-x>Zurück</button></div><p class="rh-desc" data-fb style="text-align:center"></p></div>`;
+      c.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.d); vals[i] = (vals[i] + Number(b.dataset.s) + RH_PAD_SYMS.length) % RH_PAD_SYMS.length; F().pad = vals.slice(); save(); playSound('tick'); render(); }));
+      c.querySelector('[data-x]').addEventListener('click', () => c.remove());
+      c.querySelector('[data-try]').addEventListener('click', () => {
+        if (vals.every((v, i) => RH_PAD_SYMS[v] === RH_PADLOCK[i])) { F().lockOpen = true; save(); playSound('unlock'); c.remove(); area3(); updateBar(); say('Klick! Das Schloss springt auf – die Tür der Hütte ist offen.', 3600); }
+        else { playSound('locked'); c.querySelector('[data-fb]').textContent = 'Das Schloss rührt sich nicht.'; }
+      });
+    };
+    render(); root.appendChild(c);
+  }
+  function area3in() {
+    const p = P(), f = F(), found = !!p.deer.keks;
+    g.subBack = () => { g.sub = null; playSound('door'); area3(); };
+    scene(`<rect width="1200" height="750" fill="#4a3424"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<rect x="0" y="${i * 60}" width="1200" height="58" fill="${i % 2 ? '#5a3e2a' : '#563a26'}"/>`).join('')}
+      <rect y="540" width="1200" height="210" fill="#6a4a30"/>${[0, 1, 2, 3, 4, 5].map(i => `<path d="M${i * 220} 540 L${i * 220 - 80} 750" stroke="rgba(30,18,8,.3)" stroke-width="3"/>`).join('')}
+      <rect x="80" y="120" width="180" height="150" rx="8" fill="#1c3550"/><path d="M170 120 v150 M80 195 h180" stroke="#4a3424" stroke-width="8"/><circle cx="170" cy="195" r="90" fill="url(#rhMoonG)" opacity=".5"/>
+      <g><rect x="280" y="420" width="140" height="120" fill="#3a2a22"/><path d="M300 420 Q350 360 400 420" fill="#5a4a42"/><circle cx="350" cy="480" r="80" fill="url(#rhWarm)"/><path d="M330 500 Q350 450 370 500 Q360 470 350 488 Q340 470 330 500 Z" fill="#f2a040" class="rh-pulse"/></g>
+      ${hot('chest', f.chest ? 'Geöffnete Truhe' : 'Kleine Truhe', '<rect x="500" y="440" width="200" height="130" rx="10"/>', `<rect x="520" y="480" width="160" height="80" rx="8" fill="#8a5a32" stroke="#5a3a20" stroke-width="4"/>${f.chest ? '<path d="M520 482 L540 420 L700 420 L680 482 Z" fill="#9a6a3a" stroke="#5a3a20" stroke-width="4"/><rect x="560" y="458" width="40" height="26" fill="#efe6d2"/><rect x="608" y="452" width="36" height="30" fill="#e8dcc0" transform="rotate(8 626 466)"/>' : '<path d="M520 482 Q600 446 680 482" fill="#9a6a3a" stroke="#5a3a20" stroke-width="4"/><rect x="592" y="490" width="16" height="20" rx="3" fill="#c9a04a"/>'}`)}
+      ${hot('shelf', f.shelf ? 'Verschobenes Regal' : 'Schweres Regal', `<rect x="${f.shelf ? 980 : 820}" y="150" width="220" height="400" rx="10"/>`, `${f.shelf ? '' : ''}<g transform="translate(${f.shelf ? 160 : 0} 0)" style="transition:transform 1s"><rect x="830" y="160" width="200" height="380" fill="#6a4a2a" stroke="#3a2614" stroke-width="5"/>${[0, 1, 2].map(r => `<rect x="836" y="${250 + r * 100}" width="188" height="8" fill="#3a2614"/>${[0, 1, 2, 3].map(c => `<rect x="${850 + c * 44}" y="${206 + r * 100}" width="28" height="42" rx="6" fill="${['#c9a06a', '#a8c4d8', '#d89a6a', '#e8d090'][(c + r) % 4]}" opacity=".85"/>`).join('')}`).join('')}</g>`)}
+      ${f.shelf ? hot('pantry', 'Futterkammer', '<rect x="820" y="230" width="160" height="310" rx="10"/>', `<rect x="830" y="240" width="140" height="300" rx="6" fill="#2a1a10"/><circle cx="900" cy="420" r="90" fill="url(#rhWarm)" opacity=".7"/>${found ? '' : rhDeer(890, 470, .62, {col:'#8a5e3a', cls:'rh-appear'})}${P().found.includes('ginger') ? '' : '<g transform="translate(940 520)"><path d="M0 10 C-14 0 -12 -12 -5 -12 C-2 -12 0 -9 0 -7 C0 -9 2 -12 5 -12 C12 -12 14 0 0 10 Z" fill="#b8722e"/></g>'}`) : ''}`, {label:'In der alten Waldhütte', bleed:['#4a3424', '#563a26', '#6a4a30', 540]});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (k === 'chest') {
+        if (f.chest) { say('In der Truhe lagen ein alter Grundriss und eine Nachricht – beides in deiner Hinweissammlung.'); return; }
+        if (sel === 'key') { consume('key'); f.chest = true; note('plan3', true); note('msg3', true); save(); playSound('unlock'); area3in(); updateBar(); say('Der kleine Schlüssel passt! In der Truhe liegen ein <b>alter Grundriss</b> und eine <b>Nachricht</b>: „Die Futterkammer liegt hinter dem großen Regal. Einfach beiseiteschieben!“', 6500); return; }
+        if (sel) return wrongItem('Das passt nicht ins Schloss der Truhe.');
+        playSound('locked'); say('Eine kleine, verschlossene Truhe mit winzigem Schlüsselloch.'); return;
+      }
+      if (k === 'shelf') {
+        if (sel) return wrongItem();
+        if (f.shelf) return say('Das Regal steht jetzt zur Seite geschoben.');
+        if (!f.chest) return say('Ein schweres Regal voller Einmachgläser. Warum sollte man es verschieben?', 3200);
+        f.shelf = true; save(); playSound('drawer'); area3in(); updateBar(); say('Mit aller Kraft schiebst du das Regal zur Seite – dahinter: die <b>Futterkammer</b>! Und darin … ein Rentier, das genüsslich kaut.', 5200); return;
+      }
+      if (k === 'pantry') {
+        if (!P().found.includes('ginger') && !sel) { give('ginger', 'In der Kammer liegt ein duftendes <b>Lebkuchenherz</b> – das nimmst du mit.'); area3in(); return; }
+        if (P().deer.keks) return say('Die Futterkammer ist leer – Keks ist auf dem Heimweg.');
+        if (sel === 'bag') { consume('bag'); playSound('crunch'); say('Keks hebt den Kopf, schnuppert am Futterbeutel … und trottet dir mit leuchtenden Augen hinterher.', 4000); g.later(() => findDeer('keks'), 800); return; }
+        if (sel === 'feed') return wrongItem('Keks schnaubt nur – Flechten hat es hier genug. Es möchte etwas Knackigeres.');
+        if (sel) return wrongItem('Keks dreht sich weg.');
+        say('<b>Keks</b> sitzt gemütlich in der Futterkammer und will nicht raus. Vielleicht mit etwas besonders Leckerem?', 4400);
+      }
+    };
+  }
+
+  // ---------- Gebiet 4: Gefrorener See (Komet) ----------
+  const LK = {x0:390, y0:170, w:84, h:62};
+  function area4() {
+    const p = P(), f = F(), found = !!p.deer.komet;
+    const pos = Array.isArray(f.lp) ? f.lp : [];  // aktueller Weg (Liste von [c,r] als c*10+r)
+    const cur = pos.length ? pos[pos.length - 1] : null;
+    let tiles = '';
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) {
+      const x = LK.x0 + c * LK.w, y = LK.y0 + r * LK.h, code = c * 10 + r, on = pos.includes(code), safe = f.lakeDone && on;
+      const adj = !f.lakeDone && !found && (cur === null ? r === 5 : (Math.abs(Math.floor(cur / 10) - c) + Math.abs(cur % 10 - r) === 1 && !pos.includes(code)));
+      const vis = `<rect x="${x + 3}" y="${y + 3}" width="${LK.w - 6}" height="${LK.h - 6}" rx="10" fill="${on ? 'rgba(232,192,96,.35)' : 'rgba(255,255,255,.28)'}"/><text x="${x + LK.w / 2}" y="${y + LK.h / 2 + 8}" text-anchor="middle" font-size="22" fill="${on ? '#8a6a20' : 'rgba(40,80,110,.55)'}">${RH_LAKE_SYM[RH_LAKE[r][c]]}</text>${g.crack === code ? `<g class="rh-crack"><path d="M${x + 14} ${y + 12} L${x + 40} ${y + 30} L${x + 30} ${y + 50} M${x + 40} ${y + 30} L${x + 70} ${y + 22}" stroke="#2a4a6a" stroke-width="3" fill="none"/><rect x="${x + 3}" y="${y + 3}" width="${LK.w - 6}" height="${LK.h - 6}" rx="10" fill="rgba(20,50,80,.45)"/></g>` : ''}`;
+      tiles += adj ? hot('l' + code, `Eisfeld ${RH_LAKE_SYM[RH_LAKE[r][c]]}`, `<rect x="${x}" y="${y}" width="${LK.w}" height="${LK.h}"/>`, vis) : `<g>${vis}</g>`;
+    }
+    const tok = cur === null ? [LK.x0 + 2.5 * LK.w, LK.y0 + 6 * LK.h + 34] : [LK.x0 + (Math.floor(cur / 10) + .5) * LK.w, LK.y0 + (cur % 10 + .5) * LK.h];
+    scene(`<rect width="1200" height="750" fill="url(#rhSky)"/>${stars(30, 140)}
+      <path d="M0 200 Q300 120 600 170 T1200 150 L1200 750 L0 750 Z" fill="#7a96ae" opacity=".5"/>
+      ${[60, 160, 1050, 1150].map((x, i) => rhFir(x, 220 + (i % 2) * 10, 150, '#2a5444')).join('')}
+      <path d="M0 150 L1200 150 L1200 750 L0 750 Z" fill="url(#rhSnowG)"/>
+      <path d="M300 140 Q600 110 900 140 Q960 300 900 590 Q600 620 300 590 Q240 300 300 140 Z" fill="url(#rhIce)"/>
+      <path d="M340 200 Q500 180 600 210 M640 300 Q760 280 860 320 M330 420 Q420 400 520 430" stroke="#fff" stroke-width="3" opacity=".5" fill="none"/>
+      ${tiles}
+      ${found ? '' : (f.lakeDone ? hot('komet', 'Komet', '<rect x="530" y="20" width="200" height="150" rx="16"/>', rhDeer(620, 130, .8, {col:'#7a5236', cls:'rh-appear'})) : rhDeer(620, 130, .8, {col:'#7a5236'}))}
+      ${f.lakeDone && !found ? '' : ''}
+      ${hot('stone', 'Stein mit Gravur am Ufer', '<rect x="120" y="560" width="190" height="140" rx="14"/>', `<path d="M140 680 Q130 600 200 580 Q280 576 296 640 Q300 690 240 694 Z" fill="#8a96a4"/><path d="M150 620 Q210 600 270 616" stroke="#fff" stroke-width="5" fill="none"/>${P().found.includes('crystal') ? '' : '<path d="M220 630 L230 642 L224 664 L212 664 L206 642 Z" fill="#dff0fb" stroke="#8ab4d4" stroke-width="2" class="rh-pulse"/>'}<text x="214" y="684" text-anchor="middle" font-size="13" fill="#2a3a4a">❄ ✦ ○</text>`)}
+      ${!f.lakeDone && pos.length ? hot('shore', 'Zurück zum Ufer', '<rect x="900" y="620" width="200" height="80" rx="14"/>', '<text x="1000" y="668" text-anchor="middle" font-size="16" fill="#2a4a6a">↩ zurück ans Ufer</text>') : ''}
+      <g transform="translate(${tok[0]} ${tok[1]})"><circle r="22" fill="url(#rhWarm)"/><circle r="9" fill="#e8c060" stroke="#fff" stroke-width="3" filter="url(#rhGlow)"/></g>
+      ${found ? rhDeer(1040, 680, .6, {col:'#7a5236', scarf:'#c0392b', flip:true}) : ''}`, {label:'Der gefrorene See', bleed:['#1c3550', 'url(#rhSky)', '#e2ebf3', 150]});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (k === 'stone') { if (sel) return wrongItem(); note('lake', true); if (!P().found.includes('crystal')) { give('crystal', 'In den Stein ist eine Gravur geritzt – daneben liegt ein klarer <b>Eiskristall</b>: <b>❄ → ✦ → ○ → ❄ …</b> „Der erste Schritt beginnt mit ❄.“'); area4(); } else say('Die Gravur: „Stabil trägt nur, wer dem Kristall folgt: ❄ → ✦ → ○ → ❄ … Der erste Schritt beginnt mit ❄.“', 5600); return; }
+      if (k === 'shore') { f.lp = []; save(); playSound('crunch'); area4(); return; }
+      if (k === 'komet') {
+        if (sel === 'feed') { playSound('crunch'); say('Komet schnuppert an den Flechten … und folgt dir übers sichere Eis zurück!', 3600); select(null); g.later(() => findDeer('komet'), 700); return; }
+        if (sel) return wrongItem('Komet schaut dich nur fragend an.');
+        return say('<b>Komet</b> steht am anderen Ufer. Er ist stark, aber vorsichtig – vielleicht mit seinem Lieblingsfutter?', 4200);
+      }
+      if (k.startsWith('l')) {
+        if (sel) return wrongItem();
+        const code = Number(k.slice(1)), c = Math.floor(code / 10), r = code % 10;
+        const pos = Array.isArray(f.lp) ? f.lp.slice() : [];
+        const need = pos.length % 3;
+        if (RH_LAKE[r][c] === need) {
+          pos.push(code); f.lp = pos; playSound('crunch');
+          if (r === 0) { f.lakeDone = true; save(); playSound('secret'); area4(); updateBar(); say('Geschafft! Du stehst sicher am anderen Ufer – direkt vor <b>Komet</b>.', 4200); return; }
+          save(); area4();
+        } else {
+          g.crack = code; playSound('iceCrack'); area4(); say('<b>Knack!</b> Das Eis gibt nach – schnell zurück ans Ufer! <i>(Folge dem Muster des Kristalls.)</i>', 4200);
+          g.busy = true;
+          g.later(() => { g.crack = null; g.busy = false; F().lp = []; save(); area4(); }, 1100);
+        }
+      }
+    };
+  }
+
+  // ---------- Gebiet 5: Felsenhöhle (Wirbelwind) ----------
+  function caveBase() { return `<rect width="1200" height="750" fill="url(#rhCave)"/><path d="M0 0 H1200 V120 Q900 170 600 130 Q300 170 0 120 Z" fill="#1a2028"/>${[80, 260, 460, 700, 920, 1100].map((x, i) => `<path d="M${x - 14} 110 L${x} ${170 + (i % 3) * 30} L${x + 14} 110 Z" fill="#c8dceb" opacity=".7"/>`).join('')}<path d="M0 620 Q600 580 1200 620 V750 H0 Z" fill="#3a4452"/><path d="M0 630 Q600 600 1200 630" stroke="#e8eef4" stroke-width="10" opacity=".35" fill="none"/>`; }
+  function sound(x, y, text, strong) { return `<g transform="translate(${x} ${y})" aria-hidden="true">${[0, 1, 2].map(i => `<circle r="26" fill="none" stroke="${strong ? '#e8c060' : '#8ab4d4'}" stroke-width="2.4" class="rh-wave" style="animation-delay:-${i * .66}s"/>`).join('')}<text y="58" text-anchor="middle" font-size="16" fill="#e6eef5" font-style="italic">${text}</text></g>`; }
+  function area5() {
+    const p = P(), f = F(), found = !!p.deer.wirbelwind;
+    const sub = g.sub || 'hub';
+    g.subBack = sub === 'hub' ? null : () => { playSound('door'); g.sub = sub === 'deep' ? 'mid' : 'hub'; area5(); };
+    if (sub === 'hub') {
+      scene(caveBase() + `
+        ${[['left', 240, 'Linker Gang'], ['mid', 600, 'Mittlerer Gang'], ['right', 960, 'Rechter Gang']].map(([k, x, n]) => hot('go_' + k, n, `<rect x="${x - 130}" y="230" width="260" height="380" rx="20"/>`, `<path d="M${x - 110} 610 Q${x - 110} 260 ${x} 250 Q${x + 110} 260 ${x + 110} 610 Z" fill="#0c1016"/><path d="M${x - 110} 610 Q${x - 110} 260 ${x} 250 Q${x + 110} 260 ${x + 110} 610" stroke="#4a5462" stroke-width="10" fill="none"/>`)).join('')}
+        ${sound(240, 300, '… tropf … tropf …', false)}${sound(600, 300, 'leises Schnauben?', true)}${sound(960, 300, 'Wind heult: huuuu …', false)}
+        <text x="600" y="700" text-anchor="middle" font-size="18" fill="#a8bccc" font-style="italic">Drei Gänge führen tiefer in den Berg. Was hörst du?</text>`, {label:'In der Felsenhöhle', bleed:['#1a2028', 'url(#rhCave)', '#3a4452', 620]});
+    } else if (sub === 'left') {
+      scene(caveBase() + `${[300, 500, 700, 900].map((x, i) => `<path d="M${x - 10} 120 L${x} ${300 + (i % 2) * 80} L${x + 10} 120 Z" fill="#cfe2ee" opacity=".8"/><circle cx="${x}" cy="${420 + (i % 2) * 80}" r="4" fill="#cfe2ee"><animate attributeName="cy" values="${310 + (i % 2) * 80};600" dur="${1.4 + i * .3}s" repeatCount="indefinite"/></circle>`).join('')}
+        ${sound(600, 260, '… tropf … tropf …', false)}
+        <ellipse cx="600" cy="640" rx="200" ry="26" fill="#5a7a92" opacity=".6"/>
+        ${P().found.includes('bell') ? '' : hot('bell5', 'Etwas Glänzendes am Boden', '<circle cx="840" cy="600" r="60"/>', '<g transform="translate(840 600)"><circle r="30" fill="url(#rhWarm)"/><path d="M0 -14 Q-9 -12 -9 -2 Q-9 4 -13 6 H13 Q9 4 9 -2 Q9 -12 0 -14 Z" fill="#c8ccd4" stroke="#8a909a"/><path d="M-16 -18 Q0 -30 18 -16" stroke="#6a4a30" stroke-width="3" fill="none"/></g>')}
+        ${hot('back', 'Zurück zur Gabelung', '<rect x="40" y="640" width="220" height="80" rx="14"/>', '<text x="150" y="690" text-anchor="middle" font-size="16" fill="#a8bccc">↩ zurück</text>')}
+        <text x="600" y="210" text-anchor="middle" font-size="17" fill="#a8bccc" font-style="italic">Eine Tropfsteinkammer – nur Wassertropfen. Hier endet der Gang.</text>`, {label:'Tropfsteinkammer', bleed:['#1a2028', 'url(#rhCave)', '#3a4452', 620]});
+    } else if (sub === 'right') {
+      scene(caveBase() + `<path d="M200 640 Q600 420 1000 640" fill="#e8eef4" opacity=".85"/>${sound(600, 300, 'Wind heult: huuuu …', false)}
+        ${hot('back', 'Zurück zur Gabelung', '<rect x="40" y="640" width="220" height="80" rx="14"/>', '<text x="150" y="690" text-anchor="middle" font-size="16" fill="#a8bccc">↩ zurück</text>')}
+        <text x="600" y="210" text-anchor="middle" font-size="17" fill="#a8bccc" font-style="italic">Eine Schneewehe versperrt den Gang. Durch einen Spalt pfeift der Wind – sonst nichts.</text>`, {label:'Windiger Gang', bleed:['#1a2028', 'url(#rhCave)', '#3a4452', 620]});
+    } else if (sub === 'mid') {
+      scene(caveBase() + `
+        ${hot('go_a', 'Oberer Durchgang', '<rect x="220" y="200" width="300" height="360" rx="20"/>', '<path d="M240 560 Q240 230 370 220 Q500 230 500 560 Z" fill="#0c1016"/>' + sound(370, 300, 'Schnauben … Schritte im Schnee', true))}
+        ${hot('go_b', 'Unterer Durchgang', '<rect x="680" y="300" width="300" height="300" rx="20"/>', '<path d="M700 600 Q700 330 830 320 Q960 330 960 600 Z" fill="#0c1016"/>' + sound(830, 400, 'rieselnder Schnee', false))}
+        ${hot('back', 'Zurück zur Gabelung', '<rect x="40" y="640" width="220" height="80" rx="14"/>', '<text x="150" y="690" text-anchor="middle" font-size="16" fill="#a8bccc">↩ zurück</text>')}
+        <text x="600" y="170" text-anchor="middle" font-size="17" fill="#a8bccc" font-style="italic">Der Gang teilt sich noch einmal.</text>`, {label:'Höhlenkreuzung', bleed:['#1a2028', 'url(#rhCave)', '#3a4452', 620]});
+    } else if (sub === 'deep') {
+      scene(caveBase() + `<circle cx="600" cy="420" r="260" fill="url(#rhMoonG)" opacity=".35"/>
+        ${hot('niche', 'Dunkle Nische', '<rect x="640" y="300" width="330" height="320" rx="20"/>', `<path d="M660 620 Q660 330 805 320 Q950 330 950 620 Z" fill="#06090d"/>${found ? '' : (f.hookBell ? rhDeer(805, 580, .75, {col:'#6e4a30', cls:'rh-appear', flip:true}) : '<circle cx="770" cy="520" r="3" fill="#e8eef4" opacity=".8"/><circle cx="790" cy="520" r="3" fill="#e8eef4" opacity=".8"/>')}${found ? '' : sound(805, 380, 'Schnauben …', true)}`)}
+        ${hot('hook', f.hookBell ? 'Haken mit Glöckchen' : 'Eiserner Haken im Fels', '<rect x="400" y="260" width="180" height="200" rx="16"/>', `<path d="M490 280 V340 Q490 370 466 370 Q446 370 446 350" stroke="#9aa0aa" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="490" cy="280" r="9" fill="#6a7078"/>${f.hookBell ? '<g transform="translate(450 382)"><path d="M0 -14 Q-10 -12 -10 0 Q-10 6 -14 8 H14 Q10 6 10 0 Q10 -12 0 -14 Z" fill="#c8ccd4" stroke="#8a909a" stroke-width="1.5"/><circle cy="10" r="3" fill="#8a909a"/></g>' : ''}`)}
+        ${hot('back', 'Zurück', '<rect x="40" y="640" width="220" height="80" rx="14"/>', '<text x="150" y="690" text-anchor="middle" font-size="16" fill="#a8bccc">↩ zurück</text>')}
+        <text x="600" y="190" text-anchor="middle" font-size="17" fill="#a8bccc" font-style="italic">Die hinterste Kammer. Aus der dunklen Nische kommt ein leises Schnauben.</text>
+        ${found ? rhDeer(980, 690, .55, {col:'#6e4a30', scarf:'#c0392b', flip:true}) : ''}`, {label:'Hinterste Kammer', bleed:['#1a2028', 'url(#rhCave)', '#3a4452', 620]});
+    }
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (k === 'back') { g.subBack(); return; }
+      if (k.startsWith('go_')) {
+        if (sel) return wrongItem();
+        const t = k.slice(3); playSound('crunch');
+        if (t === 'a') { g.sub = 'deep'; area5(); return; }
+        if (t === 'b') { say('Du folgst dem Rieseln … und stehst vor einer Schneewand. Sackgasse – zurück zur Kreuzung.', 4200); playSound('starWrong'); return; }
+        g.sub = t; area5(); return;
+      }
+      if (k === 'bell5') { give('bell', 'Ein kleines silbernes <b>Rentierglöckchen</b> mit abgerissenem Lederband! Es muss einem Rentier gehören.'); area5(); updateBar(); return; }
+      if (k === 'hook') {
+        if (f.hookBell) return say('Das Glöckchen hängt am Haken und klingelt leise im Luftzug.');
+        if (sel === 'bell') {
+          consume('bell'); f.hookBell = true; save(); area5(); updateBar();
+          [1568, 1760, 1568, 2093].forEach((fr, i) => g.later(() => bell(fr, Number(sfxVol.value) * (g.sfxMuted ? 0 : .07), 0, 1), i * 220));
+          say('<i>Kling … kling …</i> Der Luftzug lässt das Glöckchen hell erklingen – in der Nische regt sich etwas!', 4200);
+          g.later(() => say('Vorsichtig tritt <b>Wirbelwind</b> aus der Dunkelheit – er kennt den Klang seines Glöckchens!', 4200), 1800);
+          g.later(() => findDeer('wirbelwind'), 3000);
+          return;
+        }
+        if (sel) return wrongItem('Am Haken hängt man besser etwas, das klingt.');
+        return say('Ein eiserner Haken im Fels, genau im Luftzug. Hier hing wohl einmal etwas.', 3600);
+      }
+      if (k === 'niche') {
+        if (P().deer.wirbelwind) return say('Die Nische ist leer.');
+        if (sel === 'feed') return wrongItem('Aus der Dunkelheit kommt nur ein scheues Schnauben – Wirbelwind traut sich nicht heraus.');
+        if (sel) return wrongItem();
+        return say('Zwei Augen blitzen in der Dunkelheit. <b>Wirbelwind</b> ist zu scheu, um herauszukommen. Vielleicht hilft ein vertrauter Klang?', 4800);
+      }
+    };
+  }
+
+  // ---------- Gebiet 6: Weihnachtswald (Glöckchen) ----------
+  function area6() {
+    const p = P(), f = F(), found = !!p.deer.gloeckchen, nn = id => p.notes.includes(id);
+    scene(`<rect width="1200" height="750" fill="url(#rhDusk)"/>${stars(70, 300)}
+      <path d="M0 300 Q300 230 600 280 T1200 260 L1200 750 L0 750 Z" fill="#4a5e7a" opacity=".55"/>
+      ${hills('url(#rhSnowG)', 420, 22, 10)}
+      <!-- Sternentanne -->
+      ${hot('startree', 'Große Sternentanne', '<rect x="60" y="60" width="300" height="460" rx="20"/>', `${rhFir(210, 520, 440, '#1c4636')}${[[160, 300, '#e8c060'], [250, 260, '#d8323a'], [200, 390, '#7ab8e8'], [270, 420, '#e8c060'], [140, 450, '#d8323a']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="6" fill="${c}" filter="url(#rhGlow)"/>`).join('')}<path d="M210 70 l9 18 20 2 -15 13 4 20 -18 -10 -18 10 4 -20 -15 -13 20 -2 Z" fill="#e8c060" filter="url(#rhGlow)"/>${nn('c1') ? '' : '<g transform="translate(290 360)"><path d="M0 -10 Q-7 -9 -7 0 Q-7 4 -10 6 H10 Q7 4 7 0 Q7 -9 0 -10 Z" fill="#e8c060" class="rh-pulse"/></g>'}`)}
+      <!-- Geschenkelager -->
+      ${hot('gifts', 'Geschenkelager', '<rect x="380" y="430" width="200" height="140" rx="12"/>', `${[[400, 500, 70, '#c0392b'], [470, 470, 80, '#2f6a4a'], [440, 520, 60, '#2a5a8a'], [520, 510, 50, '#e8c060']].map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${w * .8}" fill="${c}"/><rect x="${x + w / 2 - 4}" y="${y}" width="8" height="${w * .8}" fill="#f4ece0"/>`).join('')}`)}
+      <!-- Weg mit Krümeln -->
+      ${hot('path', 'Weg zur Hütte', '<rect x="560" y="560" width="300" height="120" rx="16"/>', `<path d="M560 640 Q700 600 860 620" stroke="#e2d6c4" stroke-width="40" fill="none" stroke-linecap="round" opacity=".7"/>${nn('c4') ? '' : [0, 1, 2, 3, 4, 5].map(i => `<circle cx="${600 + i * 44}" cy="${630 - i * 4 + (i % 2) * 6}" r="3.5" fill="#b8722e"/>`).join('')}`)}
+      <!-- Dornenbusch -->
+      ${hot('thorn', 'Dornenbusch', '<ellipse cx="640" cy="500" rx="90" ry="60"/>', `<ellipse cx="640" cy="510" rx="80" ry="40" fill="#2a4a3a"/><path d="M570 500 l-10 -10 M600 480 l-6 -12 M690 486 l8 -12 M710 504 l12 -6" stroke="#2a4a3a" stroke-width="4"/>${nn('c2') ? '' : '<path d="M600 494 Q630 470 660 496 Q680 510 700 490" stroke="#d8323a" stroke-width="6" fill="none" stroke-linecap="round" class="rh-pulse"/>'}`)}
+      <!-- Lebkuchenhütte -->
+      <g><rect x="860" y="360" width="240" height="200" fill="#b8722e"/><path d="M836 370 L980 250 L1124 370 Z" fill="#8a4a22"/><path d="M842 366 Q870 380 898 366 Q926 380 954 366 Q982 380 1010 366 Q1038 380 1066 366 Q1094 380 1118 366" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>
+        <rect x="900" y="410" width="50" height="50" fill="#f2c870"/><circle cx="925" cy="435" r="70" fill="url(#rhWarm)"/><path d="M960 560 V470 Q985 446 1010 470 V560 Z" fill="#6a3a1a"/>
+        ${[[880, 400, '#d8323a'], [1060, 420, '#2f9a4a'], [1080, 500, '#e8c060']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`).join('')}</g>
+      ${f.where6 ? hot('behind', found ? 'Hinter der Hütte' : 'Hinter der Lebkuchenhütte', '<rect x="1080" y="400" width="120" height="200" rx="14"/>', found ? '' : rhDeer(1130, 560, .62, {col:'#9a6a44', cls:'rh-appear', flip:true})) : ''}
+      <!-- Zaun -->
+      ${hot('fence6', 'Zaun an der Hütte', '<rect x="760" y="440" width="120" height="140" rx="10"/>', `${[0, 1, 2].map(i => `<rect x="${774 + i * 34}" y="470" width="10" height="100" fill="#8a6a4a"/>`).join('')}<path d="M766 500 H874 M766 540 H874" stroke="#8a6a4a" stroke-width="7"/>${nn('c3') ? '' : '<path d="M826 496 q6 10 0 16 q8 -4 10 -12 Z" fill="#a08060" class="rh-pulse"/>'}`)}
+      <!-- Schild -->
+      ${hot('sign6', 'Schild mit Nachricht', '<rect x="400" y="290" width="140" height="130" rx="12"/>', `<rect x="464" y="350" width="10" height="70" fill="#6a4a32"/><rect x="410" y="296" width="120" height="66" rx="8" fill="#8a6a4a"/><rect x="420" y="306" width="100" height="46" rx="5" fill="#efe6d2"/>${nn('c5') ? '' : '<circle cx="512" cy="312" r="6" fill="#d8323a" class="rh-pulse"/>'}<path d="M430 318 h70 M430 330 h60 M430 342 h66" stroke="#b8a07a" stroke-width="2"/>`)}
+      ${found ? rhDeer(1020, 680, .6, {col:'#9a6a44', scarf:'#c0392b', flip:true, bell:true}) : ''}`, {label:'Der Weihnachtswald', bleed:['#16263e', 'url(#rhDusk)', '#e2ebf3', 430]});
+    hotHandler = k => {
+      const f = F(), sel = g.sel, p = P();
+      const clue = (id, item, text) => {
+        if (sel) return wrongItem();
+        if (p.notes.includes(id)) return say(RH_NOTES[id].text, 3800);
+        note(id, true); if (item) give(item, text); else { playSound('paper'); say(text); }
+        area6(); updateBar();
+        const n = ['c1', 'c2', 'c3', 'c4', 'c5'].filter(c => P().notes.includes(c)).length;
+        if (n === 5) g.later(() => say('Du hast alle fünf Hinweise! Öffne die <b>Hinweissammlung</b> im Inventar und verbinde sie.', 5000), 4400);
+      };
+      if (k === 'startree') return clue('c1', 'goldbell', 'An einem Zweig der Sternentanne hängt ein <b>goldenes Glöckchen</b> mit einem eingravierten „G“. (Hinweis gespeichert)');
+      if (k === 'thorn') return clue('c2', 'ribbon', 'Im Dornenbusch hat sich ein <b>rotes Geschenkband</b> verheddert – braune Haare kleben daran. (Hinweis gespeichert)');
+      if (k === 'fence6') return clue('c3', null, '<b>Rentierhaare</b> am Zaun – ganz frisch! (Hinweis gespeichert)');
+      if (k === 'path') return clue('c4', null, '<b>Lebkuchenkrümel</b> auf dem Weg – sie führen vom Geschenkelager zur Hütte. (Hinweis gespeichert)');
+      if (k === 'sign6') return clue('c5', null, 'Eine <b>Nachricht des Weihnachtsmanns</b>: „Glöckchen trägt ein goldenes Glöckchen und ein rotes Band. Wenn es müde ist, versteckt es sich dort, wo es warm ist und nach Lebkuchen duftet.“');
+      if (k === 'gifts') { if (sel) return wrongItem(); return say('Ein Stapel Geschenke. Ein paar Lebkuchenkrümel liegen davor – jemand hat hier genascht.', 3800); }
+      if (k === 'behind') {
+        if (P().deer.gloeckchen) return say('Glöckchen ist auf dem Heimweg.');
+        if (sel === 'ginger') { consume('ginger'); playSound('crunch'); say('Glöckchen hebt verschlafen den Kopf … schnuppert … und knabbert glücklich am Lebkuchenherz!', 4200); g.later(() => findDeer('gloeckchen'), 900); return; }
+        if (sel === 'feed' || sel === 'bag') return wrongItem('Glöckchen schnuppert kurz und dreht sich verschlafen weg. Es möchte etwas, das nach Lebkuchen duftet …');
+        if (sel) return wrongItem('Glöckchen blinzelt nur müde.');
+        return say('Da schläft <b>Glöckchen</b> – warm an die Lebkuchenhütte gekuschelt. Mit welchem Futter lockst du es?', 4400);
+      }
+    };
+  }
+  function conclude() {
+    const opts = [['tree', 'Unter der Sternentanne'], ['gifts', 'Im Geschenkelager'], ['hut', 'Hinter der Lebkuchenhütte, wo es warm ist'], ['brook', 'Am zugefrorenen Bach']];
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+    c.innerHTML = `<div class="rh-center-in"><h3>Wo ist Glöckchen?</h3><p style="color:#d6e4f0;font-size:.92rem">Was folgt aus deinen Hinweisen?</p><div style="display:flex;flex-direction:column;gap:.5rem;margin-top:.8rem">${opts.map(([k, t]) => `<button type="button" class="rh-btn soft" data-w="${k}">${t}</button>`).join('')}</div><p class="rh-desc" data-fb style="text-align:center"></p><button type="button" class="rh-btn soft" data-x style="margin-top:.4rem">Zurück</button></div>`;
+    root.appendChild(c);
+    c.querySelector('[data-x]').addEventListener('click', () => c.remove());
+    c.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
+      const w = b.dataset.w, fb = c.querySelector('[data-fb]');
+      if (w === 'hut') {
+        const p = P();
+        if (!p.notes.includes('d2') || !p.notes.includes('d3')) { playSound('wrong'); fb.textContent = 'Eine gute Vermutung – aber deine Schlüsse belegen sie noch nicht ganz. Verbinde noch andere Hinweise.'; return; }
+        F().where6 = true; save(); playSound('correct'); c.remove(); if (P().loc === 'a6') area6(); updateBar();
+        say('Natürlich – dort ist es warm und duftet nach Lebkuchen! Hinter der Hütte bewegt sich etwas …', 4400);
+      } else { playSound('wrong'); fb.textContent = {tree:'Dort war Glöckchen – aber es ist weitergezogen.', gifts:'Am Geschenkelager hat Glöckchen nur kurz genascht.', brook:'Zum Bach führt keiner deiner Hinweise.'}[w]; }
+    }));
+  }
+
+  // =================== Finale: Nordpol ===================
+  function showPole() {
+    const p = P(); if (p.unlocked < 7) return;
+    p.loc = 'pole'; save(); updateBar(); g.sub = null; select(null);
+    layer.querySelectorAll('.rh-center,.rh-story,.rh-tokens').forEach(e => e.remove());
+    const slotPos = {f1:[300, 400], f2:[300, 520], m1:[480, 400], m2:[480, 520], b1:[660, 400], b2:[660, 520]};
+    g.slotPos = slotPos;
+    const rowName = {front:'vorne', mid:'Mitte', back:'hinten'};
+    const draw = () => {
+      const pp = P();
+      let slots = '';
+      RH_SLOTS.forEach(s => { const [x, y] = slotPos[s.id], d = pp.slots[s.id], r = d && RH_DEER.find(z => z.id === d);
+        slots += `<g data-slot="${s.id}" class="${pp.finished ? '' : 'rh-hot'}" ${pp.finished ? '' : `tabindex="0" role="button" data-hot="slot_${s.id}"`} aria-label="Platz ${rowName[s.row]}${r ? ': ' + r.name : ''}">
+          <ellipse cx="${x}" cy="${y + 40}" rx="64" ry="12" fill="${r ? 'rgba(30,50,70,.12)' : 'rgba(255,255,255,.5)'}"/>
+          ${r ? rhDeer(x, y, .72, {col:r.col, flip:true, bell:pp.f.harness, red:false}) + `<text x="${x}" y="${y + 56}" text-anchor="middle" font-size="15" fill="#1e3a4e" font-family="Playfair Display, serif">${r.name}</text>` : `<text x="${x}" y="${y + 45}" text-anchor="middle" font-size="13" fill="#6a8aa4">frei</text>`}
+          <rect x="${x - 85}" y="${y - 70}" width="170" height="125" fill="transparent"/></g>`; });
+      scene(`<rect width="1200" height="750" fill="url(#rhDusk)"/>${stars(70, 330)}<circle cx="1040" cy="100" r="36" fill="#fdf8e8"/><circle cx="1040" cy="100" r="110" fill="url(#rhMoonG)"/>
+        ${hills('url(#rhSnowG)', 400, 20, 30)}
+        ${[50, 140, 1120].map((x, i) => rhFir(x, 430 + i * 6, 200, '#1f4a3a')).join('')}
+        <g id="rhSleighG">${rhSleigh(960, 450, 1, pp.f.harness)}${pp.finished ? '' : rhSanta(1060, 350, .9)}</g>
+        <g id="rhHarness" opacity="${pp.f.harness ? 1 : 0}"><path d="M830 450 L280 412 M830 470 L280 532" stroke="#7a2a1a" stroke-width="4" fill="none"/>${[300, 480, 660].map(x => `<circle cx="${x}" cy="${412 + (x - 300) * .07}" r="5" fill="#e8c060"/><circle cx="${x}" cy="${532 - (x - 300) * .1}" r="5" fill="#e8c060"/>`).join('')}</g>
+        <text x="480" y="252" text-anchor="middle" font-size="19" fill="#f2e2b8" font-family="Playfair Display, serif" font-style="italic">„Vorne die Jungen und Flinken, in der Mitte die Kräftigsten, hinten die Gemütlichen.“</text>
+        ${['vorne', 'Mitte', 'hinten'].map((t, i) => `<text x="${300 + i * 180}" y="306" text-anchor="middle" font-size="14" fill="#c9d6e2" letter-spacing="2">${t.toUpperCase()}</text>`).join('')}
+        ${slots}`, {label:'Am Nordpol – der Schlitten', vb:'0 170 1200 580', bleed:['#16263e', 'url(#rhDusk)', '#e2ebf3', 410]});
+      hotHandler = k => {
+        if (!k.startsWith('slot_')) return;
+        const sid = k.slice(5), pp = P();
+        if (pp.finished || pp.f.harness) return;
+        if (g.pickDeer) { place(g.pickDeer, sid); return; }
+        if (pp.slots[sid]) { delete pp.slots[sid]; save(); playSound('tick'); draw(); tokens(); }
+        else say('Wähle unten zuerst ein Rentier aus – oder ziehe es auf einen Platz.', 3000);
+      };
+      tokens();
+    };
+    const tokens = () => {
+      root.querySelectorAll('.rh-tokens').forEach(e => e.remove()); root.classList.remove('rh-hastokens');
+      const pp = P(); if (pp.finished || pp.f.harness) return;
+      root.classList.add('rh-hastokens');
+      const placed = Object.values(pp.slots);
+      const t = document.createElement('div'); t.className = 'rh-tokens';
+      t.innerHTML = RH_DEER.map(r => `<button type="button" class="rh-token ${placed.includes(r.id) ? 'placed' : ''} ${g.pickDeer === r.id ? 'pick' : ''}" data-d="${r.id}"><svg viewBox="-70 -100 150 170" width="54" height="56" aria-hidden="true">${rhDeer(0, 0, 1, {col:r.col})}</svg><span>${r.name}</span><small>${r.trait}</small></button>`).join('') +
+        (placed.length === 6 ? '<div style="flex-basis:100%;display:flex;justify-content:center;margin-top:.3rem"><button type="button" class="rh-btn" id="rhHarnessBtn">Anspannen 🛷</button></div>' : '');
+      root.appendChild(t);
+      t.querySelectorAll('[data-d]').forEach(b => {
+        b.addEventListener('click', () => { if (g.dragMoved) return; const id = b.dataset.d; if (Object.values(P().slots).includes(id)) { const sid = Object.keys(P().slots).find(s => P().slots[s] === id); delete P().slots[sid]; save(); draw(); } g.pickDeer = g.pickDeer === id ? null : id; playSound('click'); tokens(); if (g.pickDeer) say(`<b>${RH_DEER.find(r => r.id === id).name}</b> ausgewählt – tippe auf einen Platz vor dem Schlitten.`, 3000); });
+        b.addEventListener('pointerdown', e => {
+          const id = b.dataset.d; g.dragMoved = false;
+          const sx = e.clientX, sy = e.clientY; let fl = null;
+          const mv = ev => {
+            if (!fl && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+            if (!fl) { g.dragMoved = true; fl = document.createElement('div'); fl.className = 'rh-float'; fl.innerHTML = `<svg viewBox="-70 -100 150 170" width="80" height="84">${rhDeer(0, 0, 1, {col:RH_DEER.find(r => r.id === id).col})}</svg>`; document.body.appendChild(fl); }
+            fl.style.left = ev.clientX + 'px'; fl.style.top = ev.clientY + 'px';
+          };
+          const up = ev => {
+            window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+            if (!fl) return; fl.remove();
+            const svg = stage.querySelector('svg'), m = svg.getScreenCTM(); const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; const q = pt.matrixTransform(m.inverse());
+            const sid = Object.keys(g.slotPos).find(s => Math.abs(g.slotPos[s][0] - q.x) < 88 && Math.abs(g.slotPos[s][1] - q.y) < 60);
+            if (sid) place(id, sid);
+            setTimeout(() => { g.dragMoved = false; }, 50);
+          };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+        });
+      });
+      const hb = t.querySelector('#rhHarnessBtn'); if (hb) hb.addEventListener('click', harness);
+    };
+    const place = (id, sid) => {
+      const pp = P(), r = RH_DEER.find(x => x.id === id), slot = RH_SLOTS.find(s => s.id === sid);
+      g.pickDeer = null;
+      if (r.row !== slot.row) { playSound('starWrong'); say(`${r.name} ist ${r.trait} – passt das zu diesem Platz? Denk an die Regel des Weihnachtsmanns.`, 4200); tokens(); return; }
+      Object.keys(pp.slots).forEach(s => { if (pp.slots[s] === id) delete pp.slots[s]; });
+      pp.slots[sid] = id; save(); playSound('placePiece'); draw();
+    };
+    const harness = () => {
+      const pp = P();
+      if (RH_SLOTS.some(s => !pp.slots[s.id])) return;
+      pp.f.harness = true; save();
+      root.querySelectorAll('.rh-tokens').forEach(e => e.remove()); root.classList.remove('rh-hastokens');
+      finale();
+    };
+    draw();
+    if (!p.finished) g.later(() => say('Die sechs Rentiere warten vor dem Schlitten. Tippe ein Rentier an (oder ziehe es) und dann einen Platz.', 4600), 500);
+    else g.later(() => showEnd(true), 400);
+  }
+  function finale() {
+    // 1 Rentiere ziehen zum Schlitten · 2 Geschirre · 3 Glöckchen · 4 Lichter · 5 Weihnachtsmann steigt ein · 6 Abheben · 7 Flug über den Wald
+    const svg = stage.querySelector('svg'); g.busy = true; g.festive = performance.now() + 14000;
+    const herd = svg.querySelectorAll('[data-slot]'), harnessG = svg.querySelector('#rhHarness'), sleighG = svg.querySelector('#rhSleighG');
+    const group = document.createElementNS('http://www.w3.org/2000/svg', 'g'); group.id = 'rhTeam';
+    herd.forEach(h => group.appendChild(h)); sleighG.parentNode.insertBefore(group, sleighG);
+    group.appendChild(harnessG);
+    const all = document.createElementNS('http://www.w3.org/2000/svg', 'g'); sleighG.parentNode.insertBefore(all, sleighG); all.appendChild(group); all.appendChild(sleighG);
+    const santa = sleighG.lastElementChild;
+    const lights = () => sleighG.querySelectorAll('circle[r="5"]').forEach(c => { c.setAttribute('fill', '#fff3b0'); c.setAttribute('filter', 'url(#rhGlow)'); });
+    let done = false, lastBell = 0;
+    const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'rh-btn soft rh-skip'; skip.textContent = 'Überspringen ⏭'; root.appendChild(skip);
+    const T = 13000, t0 = performance.now();
+    const end = () => { if (done) return; done = true; skip.remove(); cancelAnimationFrame(g.raf); g.busy = false;
+      const pp = P(); pp.finished = true; save(); updateBar();
+      if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Rentierherde gefunden');
+      playSound('finale'); g.later(() => showEnd(false), 600); };
+    skip.addEventListener('click', end);
+    playSound('magic');
+    const step = now => {
+      if (!g.alive || done) return;
+      const t = (now - t0) / T;
+      // 1: zum Schlitten aufrücken
+      const a1 = Math.min(1, t / .14); group.setAttribute('transform', `translate(${a1 * 100} 0)`);
+      // 2: Geschirre
+      harnessG.setAttribute('opacity', Math.min(1, Math.max(0, (t - .12) / .08)).toFixed(2));
+      // 3: Glöckchen
+      if (t > .22 && t < .5 && now - lastBell > 260) { lastBell = now; bell([1568, 1760, 2093, 1976][Math.floor(Math.random() * 4)], Number(sfxVol.value) * (g.sfxMuted ? 0 : .05), 0, .7); }
+      // 4: Lichter
+      if (t > .3) lights();
+      // 5: Weihnachtsmann steigt ein
+      if (santa) { const s5 = Math.min(1, Math.max(0, (t - .38) / .1)); santa.setAttribute('transform', `translate(${1060 - 80 * s5} ${350 - 40 * s5}) scale(${.9 - .25 * s5})`); }
+      // 6+7: Abheben und Flug über den Wald
+      const fly = Math.max(0, (t - .5) / .5);
+      if (fly > 0) { const e = fly * fly, sc = 1 - .55 * Math.min(1, fly * 1.3); all.setAttribute('transform', `translate(${-200 * e + 1400 * Math.max(0, fly - .45)} ${-420 * Math.sin(Math.min(1, fly * 1.4) * Math.PI / 2)}) translate(700 500) scale(${sc.toFixed(3)}) translate(-700 -500)`); }
+      if (t >= 1) { end(); return; }
+      g.raf = requestAnimationFrame(step);
+    };
+    g.raf = requestAnimationFrame(step);
+  }
+  function showEnd(replay) {
+    layer.querySelectorAll('.rh-center').forEach(e => e.remove());
+    const frag = rhFragmentText();
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = replay ? '1' : '';
+    c.innerHTML = `<div class="rh-center-in"><div class="rh-scrolltext" style="max-height:min(48vh,26rem);max-height:min(48cqh,26rem)"><p style="font-family:'Playfair Display',Georgia,serif;font-size:clamp(1rem,2.4vmin,1.18rem);line-height:1.7;white-space:pre-line;margin:0">${RH_FINAL}</p></div>
+      ${frag ? `<div class="rh-frag"><small>Textfragment · Türchen 17</small>„${frag.replace(/</g, '&lt;')}“</div>` : ''}
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem"><button type="button" class="rh-btn" data-back>Zurück zum Türchen</button><button type="button" class="rh-btn soft" data-stay>Im Winterwald bleiben</button></div></div>`;
+    root.appendChild(c);
+    if (frag && !replay) g.later(() => playSound('fragment'), 500);
+    c.querySelector('[data-back]').addEventListener('click', closeDeerGame);
+    c.querySelector('[data-stay]').addEventListener('click', () => { c.remove(); goMap(); });
+  }
+
+  // =================== Start ===================
+  updateBar();
+  const p0 = P();
+  g.lastUnlocked = p0.unlocked;
+  if (p0.loc === 'intro' || !p0.f.introDone) showIntro();
+  else if (p0.loc === 'pole') showPole();
+  else if (/^a\d$/.test(p0.loc)) goArea(Number(p0.loc.slice(1)));
+  else goMap();
+  g.debug = {goMap, goArea, showPole, select, give, note, findDeer, F, refreshArea, conclude, renderInv};
+}
 
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
@@ -11796,7 +13102,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY || day===MINE_DAY || day===LEB_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY || day===MINE_DAY || day===LEB_DAY || day===DEER_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -11919,6 +13225,7 @@ function closeMessageModal(silent=false){
   stopTrainGame();
   stopMineGame();
   stopLebGame();
+  stopDeerGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
