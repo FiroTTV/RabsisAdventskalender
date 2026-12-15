@@ -85,8 +85,8 @@ body::before{
 @keyframes bgStarTwinkle{0%,100%{opacity:.35}50%{opacity:.85}}
 /* Gemeinsame Spiel-Verbesserungen */
 body.game-open .bg-star,body.game-open #thirdQrFragmentButton{animation-play-state:paused!important;visibility:hidden!important}
-#sgLayer,#arLayer,#lbLayer,#cgFullscreen,#mbLayer,#ipLayer,#ppLayer,#tzLayer,#kmLayer,#lkLayer{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-#sgLayer button,#arLayer button,#lbLayer button,#cgFullscreen button,#mbLayer button,#ipLayer button,#ppLayer button,#tzLayer button,#kmLayer button,#lkLayer button{touch-action:manipulation}
+#sgLayer,#arLayer,#lbLayer,#cgFullscreen,#mbLayer,#ipLayer,#ppLayer,#tzLayer,#kmLayer,#lkLayer,#rhLayer,#nlLayer{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#sgLayer button,#arLayer button,#lbLayer button,#cgFullscreen button,#mbLayer button,#ipLayer button,#ppLayer button,#tzLayer button,#kmLayer button,#lkLayer button,#rhLayer button,#nlLayer button{touch-action:manipulation}
 #cloudSaveBadge{position:fixed;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:.5rem;max-width:min(94vw,30rem);padding:.45rem .5rem .45rem .9rem;border-radius:999px;background:rgba(40,16,10,.94);color:#fff;font:600 .82rem/1.3 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);border:1px solid rgba(255,190,150,.5)}
 #cloudSaveBadge button{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:1rem;cursor:pointer}
 @media (prefers-reduced-motion: reduce){.bg-star,.km-dust,.km-fog,.lk-sparkles{display:none!important}.km-pulse,.lk-pulse,.lk-twinkle,.km-flicker{animation:none!important}}
@@ -555,7 +555,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 16:{emoji:"🍪",text:"Das Geheimnis des Lebkuchenhauses 🏠\n\nIm Schnee steht ein magisches Lebkuchenhaus. Darin wartet eine alte Weihnachtsbäckerei – doch ihre Magie ist erloschen. Backe, rühre und verziere, bis das Haus wieder leuchtet.",hint:"Erkunde die fünf Räume über die Übersicht 🏠. Zutaten und Bauteile findest du im 🎒 Inventar, Tipps bei 💡.",solution:"R1: Stern → Herz → Tannenbaum · R2: Zutaten (Mehlsack, Schrank, Gewürzschublade, Kühlkiste, hinter dem Brotkorb), Mengen laut Rezeptbuch S. 24 (300 g Mehl, 100 g Zucker, 150 g Honig, 80 g Butter, 2 TL Zimt), rühren, ausrollen, 4× ausstechen, backen · R3: Puderzucker + Eiweiß + Zitronensaft; Rot 3×Rot, Grün 2×Gelb+1×Blau, Gold 3×Gelb+1×Rot; 5 Süßigkeiten · R4: Gläser gelbe Blüte, Bohne, Kirschen, Stern+Mond; Rezept in logischer Reihenfolge · R5: Boden, Wände, Dach, Deko frei, Stern auf die Spitze.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Der Schlüssel schließlich verrät dir"},
 // Türchen 17: Abenteuer „Die verlorene Rentierherde“ (Spiel weiter unten, DEER_DAY).
 17:{emoji:"🦌",text:"Die verlorene Rentierherde 🦌\n\nEin Schneesturm hat die sechs Rentiere des Weihnachtsmanns im Winterwald verstreut. Ohne sie kann der Schlitten nicht starten – hilfst du, sie wiederzufinden?",hint:"Folge im Spiel der Karte von Gebiet zu Gebiet. Oben findest du Inventar, Hinweissammlung und drei Stufen von Hinweisen.",solution:"Flocke: 4× die Halbmond-Spur, Tanne, Rentierfutter · Sternchen: Fell → Spuren → Lauschen → rechte kleine Tanne · Keks: Tafel ❄ 🌲 ★, Schlüssel (Holzstapel) → Truhe, Regal schieben, Futterbeutel · Komet: ❄ ✦ ○ … (Spalte 2,2,3,4,4,4,3,2,2,2), Rentierfutter · Wirbelwind: Glöckchen im linken Gang, Mitte → oberer Durchgang → Haken · Glöckchen: Band+Nachricht, Haare+Krümel → Lebkuchenhütte, Lebkuchen · Schlitten: vorne Flocke/Sternchen, Mitte Komet/Wirbelwind, hinten Keks/Glöckchen.",answerMode:"text",correctAnswer:"",choices:[],explanation:"seine Zahl durch das, was"},
-18:{emoji:"🍪",text:"Süßer als jedes Weihnachtsplätzchen bist du!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"er öffnet: Ein Schloss."},
+// Türchen 18: Abenteuer „Das Geheimnis der Nordlichter“ (Spiel weiter unten, NORTH_DAY).
+18:{emoji:"🌌",text:"Das Geheimnis der Nordlichter 🌌\n\nÜber dem Winterland ist es dunkel geworden – die Nordlichter sind verschwunden. Sechs Lichtkristalle können sie zurückbringen. Findest du sie alle?",hint:"Im Spiel führt dich die Karte von Gebiet zu Gebiet. Oben findest du Inventar, Hinweise mit drei Stufen und deine gefundenen Kristalle.",solution:"Sternwarte: Teleskop 29× rechts, 11–12× hoch (Wächter in die vier Kreise), Fach öffnen · Kristallhöhle: Runde 1 Blau Violett Grün · 2 Grün Rosa Blau Violett · 3 Violett Blau Rosa Grün Rosa · 4 Rosa Grün Violett Blau Grün Violett · Wasserfall: Spiegel unten links ╱, oben links ╱, oben rechts ╲, Mitte rechts ╲ · Wald: Gold R2 G2 B0, Nordlichtgrün R0 G2 B1, Polarviolett R1 G0 B2 · Sternenbrücke: Bogen 1–6 von links nach rechts · Herz: Echo Harmonie–Farben–Orientierung–Verbindung–Klarheit, Kristalle nach Zeichen, großen Kristall antippen.",answerMode:"text",correctAnswer:"",choices:[],explanation:"er öffnet: Ein Schloss."},
 19:{emoji:"💑",text:"Wir beide gegen den Rest der Welt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"Wenn du alle vier Zeichen"},
 20:{emoji:"❄️",text:"Selbst im Schnee bist du am heißesten!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"entschlüsselt hast, setze sie"},
 21:{emoji:"💕",text:"Ich liebe dich mehr, als Worte sagen können.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"zusammen. Dann hast du den"},
@@ -637,6 +638,8 @@ let day15Progress = {v:2, loc:'intro', room:1, unlocked:1, done:[false,false,fal
 let day16Progress = {room:0, unlocked:1, done:[false,false,false,false,false], found:[], used:[], f:{}, deco:[], finished:false};
 // Spielstand Türchen 17 (Rentierherde: Ort, Gebiete, Gegenstände, Hinweise, Rentiere, Schlittenplätze)
 let day17Progress = {loc:'intro', unlocked:1, visited:[], found:[], inv:[], used:[], notes:[], f:{}, deer:{}, slots:{}, hints:{}, finished:false};
+// Spielstand Türchen 18 (Nordlichter: Ort, Gebiete, Kristalle, Hinweise, Rätselzustände, Altar)
+let day18Progress = {loc:'intro', area:1, unlocked:1, visited:[], found:[], inv:[], used:[], notes:[], f:{}, hints:{}, finished:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -687,6 +690,7 @@ function loadProgress() {
     day15Progress = defaultDay15Progress();
     day16Progress = defaultDay16Progress();
     day17Progress = defaultDay17Progress();
+    day18Progress = defaultDay18Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -705,15 +709,16 @@ function loadProgress() {
     day15Progress = sanitizeDay15(saved.day15);
     day16Progress = sanitizeDay16(saved.day16);
     day17Progress = sanitizeDay17(saved.day17);
+    day18Progress = sanitizeDay18(saved.day18);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); day17Progress = defaultDay17Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); day17Progress = defaultDay17Progress(); day18Progress = defaultDay18Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress, day17:day17Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress, day17:day17Progress, day18:day18Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -750,6 +755,7 @@ async function clearCloudProgress() {
     day15Progress = defaultDay15Progress();
     day16Progress = defaultDay16Progress();
     day17Progress = defaultDay17Progress();
+    day18Progress = defaultDay18Progress();
     saveProgress();
     return;
   }
@@ -773,6 +779,7 @@ async function clearCloudProgress() {
   day15Progress = defaultDay15Progress();
   day16Progress = defaultDay16Progress();
   day17Progress = defaultDay17Progress();
+  day18Progress = defaultDay18Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -950,6 +957,7 @@ function playSound(name, minGap=0) {
   if (mineGame && mineGame.sfxMuted) return; // Geräusche in der Kristallmine ausgeschaltet
   if (lebGame && lebGame.sfxMuted) return; // Geräusche im Lebkuchenhaus ausgeschaltet
   if (deerGame && deerGame.sfxMuted) return; // Geräusche bei der Rentierherde ausgeschaltet
+  if (northGame && northGame.sfxMuted) return; // Geräusche bei den Nordlichtern ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1223,9 +1231,9 @@ function cleanPuzzle(data, fallback) {
 }
 
 // Inhaltsversion je Türchen. Erhöhen, wenn eingebaute Inhalte (z. B. Textfragmente) neu verteilt werden müssen.
-// 9–17: eingebaute Spiele (komplett aktualisiert) · 18–23: nur das Textfragment wird aktualisiert.
-const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:4, 16:3, 17:3, 18:2, 19:2, 20:2, 21:2, 22:2, 23:2};
-const FRAGMENT_ONLY_DAYS = [18, 19, 20, 21, 22, 23];
+// 9–18: eingebaute Spiele (komplett aktualisiert) · 19–23: nur das Textfragment wird aktualisiert.
+const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:4, 16:3, 17:3, 18:3, 19:2, 20:2, 21:2, 22:2, 23:2};
+const FRAGMENT_ONLY_DAYS = [19, 20, 21, 22, 23];
 function puzzleVersionFor(day) { return PUZZLE_VERSIONS[day] || 1; }
 async function writePuzzleToCloud(day, puzzle) {
   if (!isAdmin) throw new Error('Keine Admin-Berechtigung.');
@@ -1281,9 +1289,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–17 werden bei veralteter
+  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–18 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3],[15,4],[16,3],[17,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3],[15,4],[16,3],[17,3],[18,3]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1386,15 +1394,16 @@ async function startCloudForUser(user) {
             14: {answerHash:''},
             15: {answerHash:''},
             16: {answerHash:''},
-            17: {answerHash:''}
+            17: {answerHash:''},
+            18: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
             const requiredVersion = puzzleVersionFor(day);
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14 || day === 15 || day === 16 || day === 17) && publishedVersion < requiredVersion);
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14 || day === 15 || day === 16 || day === 17 || day === 18) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1435,6 +1444,7 @@ async function startCloudForUser(user) {
           day15Progress = defaultDay15Progress();
           day16Progress = defaultDay16Progress();
           day17Progress = defaultDay17Progress();
+          day18Progress = defaultDay18Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1452,6 +1462,7 @@ async function startCloudForUser(user) {
               if (day === 15 && doc.data().day15) day15Progress = sanitizeDay15(doc.data().day15);
               if (day === 16 && doc.data().day16) day16Progress = sanitizeDay16(doc.data().day16);
               if (day === 17 && doc.data().day17) day17Progress = sanitizeDay17(doc.data().day17);
+              if (day === 18 && doc.data().day18) day18Progress = sanitizeDay18(doc.data().day18);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1567,7 +1578,8 @@ async function resetSingleDoor(day) {
     : day === 14 ? '\n\nAchtung: Fahrkarten, Weichen, Lok-Reparatur, Zugfahrt und Ankunft in Winterstern werden zurückgesetzt.'
     : day === 15 ? '\n\nAchtung: Alle Räume, Gegenstände, Rätsel und Hinweise in der Kristallmine werden zurückgesetzt.'
     : day === 16 ? '\n\nAchtung: Alle Räume, Zutaten und das gebaute und dekorierte Lebkuchenhaus werden zurückgesetzt.'
-    : day === 17 ? '\n\nAchtung: Alle gefundenen Rentiere, Gegenstände, Hinweise und der Schlitten werden zurückgesetzt.' : '';
+    : day === 17 ? '\n\nAchtung: Alle gefundenen Rentiere, Gegenstände, Hinweise und der Schlitten werden zurückgesetzt.'
+    : day === 18 ? '\n\nAchtung: Alle Lichtkristalle, Rätsel, Hinweise und der Altar werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1582,6 +1594,7 @@ async function resetSingleDoor(day) {
   const oldDay15 = day15Progress;
   const oldDay16 = day16Progress;
   const oldDay17 = day17Progress;
+  const oldDay18 = day18Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1601,6 +1614,7 @@ async function resetSingleDoor(day) {
   if (day === 15) day15Progress = defaultDay15Progress();
   if (day === 16) day16Progress = defaultDay16Progress();
   if (day === 17) day17Progress = defaultDay17Progress();
+  if (day === 18) day18Progress = defaultDay18Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1623,6 +1637,7 @@ async function resetSingleDoor(day) {
     if (day === 15) day15Progress = oldDay15;
     if (day === 16) day16Progress = oldDay16;
     if (day === 17) day17Progress = oldDay17;
+    if (day === 18) day18Progress = oldDay18;
     renderCalendar();
     throw e;
   }
@@ -1906,6 +1921,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',iceSection);
     buildIceCard(iceSection, day);
   }
+  // Türchen 18: Nordlichter (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopNorthGame();
+  const oldNorthCard=document.getElementById('day18Game');
+  if (oldNorthCard) oldNorthCard.remove();
+  if (day===NORTH_DAY) {
+    const northSection=document.createElement('section');
+    northSection.id='day18Game';
+    northSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',northSection);
+    buildNorthCard(northSection, day);
+  }
   // Türchen 17: Rentierherde (Startkarte; das Spiel selbst öffnet sich im Vollbild).
   stopDeerGame();
   const oldDeerCard=document.getElementById('day17Game');
@@ -1973,7 +1999,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14 || day===15 || day===16 || day===17);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14 || day===15 || day===16 || day===17 || day===18);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -9484,7 +9510,8 @@ function openMineGame(day) {
   function scene(inner, opts = {}) {
     const [top, mid, ground, hz] = opts.bleed || ['#0e0b16', 'url(#kmCaveG)', '#1c1626', 640];
     const bleed = `<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${ground}"/>`;
-    stage.innerHTML = `<svg class="rh-svg rh-fade" id="kmScene" viewBox="${opts.vb || '0 0 1200 750'}" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#kmClip)">${inner}</g></svg>`;
+    const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''}" id="kmScene" viewBox="${opts.vb || '0 0 1200 750'}" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#kmClip)">${inner}</g></svg>`;
     stage.querySelectorAll('.rh-hot').forEach(h => {
       const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
       h.addEventListener('click', fire);
@@ -11326,7 +11353,7 @@ function openLebGame(day) {
 //  · Ton pausiert, wenn der Tab im Hintergrund ist
 //  · Fehlgeschlagene Cloud-Speicherungen werden automatisch wiederholt (mit Hinweis)
 // =====================================================================
-const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer', 'rhLayer'];
+const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer', 'rhLayer', 'nlLayer'];
 let gameLayerOpen = false, gameSiteMusicResume = false;
 function onGameLayersChanged() {
   const open = GAME_LAYER_IDS.some(id => document.getElementById(id));
@@ -12039,7 +12066,8 @@ function openDeerGame(day) {
     const [top, mid, ground, hz] = opts.bleed || ['#1c3550', 'url(#rhSky)', '#e2ebf3', 390];
     const gr = ground === '#e2ebf3' ? `<linearGradient id="rhGB" gradientUnits="userSpaceOnUse" x1="0" y1="${hz}" x2="0" y2="750"><stop offset="0" stop-color="#eef4f9"/><stop offset="1" stop-color="#d4e2ee"/></linearGradient>` : '';
     const bleed = `${gr}<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${gr ? 'url(#rhGB)' : ground}"/>`;
-    stage.innerHTML = `<svg class="rh-svg rh-fade" id="rhScene" viewBox="${opts.vb || '0 0 1200 750'}" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#rhClip)">${svgInner}</g></svg>`;
+    const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''}" id="rhScene" viewBox="${opts.vb || '0 0 1200 750'}" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#rhClip)">${svgInner}</g></svg>`;
     stage.querySelectorAll('.rh-hot').forEach(h => {
       const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
       h.addEventListener('click', fire);
@@ -12651,6 +12679,1063 @@ function openDeerGame(day) {
   else goMap();
   g.debug = {goMap, goArea, showPole, select, give, note, findDeer, F, refreshArea, conclude, renderInv};
 }
+// =====================================================================
+// Türchen 18: „Das Geheimnis der Nordlichter“ – Abenteuer mit Karte und 6 Gebieten (Vollbild, Clean-Design wie Türchen 17)
+// 1 Sternwarte:      Teleskop ziehen/schwenken, bis die vier Sterne der Sternenkarte in den Markierungen liegen
+// 2 Kristallhöhle:   Klangfolgen nachspielen (4 Runden: 3, 4, 5, 6 Töne; sichtbar + hörbar)
+// 3 Wasserfall:      Spiegel in 45°-Schritten drehen, Lichtstrahl zum eingefrorenen Kristall lenken
+// 4 Wald der Farben: drei Laternen (Rot, Grün, Blau; aus / halb / voll) additiv mischen – 3 Zielfarben
+// 5 Sternenbrücke:   Sternbild der Steinplatte in Reihenfolge verbinden (Rückgängig möglich) → Lichtbrücke
+// 6 Herz:            Echo-Siegel (Symbolfolge) → 6. Kristall; Kristalle nach Symbolen einsetzen; Lichtmechanismus → Finale
+// Spielstand in Firebase: users/{uid}/progress/18 → Feld „day18“ (Admin/Vorschau: lokal)
+// =====================================================================
+const NORTH_DAY = 18;
+const NL_AREAS = [
+  {id:1, name:'Die alte Sternwarte',      short:'Sternwarte',      mx:230, my:230, crystal:'c1'},
+  {id:2, name:'Die Kristallhöhle',        short:'Kristallhöhle',   mx:500, my:330, crystal:'c2'},
+  {id:3, name:'Der gefrorene Wasserfall', short:'Wasserfall',      mx:800, my:210, crystal:'c3'},
+  {id:4, name:'Der Wald der Farben',      short:'Wald der Farben', mx:1000, my:420, crystal:'c4'},
+  {id:5, name:'Die Sternenbrücke',        short:'Sternenbrücke',   mx:720, my:560, crystal:'c5'},
+  {id:6, name:'Das Herz der Nordlichter', short:'Herz der Nordlichter', mx:330, my:560, crystal:'c6'}
+];
+const NL_ITEMS = {
+  c1:{name:'Lichtkristall der Orientierung', col:'#8ab4ff', sym:'orient'},
+  c2:{name:'Lichtkristall der Harmonie',     col:'#c88aff', sym:'note'},
+  c3:{name:'Lichtkristall der Klarheit',     col:'#aef0ff', sym:'drop'},
+  c4:{name:'Lichtkristall der Farben',       col:'#7affc0', sym:'colors'},
+  c5:{name:'Lichtkristall der Verbindung',   col:'#ffd36a', sym:'link'},
+  c6:{name:'Lichtkristall des Herzens',      col:'#ff8ad0', sym:'heart'}
+};
+const NL_ITEM_DESC = {
+  c1:'Er zeigt den Weg – sein Licht weist immer nach Norden.',
+  c2:'Wenn man ihn bewegt, klingt er ganz leise.',
+  c3:'Klar wie Eis. Durch ihn sieht man alles ein bisschen deutlicher.',
+  c4:'In seinem Inneren wandern alle Farben des Nordlichts.',
+  c5:'Er verbindet, was getrennt ist – sein Licht reicht über jede Schlucht.',
+  c6:'Er pocht warm wie ein kleines Herz.'
+};
+const NL_NOTES = {
+  keeper: {title:'Die Worte des Hüters', text:'Die Magie der Nordlichter hat sich in sechs Lichtkristalle aufgeteilt. Nur wenn alle sechs im Herzen der Nordlichter wieder vereint sind, kehren die Lichter zurück.'},
+  starmap:{title:'Sternenkarte: Der Wächter', text:'Vier Sterne bilden den Wächter – einen schiefen Bogen, dessen hellster Stern unten rechts steht.', fig:'starmap'},
+  mural:  {title:'Wandzeichnung der Sternwarte', text:'Der Wächter steht hoch über den Gipfeln, weit im Nordosten des Himmels. Wer ihn sucht, muss das Rohr nach oben und nach rechts schwenken.'},
+  colors: {title:'Inschrift im Wald der Farben', text:'Rot und Grün werden zu Gold. Grün und Blau werden zu Türkis. Rot und Blau werden zu Violett.\nHalbes Licht färbt nur sanft, volles Licht färbt kräftig.'},
+  plate:  {title:'Steinplatte: Der Brückenbogen', text:'Sechs Sterne, von 1 bis 6 verbunden, schlagen einen Bogen über die Schlucht.', fig:'plate'},
+  altar:  {title:'Inschrift am Altar', text:'Jedes Licht kehrt zu seinem Zeichen zurück. Das sechste Licht schläft unter dem Eis – es erwacht nur für den, der das Echo der fünf Lichter wiederholt.'}
+};
+// Gebiet 1: Teleskop
+const NL_SKY = {w:3000, h:1600, tx:2150, ty:520, start:[700, 1100], pat:[[-120, -60], [-30, -110], [70, -20], [140, 80]], R:250, cx:600, cy:400, tol:30, step:50};
+// Gebiet 2: Klangkristalle
+const NL_TONES = [
+  {col:'#5aa8ff', name:'Blau', sym:'◆', f:523},
+  {col:'#6ae0a0', name:'Grün', sym:'▲', f:659},
+  {col:'#b88aff', name:'Violett', sym:'●', f:784},
+  {col:'#ff8ab8', name:'Rosa', sym:'★', f:1047}
+];
+const NL_SEQ = [[0, 2, 1], [1, 3, 0, 2], [2, 0, 3, 1, 3], [3, 1, 2, 0, 1, 2]];
+// Gebiet 3: Spiegel (Winkel = idx · 45°)
+const NL_SRC = {x:150, y:600};
+const NL_MIRRORS = [{x:450, y:600}, {x:450, y:300}, {x:800, y:300}, {x:800, y:520}, {x:620, y:180}, {x:980, y:650}];
+const NL_MIRROR_START = [0, 2, 0, 2, 1, 3];
+const NL_TARGET = {x:1060, y:520, r:34};
+const NL_BLOCKS = [[600, 400, 44, 90], [950, 210, 44, 150]];
+// Gebiet 4: Farben (0 aus, 1 halb, 2 voll)
+const NL_COLORS = [{name:'Goldlicht', l:[2, 2, 0]}, {name:'Nordlichtgrün', l:[0, 2, 1]}, {name:'Polarviolett', l:[1, 0, 2]}];
+const NL_LANTERNS = [{x:300, name:'Rote Laterne', c:[255, 70, 70]}, {x:600, name:'Grüne Laterne', c:[70, 255, 120]}, {x:900, name:'Blaue Laterne', c:[80, 130, 255]}];
+// Gebiet 5: Sterne (0–5 = Brückenbogen in Reihenfolge, Rest = andere Sterne)
+const NL_STARS = [[230, 420], [360, 300], [510, 240], [670, 250], [820, 320], [940, 440],
+  [170, 250], [300, 170], [440, 410], [580, 360], [600, 150], [760, 160], [710, 440], [880, 200], [1050, 290]];
+// Gebiet 6: Altar und Echo-Siegel
+const NL_ALTAR = {x:600, y:430, rx:330, ry:165};
+const NL_ECHO = [1, 3, 0, 4, 2];
+const NL_KEEPER = 'Rabsi, wie gut, dass du da bist.\n\nSeit Jahrhunderten tanzen die Nordlichter über dem Winterland und halten die Weihnachtsmagie lebendig. Doch in dieser Nacht sind sie verschwunden. Der Himmel ist dunkel geworden, die Kristalle haben ihre Kraft verloren – und selbst die Sterne beginnen zu verblassen.\n\nDie Magie der Nordlichter hat sich in sechs Lichtkristalle aufgeteilt, verstreut über das ganze Winterland. Nur wenn alle sechs im Herzen der Nordlichter wieder vereint sind, kehren die Lichter zurück.\n\nNimm diese alte Karte. Beginne bei der alten Sternwarte – dort fängt jede Reise unter dem Nachthimmel an.';
+const NL_FINAL = 'Du hast die sechs Lichtkristalle wiedervereint.\n\nEiner nach dem anderen ist zum Leben erwacht und hat seine Kraft in den Himmel getragen.\n\nDie Dunkelheit ist verschwunden. Über dem Winterland tanzen wieder die Nordlichter in all ihren Farben.\n\nDu hast etwas zurückgebracht, das schon verloren schien.\n\nUnd manchmal reicht ein einziges kleines Licht, um die ganze Welt wieder heller zu machen.\n\nDanke, dass du den Himmel wieder zum Leuchten gebracht hast. ❤️';
+const NL_HINTS = {
+  1:['Auf dem Tisch liegt eine Sternenkarte, an der Wand eine Zeichnung. Beide verraten, was du im Teleskop suchst – und wo.',
+     'Sieh durch das Teleskop und ziehe den Himmel (oder nutze die Pfeile). Der Wächter steht hoch im Nordosten: schwenke nach oben und nach rechts. Die vier Kreise im Okular zeigen, wo seine Sterne liegen müssen; je näher du kommst, desto heller glüht der Rand.',
+     'Schwenke weit nach rechts und ein gutes Stück nach oben (mit den Pfeilen 29× rechts und 11–12× hoch), bis die vier Sterne in den vier Kreisen liegen. Danach das geöffnete Fach in der Sternwarte antippen.'],
+  2:['Tippe auf den Klangstein in der Mitte. Die Kristalle leuchten nacheinander auf – merke dir die Reihenfolge.',
+     'Spiele die Folge nach, indem du die Kristalle in derselben Reihenfolge antippst. Jeder Kristall hat seine Farbe und sein Zeichen, du kannst es also auch ohne Ton lösen. Bei einem Fehler startest du nur die aktuelle Runde neu.',
+     'Runde 1: Blau ◆, Violett ●, Grün ▲ · Runde 2: Grün, Rosa, Blau, Violett · Runde 3: Violett, Blau, Rosa, Grün, Rosa · Runde 4: Rosa, Grün, Violett, Blau, Grün, Violett.'],
+  3:['Der Lichtstrahl geht von der Laterne aus. Jeder Spiegel lässt sich durch Antippen um 45° drehen.',
+     'Der Strahl muss nach oben, dann nach rechts, dann nach unten und zuletzt wieder nach rechts zum eingefrorenen Kristall. Die beiden Spiegel ganz oben und ganz unten rechts brauchst du nicht.',
+     'Spiegel unten links: ╱ · Spiegel oben links: ╱ · Spiegel oben rechts: ╲ · Spiegel in der Mitte rechts: ╲. Danach den Kristall in der geöffneten Eiskammer nehmen.'],
+  4:['Lies die Inschrift auf dem Stein. Jede Laterne hat drei Stufen: aus, halb und voll.',
+     'Die Farben mischen sich wie Licht: Rot + Grün = Gold, Grün + Blau = Türkis, Rot + Blau = Violett. Halbes Licht färbt nur sanft. Vergleiche das Leuchten in der Mitte mit der Zielfarbe auf dem Eisprisma.',
+     'Goldlicht: Rot voll, Grün voll, Blau aus · Nordlichtgrün: Rot aus, Grün voll, Blau halb · Polarviolett: Rot halb, Grün aus, Blau voll.'],
+  5:['Sieh dir die Steinplatte genau an. Nicht alle Sterne am Himmel gehören zum gesuchten Sternbild.',
+     'Der Brückenbogen besteht aus sechs Sternen, die einen flachen Bogen von links unten über die Mitte nach rechts unten bilden. Tippe sie von 1 bis 6 nacheinander an. Mit „Verbindung lösen“ machst du die letzte Linie rückgängig.',
+     'Beginne beim untersten Stern links über der Schlucht, dann jeweils den nächsten Stern des Bogens nach rechts oben, über die Spitze hinweg und wieder hinunter bis zum Stern rechts über der Schlucht.'],
+  6:['Unter dem großen Kristall schläft das sechste Licht im Eis. Lies die Inschrift am Altar.',
+     'Tippe auf das Eissiegel und dann auf den Echostein: Die fünf Zeichen leuchten in einer Reihenfolge auf – wiederhole sie. Danach setzt du jeden Kristall in die Vertiefung mit seinem Zeichen (Kristall im Inventar auswählen, Vertiefung antippen).',
+     'Echo: Harmonie (Note) – Farben (drei Kreise) – Orientierung (Stern) – Verbindung (Ringe) – Klarheit (Tropfen). Danach alle sechs Kristalle in die Vertiefung mit ihrem Zeichen setzen und den großen Kristall in der Mitte antippen.']
+};
+
+let northGame = null;
+
+function defaultDay18Progress() { return {loc:'intro', area:1, unlocked:1, visited:[], found:[], inv:[], used:[], notes:[], f:{}, hints:{}, finished:false}; }
+function sanitizeDay18(d) {
+  const p = defaultDay18Progress();
+  if (!d || typeof d !== 'object') return p;
+  const un = Number(d.unlocked), ar = Number(d.area);
+  p.unlocked = Number.isInteger(un) ? Math.max(1, Math.min(6, un)) : 1;
+  p.area = Number.isInteger(ar) ? Math.max(1, Math.min(p.unlocked, ar)) : 1;
+  p.loc = ['intro', 'map', 'area'].includes(d.loc) ? d.loc : 'intro';
+  const items = a => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && NL_ITEMS[x]))] : [];
+  p.found = items(d.found); p.used = items(d.used).filter(x => p.found.includes(x));
+  p.inv = items(d.inv).filter(x => p.found.includes(x) && !p.used.includes(x));
+  // Kristalle gehen nie verloren: gefunden und nicht eingesetzt → wieder im Inventar
+  p.found.forEach(x => { if (!p.used.includes(x) && !p.inv.includes(x)) p.inv.push(x); });
+  p.notes = Array.isArray(d.notes) ? [...new Set(d.notes.filter(x => typeof x === 'string' && NL_NOTES[x]))] : [];
+  p.visited = Array.isArray(d.visited) ? [...new Set(d.visited.filter(x => Number.isInteger(x) && x >= 1 && x <= 6))] : [];
+  if (d.f && typeof d.f === 'object') Object.keys(d.f).forEach(k => {
+    if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) return;
+    const v = d.f[k];
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 24)) p.f[k] = v;
+    else if (Array.isArray(v) && v.length <= 16 && v.every(x => typeof x === 'number' || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 24))) p.f[k] = v.slice();
+  });
+  // Altar: eingesetzte Kristalle sind „benutzt“
+  if (Array.isArray(p.f.alt)) p.f.alt = p.f.alt.slice(0, 6).map((x, i) => x === 'c' + (i + 1) && p.found.includes(x) ? x : '');
+  if (d.hints && typeof d.hints === 'object') Object.keys(NL_HINTS).forEach(k => { const n = Number(d.hints[k]); if (Number.isInteger(n) && n > 0) p.hints[k] = Math.min(3, n); });
+  // Gebiet 6 erst nach fünf Kristallen
+  if (['c1', 'c2', 'c3', 'c4', 'c5'].every(c => p.found.includes(c))) p.unlocked = 6; else if (p.unlocked > 5) p.unlocked = 5;
+  if (p.area > p.unlocked) p.area = p.unlocked;
+  p.finished = d.finished === true;
+  return p;
+}
+async function saveDay18Progress() {
+  const data = JSON.parse(JSON.stringify(day18Progress));
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(NORTH_DAY))
+        .set({opened:true, day18:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(18);
+    } catch (e) {
+      console.error('Spielstand von Türchen 18 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(18, () => saveDay18Progress());
+    }
+  } else saveProgress();
+}
+function nlFragmentText() { return String(appData.puzzles[NORTH_DAY]?.explanation || defaultMessages[NORTH_DAY]?.explanation || '').trim(); }
+
+// ---------------- Illustrationen ----------------
+function nlRand(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function nlSym(sym, x, y, s = 1, col = '#fff') {
+  const st = `stroke="${col}" stroke-width="${2.6 / s}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const g = {
+    orient:`<path d="M0 -14 L4 -4 L14 0 L4 4 L0 14 L-4 4 L-14 0 L-4 -4 Z" fill="${col}"/>`,
+    note:`<ellipse cx="-4" cy="8" rx="6" ry="4.5" fill="${col}"/><path d="M2 8 V-12 L11 -8" ${st}/>`,
+    drop:`<path d="M0 -14 C7 -3 10 3 10 6 A10 10 0 0 1 -10 6 C-10 3 -7 -3 0 -14 Z" fill="${col}"/>`,
+    colors:`<circle cx="-5" cy="-3" r="6.5" ${st}/><circle cx="5" cy="-3" r="6.5" ${st}/><circle cx="0" cy="6" r="6.5" ${st}/>`,
+    link:`<circle cx="-5" cy="0" r="7.5" ${st}/><circle cx="5" cy="0" r="7.5" ${st}/>`,
+    heart:`<path d="M0 12 C-14 2 -12 -10 -5 -10 C-2 -10 0 -7 0 -5 C0 -7 2 -10 5 -10 C12 -10 14 2 0 12 Z" fill="${col}"/>`
+  }[sym] || '';
+  return `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`;
+}
+function nlGem(x, y, s, col, lit = true, sym = '') {
+  return `<g transform="translate(${x} ${y}) scale(${s})">${lit ? `<ellipse cx="0" cy="-30" rx="46" ry="58" fill="${col}" opacity=".28" filter="url(#nlBlur)"/>` : ''}
+    <path d="M0 -74 L22 -48 L18 2 L0 16 L-18 2 L-22 -48 Z" fill="${col}" opacity="${lit ? .96 : .45}"/>
+    <path d="M0 -74 L22 -48 L0 -36 Z" fill="#fff" opacity=".42"/><path d="M0 -74 L-22 -48 L0 -36 Z" fill="#fff" opacity=".15"/>
+    <path d="M-22 -48 L0 -36 L22 -48 M0 -36 L0 16" stroke="#fff" stroke-width="1.4" opacity=".35" fill="none"/>
+    ${sym ? nlSym(sym, 0, -20, .8, lit ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.45)') : ''}</g>`;
+}
+function nlFir(x, y, h, col = '#163a3a', snow = true) {
+  const w = h * .4; let s = `<rect x="${x - h * .03}" y="${y - h * .1}" width="${h * .06}" height="${h * .1}" fill="#2a1e18"/>`;
+  [[0, 1], [.3, .78], [.55, .55]].forEach(([o, k]) => { const yy = y - h * .08 - o * h, ww = w * k; s += `<path d="M${x - ww} ${yy} L${x} ${yy - h * .45} L${x + ww} ${yy} Z" fill="${col}"/>${snow ? `<path d="M${x - ww * .5} ${yy - h * .14} L${x} ${yy - h * .45} L${x + ww * .5} ${yy - h * .14} Q${x} ${yy - h * .2} ${x - ww * .5} ${yy - h * .14} Z" fill="#e8f0f8" opacity=".85"/>` : ''}`; });
+  return s;
+}
+function nlItemSvg(id, size = 42) {
+  const it = NL_ITEMS[id];
+  return `<svg viewBox="-34 -92 68 116" width="${size}" height="${size}" aria-hidden="true">${nlGem(0, 0, 1, it.col, true, it.sym)}</svg>`;
+}
+function nlStars(n, w, h, seed, maxY) { const r = nlRand(seed); let s = ''; for (let i = 0; i < n; i++) { const y = r() * (maxY || h); s += `<circle cx="${(r() * w).toFixed(0)}" cy="${y.toFixed(0)}" r="${(.6 + r() * 1.4).toFixed(1)}" fill="#fff" opacity="${(.25 + r() * .6).toFixed(2)}"/>`; } return s; }
+let NL_SKYSTARS = null;
+function nlSkyStars() {
+  if (NL_SKYSTARS) return NL_SKYSTARS;
+  const r = nlRand(1818), T = NL_SKY; let s = '';
+  for (let i = 0; i < 420; i++) {
+    const x = r() * T.w, y = r() * T.h, rad = .7 + r() * 1.8;
+    if (T.pat.some(([ox, oy]) => Math.hypot(x - T.tx - ox, y - T.ty - oy) < 55)) continue;
+    s += `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(1)}" fill="#fff" opacity="${(.3 + r() * .6).toFixed(2)}"/>`;
+  }
+  NL_SKYSTARS = s; return s;
+}
+
+function ensureNorthStyles() {
+  ensureDeerStyles();
+  if (document.getElementById('nlStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'nlStyles';
+  st.textContent = `
+.nl-theme{background:#070b1a!important;color:#eef2fb}
+.nl-theme .rh-bar{background:linear-gradient(180deg,rgba(6,10,24,.8),rgba(6,10,24,0))}
+.nl-theme .rh-panel,.nl-theme .rh-pop{background:rgba(12,18,38,.94)}
+.nl-theme .rh-caption{background:linear-gradient(0deg,rgba(6,10,24,.88),rgba(6,10,24,0))}
+.nl-theme .rh-center{background:rgba(6,10,24,.6)}
+.nl-theme .rh-story{background:linear-gradient(0deg,rgba(6,10,24,.95) 0%,rgba(6,10,24,.8) 50%,rgba(6,10,24,0) 84%)}
+.nl-theme .rh-sel{background:rgba(12,18,38,.85)}
+.nl-prog{display:flex;gap:2px;align-items:center;height:22px}
+.nl-prog i{width:7px;height:12px;clip-path:polygon(50% 0,100% 35%,80% 100%,20% 100%,0 35%);background:rgba(255,255,255,.22);transition:background .4s,filter .4s}
+.nl-prog i.on{filter:drop-shadow(0 0 4px currentColor)}
+.nl-flash{filter:brightness(1.7) drop-shadow(0 0 22px rgba(255,255,255,.9))}
+.nl-k{transition:filter .18s ease}
+.nl-glow{animation:nlGlowA 2.6s ease-in-out infinite}
+@keyframes nlGlowA{0%,100%{opacity:.5}50%{opacity:1}}
+.nl-twinkle{animation:nlTw 1.8s ease-in-out infinite}
+@keyframes nlTw{0%,100%{opacity:.6}50%{opacity:1}}
+.nl-aur{opacity:0;transition:opacity 3.2s ease}
+.nl-on .nl-aur{opacity:1}
+.nl-wave{animation:nlWave 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.nl-wave2{animation:nlWave 12s ease-in-out infinite alternate-reverse;transform-box:fill-box;transform-origin:center}
+@keyframes nlWave{0%{transform:translateX(-40px) skewX(-5deg) scaleY(.95)}100%{transform:translateX(40px) skewX(6deg) scaleY(1.06)}}
+.nl-dark{transition:opacity 4s ease}
+.nl-beam{stroke-dasharray:700;stroke-dashoffset:700;transition:stroke-dashoffset 1.4s ease}
+.nl-on1 .nl-beam{stroke-dashoffset:0}
+.nl-skybeam{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1.6s cubic-bezier(.3,.7,.3,1)}
+.nl-on2 .nl-skybeam{transform:scaleY(1)}
+.nl-gemglow{transition:opacity 1.2s}
+.nl-pulse{animation:nlPulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes nlPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.nl-bridge{stroke-dasharray:900;stroke-dashoffset:900;animation:nlDraw 2s ease forwards}
+@keyframes nlDraw{to{stroke-dashoffset:0}}
+#nlEye{cursor:grab;touch-action:none}
+#nlEye:active{cursor:grabbing}
+@media (prefers-reduced-motion: reduce){.nl-wave,.nl-wave2,.nl-glow,.nl-twinkle,.nl-pulse{animation:none!important}}
+`;
+  document.head.appendChild(st);
+}
+
+function buildNorthCard(section, day) {
+  const p = day18Progress, n = Object.keys(NL_ITEMS).filter(c => p.found.includes(c)).length;
+  let status = '', btn = 'Ins Winterland ✨';
+  if (solvedDays.includes(day) || p.finished) { status = '✓ Die Nordlichter tanzen wieder.'; btn = 'Die Nordlichter ansehen ✨'; }
+  else if (n || p.loc !== 'intro') { status = `Gefundene Lichtkristalle: ${n}/6`; btn = 'Weiter suchen ✨'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:linear-gradient(180deg,#0a1028,#18264a);color:#eef2fb;box-shadow:0 10px 30px rgba(10,20,60,.3)">
+      <div style="font-size:2.4rem;line-height:1">🌌</div>
+      <p style="font-family:'Playfair Display',serif;font-size:1.55rem;color:#f2e2b8;margin-top:.35rem">Das Geheimnis der Nordlichter</p>
+      <p class="text-sm mt-2 leading-relaxed" style="color:#c6d2ee">Der Himmel über dem Winterland ist dunkel geworden. Finde die sechs Lichtkristalle und bring die Nordlichter zurück.</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#f2e2b8">${status}</p>` : ''}
+      <button type="button" id="nlStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#8a9ac0">Öffnet sich im Vollbild · ca. 20–30 Minuten · dein Fortschritt wird gespeichert.</p>
+    </div>`;
+  section.querySelector('#nlStartBtn').addEventListener('click', () => openNorthGame(day));
+}
+
+function stopNorthGame() {
+  if (!northGame) return;
+  const g = northGame;
+  g.alive = false;
+  g.timers.forEach(t => clearTimeout(t));
+  g.intervals.forEach(t => clearInterval(t));
+  if (g.raf) cancelAnimationFrame(g.raf);
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  if (g.onResize) window.removeEventListener('resize', g.onResize);
+  if (g.onFocusIn) document.removeEventListener('focusin', g.onFocusIn);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  if (g.layer) g.layer.remove();
+  northGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (_) {} }
+  const section = document.getElementById('day18Game');
+  if (section && activePuzzleDay === NORTH_DAY) buildNorthCard(section, NORTH_DAY);
+}
+function closeNorthGame() { if (!northGame) return; stopNorthGame(); playSound('modalClose'); }
+
+function openNorthGame(day) {
+  stopNorthGame();
+  ['stopDeerGame', 'stopMineGame', 'stopLebGame', 'stopTrainGame', 'stopPostGame'].forEach(fn => { if (typeof window[fn] === 'function') window[fn](); });
+  stopIceGame(); stopMusicGame(); stopLabGame(); stopArchiveGame(); stopStarGame(); stopCatchGame();
+  ensureNorthStyles();
+  const layer = document.createElement('div');
+  layer.id = 'nlLayer'; layer.className = 'rh-app nl-theme';
+  layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Das Geheimnis der Nordlichter');
+  layer.innerHTML = `<div class="rh-rot" id="nlRot">
+    <div class="rh-stage" id="nlStage"></div>
+    <div class="rh-bar">
+      <div class="rh-where"><b id="nlWhere"></b><span id="nlTask"></span></div>
+      <nav class="rh-nav" aria-label="Spielmenü">
+        <button type="button" class="rh-nb" id="nlMapBtn" aria-label="Karte">${RH_ICONS.map}<small>Karte</small></button>
+        <button type="button" class="rh-nb" id="nlInvBtn" aria-label="Inventar">${RH_ICONS.bag}<small>Inventar</small><span class="rh-badge" id="nlInvCount">0</span></button>
+        <button type="button" class="rh-nb" id="nlHintBtn" aria-label="Hinweise">${RH_ICONS.hint}<small>Hinweis</small></button>
+        <button type="button" class="rh-nb" id="nlProgBtn" aria-label="Gefundene Lichtkristalle"><span class="nl-prog" id="nlProg">${Object.keys(NL_ITEMS).map(c => `<i data-c="${c}" style="color:${NL_ITEMS[c].col}"></i>`).join('')}</span><small class="rh-deerpill" id="nlProgCount">0/6</small></button>
+        <button type="button" class="rh-nb" id="nlSetBtn" aria-label="Musik und Sound">${RH_ICONS.gear}<small>Ton</small></button>
+        <button type="button" class="rh-nb" id="nlCloseBtn" aria-label="Spiel verlassen">${RH_ICONS.close}<small>Ende</small></button>
+      </nav>
+    </div>
+    <div class="rh-caption" id="nlCaption" aria-live="polite"><p></p></div>
+    <div class="rh-sel hidden" id="nlSel"><span></span><button type="button" aria-label="Auswahl aufheben">✕</button></div>
+    <aside class="rh-panel" id="nlPanel" aria-label="Seitenleiste"><button type="button" class="rh-close" id="nlPanelClose" aria-label="Schließen">✕</button><div id="nlPanelBody"></div></aside>
+    <div class="rh-pop" id="nlPop"></div></div>`;
+  document.body.appendChild(layer);
+  const root = layer.querySelector('#nlRot');
+  function fitRot() {
+    const W = layer.clientWidth, H = layer.clientHeight, turn = H > W * 1.05;
+    root.classList.toggle('rh-turned', turn);
+    root.style.width = (turn ? H : W) + 'px'; root.style.height = (turn ? W : H) + 'px';
+    root.style.transform = turn ? `translateX(${W}px) rotate(90deg)` : '';
+    root.classList.toggle('rh-narrow', (turn ? H : W) < 640);
+    root.classList.toggle('rh-short', (turn ? W : H) < 520);
+  }
+  fitRot();
+  const onResize = () => { if (northGame && northGame.layer === layer) fitRot(); };
+  window.addEventListener('resize', onResize);
+  const stage = root.querySelector('#nlStage'), capEl = root.querySelector('#nlCaption'), panel = root.querySelector('#nlPanel'), panelBody = root.querySelector('#nlPanelBody'), pop = root.querySelector('#nlPop'), selEl = root.querySelector('#nlSel');
+  let capTimer = 0;
+  const g = {
+    layer, root, day, alive:true, timers:[], intervals:[], raf:0, sfxMuted:false, musicMuted:false, sel:null, busy:false, onResize, sub:null,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; }
+  };
+  northGame = g;
+  const P = () => day18Progress, F = () => day18Progress.f;
+  let saveT = 0;
+  const save = () => saveDay18Progress();
+  const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(() => { if (northGame === g) save(); }, 500); g.timers.push(saveT); };
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(() => {}); } catch (_) {} }
+  const sfxV = () => g.sfxMuted ? 0 : Number(sfxVol.value);
+  const tone = (f, v = .07, d = 1.1) => bell(f, sfxV() * v, 0, d);
+
+  function say(text, ms = 4200) { capEl.querySelector('p').innerHTML = text; capEl.classList.add('show'); clearTimeout(capTimer); capTimer = setTimeout(() => capEl.classList.remove('show'), ms); }
+  g.say = say;
+
+  // ---------- Musik: schwebende Winterklänge ----------
+  (function music() {
+    const mel = [659, 0, 0, 784, 0, 988, 0, 0, 880, 0, 0, 784, 0, 659, 0, 0, 587, 0, 0, 659, 0, 784, 0, 0, 740, 0, 0, 0, 0, 0, 0, 0];
+    const pad = [[220, 330, 440], [196, 294, 392], [174, 262, 349], [196, 247, 330]];
+    let step = 0;
+    g.intervals.push(setInterval(() => {
+      if (!g.alive) return;
+      const fest = g.festive && g.festive > performance.now();
+      if (g.musicMuted || !audioUnlocked || document.hidden || g.quiet) { step++; return; }
+      const v = Number(musicVol.value); if (v <= 0) { step++; return; }
+      const f = mel[step % mel.length], mv = .042 * Math.max(.3, v) * (fest ? 1.6 : 1);
+      if (f) bell(f, mv, 0, 2);
+      if (step % 8 === 0) pad[(step / 8) % 4].forEach(c => playTone(c, 3.6, mv * .35, 'sine'));
+      if (fest && step % 2 === 0) bell(1318 + (step % 6) * 110, mv * .35, 0, .8);
+      step++;
+    }, 380));
+  })();
+
+  // ---------- Leiste ----------
+  const navBtns = ['#nlMapBtn', '#nlInvBtn', '#nlHintBtn', '#nlProgBtn', '#nlSetBtn'].map(s => root.querySelector(s));
+  function setActive(btn) { navBtns.forEach(b => b.classList.toggle('on', b === btn)); }
+  function closeOverlays() { panel.classList.remove('open'); pop.classList.remove('open'); panel.inert = true; pop.inert = true; setActive(null); }
+  panel.inert = true; pop.inert = true;
+  root.querySelector('#nlMapBtn').addEventListener('click', () => { playSound('click'); closeOverlays(); if (!F().intro) return say('Hör zuerst dem Hüter der Nordlichter zu.'); if (g.busy) return; goMap(); });
+  root.querySelector('#nlInvBtn').addEventListener('click', () => { playSound('click'); togglePanel('inv'); });
+  root.querySelector('#nlHintBtn').addEventListener('click', () => { playSound('hint'); togglePanel('hint'); });
+  root.querySelector('#nlProgBtn').addEventListener('click', () => { playSound('click'); togglePop('prog'); });
+  root.querySelector('#nlSetBtn').addEventListener('click', () => { playSound('click'); togglePop('set'); });
+  root.querySelector('#nlCloseBtn').addEventListener('click', closeNorthGame);
+  root.querySelector('#nlPanelClose').addEventListener('click', () => { playSound('click'); closeOverlays(); });
+  selEl.querySelector('button').addEventListener('click', () => select(null));
+  stage.addEventListener('pointerdown', () => { if (panel.classList.contains('open') || pop.classList.contains('open')) closeOverlays(); });
+  g.onKeyDown = e => {
+    if (g.sub === 'scope' && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key) && !panel.classList.contains('open')) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      const d = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key]; scopeMove(d[0] * NL_SKY.step, d[1] * NL_SKY.step); return;
+    }
+    if (e.key !== 'Escape') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (panel.classList.contains('open') || pop.classList.contains('open')) { closeOverlays(); return; }
+    const c = root.querySelector('.rh-center'); if (c && c.dataset.dismiss) { c.remove(); return; }
+    if (g.sel) { select(null); return; }
+    if (g.busy) return;
+    if (g.sub) { g.sub = null; refresh(); return; }
+    if (P().loc === 'area') { goMap(); return; }
+    closeNorthGame();
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  g.onFocusIn = e => { if (g.alive && !layer.contains(e.target)) { const f = root.querySelector('.rh-center button, .rh-story button') || root.querySelector('#nlMapBtn'); if (f) f.focus({preventScroll:true}); } };
+  document.addEventListener('focusin', g.onFocusIn);
+  let wasFs = false;
+  g.onFsChange = () => { const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl === layer) wasFs = true; else if (wasFs && northGame === g) closeNorthGame(); };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  // ---------- Inventar & Fortschritt ----------
+  const got = id => P().found.includes(id);
+  const crystalsFound = () => Object.keys(NL_ITEMS).filter(c => got(c)).length;
+  function give(id, text) {
+    const p = P(); if (p.found.includes(id)) return false;
+    p.found.push(id); p.inv.push(id);
+    const a = NL_AREAS.find(x => x.crystal === id);
+    if (a && a.id < 5 && p.unlocked < a.id + 1) p.unlocked = a.id + 1;
+    if (['c1', 'c2', 'c3', 'c4', 'c5'].every(c => p.found.includes(c)) && p.unlocked < 6) p.unlocked = 6;
+    save(); updateBar();
+    playSound('crystal'); g.later(() => playSound('fragment'), 250);
+    say(text || `<b>${NL_ITEMS[id].name}</b> gefunden!`);
+    const b = root.querySelector('#nlProgBtn'); b.classList.remove('rh-shimmer'); void b.offsetWidth; b.classList.add('rh-shimmer');
+    return true;
+  }
+  function crystalFound(id, text, areaN) {
+    give(id, text);
+    if (areaN === 6) return;
+    const a = NL_AREAS[areaN - 1], nx = NL_AREAS[areaN] || null, n = crystalsFound();
+    g.later(() => {
+      const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+      const nextOpen = nx && P().unlocked >= nx.id;
+      c.innerHTML = `<div class="rh-center-in"><svg viewBox="-60 -100 120 130" width="110" height="120" aria-hidden="true">${nlGem(0, 10, 1.05, NL_ITEMS[id].col, true, NL_ITEMS[id].sym)}</svg>
+        <h3>${NL_ITEMS[id].name}</h3><p style="color:#c6d2ee;line-height:1.6">${NL_ITEM_DESC[id]}<br><b style="color:#f2e2b8">Lichtkristalle: ${n}/6</b>${nextOpen ? `<br>Neues Gebiet: <b style="color:#f2e2b8">${nx.name}</b>` : ''}</p>
+        <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap">${nextOpen ? `<button type="button" class="rh-btn" data-next>Weiter: ${nx.short}</button>` : ''}<button type="button" class="rh-btn ${nextOpen ? 'soft' : ''}" data-map>Zur Karte</button></div></div>`;
+      root.appendChild(c);
+      const nb = c.querySelector('[data-next]'); if (nb) nb.addEventListener('click', () => { c.remove(); playSound('door'); goArea(nx.id); });
+      c.querySelector('[data-map]').addEventListener('click', () => { c.remove(); playSound('click'); goMap(); });
+      (nb || c.querySelector('[data-map]')).focus({preventScroll:true});
+    }, 1400);
+  }
+  function consume(id) { const p = P(); p.inv = p.inv.filter(x => x !== id); if (!p.used.includes(id)) p.used.push(id); if (g.sel === id) select(null); save(); updateBar(); }
+  function note(id) { const p = P(); if (p.notes.includes(id)) return false; p.notes.push(id); save(); return true; }
+  function select(id) {
+    g.sel = id;
+    if (id) { selEl.classList.remove('hidden'); selEl.querySelector('span').innerHTML = `${nlItemSvg(id, 24)} <span>${NL_ITEMS[id].name} – tippe auf ein Ziel</span>`; }
+    else selEl.classList.add('hidden');
+  }
+  function wrongItem(msg) { playSound('locked'); say(msg || 'Das hilft hier nicht weiter.', 3000); }
+  function figure(kind) {
+    if (kind === 'starmap') return `<svg viewBox="0 0 320 170" style="width:100%;max-width:320px;display:block;margin:0 auto .8rem"><rect width="320" height="170" rx="12" fill="#101a38"/>${nlStars(26, 320, 170, 7)}${NL_SKY.pat.map(([x, y], i) => `<circle cx="${160 + x * .7}" cy="${95 + y * .7}" r="${i === 3 ? 7 : 5}" fill="#fff2c8"/>`).join('')}<polyline points="${NL_SKY.pat.map(([x, y]) => `${160 + x * .7},${95 + y * .7}`).join(' ')}" fill="none" stroke="#f2d27a" stroke-width="1.5" stroke-dasharray="4 4"/><text x="160" y="158" text-anchor="middle" font-size="13" fill="#c6d2ee" font-family="Playfair Display, serif">Der Wächter</text></svg>`;
+    if (kind === 'plate') return `<svg viewBox="0 0 320 170" style="width:100%;max-width:320px;display:block;margin:0 auto .8rem"><rect width="320" height="170" rx="12" fill="#5a5a6a"/><polyline points="${NL_STARS.slice(0, 6).map(([x, y]) => `${30 + (x - 230) * .36},${60 + (y - 240) * .4}`).join(' ')}" fill="none" stroke="#f2e2b8" stroke-width="2"/>${NL_STARS.slice(0, 6).map(([x, y], i) => `<circle cx="${30 + (x - 230) * .36}" cy="${60 + (y - 240) * .4}" r="6" fill="#fff6d8"/><text x="${30 + (x - 230) * .36}" y="${60 + (y - 240) * .4 - 11}" text-anchor="middle" font-size="13" font-weight="800" fill="#f2e2b8">${i + 1}</text>`).join('')}<text x="160" y="160" text-anchor="middle" font-size="13" fill="#e6e6ee" font-family="Playfair Display, serif">Der Brückenbogen</text></svg>`;
+    return '';
+  }
+  function paper(id) {
+    note(id); playSound('paper');
+    const n = NL_NOTES[id];
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+    c.innerHTML = `<div class="rh-center-in"><h3>${n.title}</h3>${n.fig ? figure(n.fig) : ''}<p style="white-space:pre-line;line-height:1.65;color:#dfe6f6;margin:0 0 1rem">${n.text}</p><button type="button" class="rh-btn soft" data-x>Schließen</button></div>`;
+    root.appendChild(c);
+    c.querySelector('[data-x]').addEventListener('click', () => { playSound('click'); c.remove(); });
+    c.querySelector('[data-x]').focus({preventScroll:true});
+  }
+  function updateBar() {
+    const p = P(), n = crystalsFound();
+    root.querySelector('#nlProgCount').textContent = `${n}/6`;
+    root.querySelectorAll('#nlProg i').forEach(i => { const on = got(i.dataset.c); i.classList.toggle('on', on); i.style.background = on ? NL_ITEMS[i.dataset.c].col : ''; });
+    const cnt = root.querySelector('#nlInvCount'); cnt.textContent = p.inv.length; cnt.style.display = p.inv.length ? '' : 'none';
+    let where = '', task = '';
+    if (p.loc === 'intro') { where = 'Das Winterland'; task = 'Hör dem Hüter der Nordlichter zu.'; }
+    else if (p.loc === 'map') { where = 'Karte des Winterlands'; task = p.finished ? 'Die Nordlichter tanzen wieder. Danke!' : p.unlocked >= 6 ? 'Alle fünf Kristalle gefunden – auf zum Herz der Nordlichter!' : `Wähle ein Gebiet · nächstes Ziel: ${NL_AREAS[p.unlocked - 1].name}`; }
+    else { where = NL_AREAS[p.area - 1].name; task = currentTask(p.area); }
+    root.querySelector('#nlWhere').textContent = where;
+    root.querySelector('#nlTask').textContent = task ? 'Aufgabe: ' + task : '';
+  }
+  function currentTask(n) {
+    const f = F();
+    if (n < 6 && got(NL_AREAS[n - 1].crystal)) return 'Erledigt – der Lichtkristall ist in deinem Inventar.';
+    switch (n) {
+      case 1: return !f.t1 ? 'Richte das Teleskop auf das Sternbild der Sternenkarte aus.' : 'Nimm den Kristall aus dem geöffneten Fach.';
+      case 2: return (f.round || 0) < 4 ? `Spiele die Klangfolge der Kristalle nach (Runde ${Math.min(4, (f.round || 0) + 1)} von 4).` : 'Nimm den Kristall aus der Kristallkammer.';
+      case 3: return !f.t3 ? 'Lenke den Lichtstrahl zum eingefrorenen Kristall.' : 'Nimm den Kristall aus der Eiskammer.';
+      case 4: return (f.cr || 0) < 3 ? `Mische das Licht der Laternen zur Zielfarbe (${Math.min(3, (f.cr || 0) + 1)} von 3).` : 'Nimm den Kristall in der Lichtung.';
+      case 5: return !f.t5 ? 'Verbinde die Sterne zum Sternbild der Steinplatte.' : 'Geh über die Lichtbrücke und nimm den Kristall.';
+      case 6: return P().finished ? 'Die Nordlichter leuchten.' : !got('c6') ? 'Erwecke das sechste Licht unter dem Eis.' : (Array.isArray(f.alt) ? f.alt.filter(Boolean).length : 0) < 6 ? 'Setze alle sechs Kristalle in den Altar ein.' : 'Aktiviere den zentralen Lichtmechanismus.';
+    }
+    return '';
+  }
+  function togglePanel(kind) {
+    if (panel.classList.contains('open') && panel.dataset.kind === kind) { closeOverlays(); return; }
+    pop.classList.remove('open');
+    panel.dataset.kind = kind;
+    if (kind === 'inv') renderInv(g.invTab || 'items'); else renderHints();
+    panel.classList.add('open'); panel.inert = false; pop.inert = true; setActive(root.querySelector(kind === 'inv' ? '#nlInvBtn' : '#nlHintBtn'));
+  }
+  function renderInv(tab) {
+    g.invTab = tab;
+    const p = P();
+    let html = `<h3>Inventar</h3><div class="rh-tabs"><button type="button" class="rh-tab ${tab === 'items' ? 'on' : ''}" data-tab="items">Lichtkristalle</button><button type="button" class="rh-tab ${tab === 'notes' ? 'on' : ''}" data-tab="notes">Hinweise (${p.notes.length})</button></div>`;
+    if (tab === 'items') {
+      const list = Object.keys(NL_ITEMS).filter(c => got(c));
+      html += list.length ? `<div class="rh-items">${list.map(id => `<button type="button" class="rh-it ${g.sel === id ? 'sel' : ''} ${p.used.includes(id) ? 'used' : ''}" data-it="${id}">${nlItemSvg(id, 44)}${NL_ITEMS[id].name.replace('Lichtkristall ', '')}${p.used.includes(id) ? '<br><span style="opacity:.7">im Altar</span>' : ''}</button>`).join('')}</div><p class="rh-desc" id="nlDesc">${g.sel ? `Ausgewählt: <b>${NL_ITEMS[g.sel].name}</b> – tippe in der Szene auf ein Ziel.` : 'Tippe einen Kristall an, um ihn anzusehen und auszuwählen.'}</p>`
+        : '<p class="rh-desc">Noch hast du keinen Lichtkristall gefunden.</p>';
+    } else {
+      html += p.notes.length ? p.notes.map(n => `<div class="rh-note"><b>${NL_NOTES[n].title}</b>${NL_NOTES[n].fig ? figure(NL_NOTES[n].fig) : ''}<p style="white-space:pre-line">${NL_NOTES[n].text}</p></div>`).join('') : '<p class="rh-desc">Noch keine Hinweise.</p>';
+    }
+    panelBody.innerHTML = html;
+    panelBody.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => { playSound('click'); renderInv(b.dataset.tab); }));
+    panelBody.querySelectorAll('[data-it]').forEach(b => b.addEventListener('click', () => {
+      const id = b.dataset.it, p = P(), d = panelBody.querySelector('#nlDesc');
+      playSound('click');
+      if (p.used.includes(id)) { d.innerHTML = `<b>${NL_ITEMS[id].name}</b> – ${NL_ITEM_DESC[id]} <i>(leuchtet im Altar)</i>`; return; }
+      if (g.sel === id) { select(null); renderInv('items'); return; }
+      select(id); closeOverlays(); say(`<b>${NL_ITEMS[id].name}</b> – ${NL_ITEM_DESC[id]}`, 3600);
+    }));
+  }
+  function renderHints() {
+    const p = P(), k = p.loc === 'area' ? p.area : null;
+    let html = '<h3>Hinweise</h3>';
+    if (!k) html += '<p class="rh-hint">Wähle auf der Karte ein Gebiet. Dort kannst du dir bei Bedarf Hinweise holen.</p>';
+    else if ((k < 6 && got(NL_AREAS[k - 1].crystal)) || (k === 6 && p.finished)) html += '<p class="rh-hint">Hier ist alles geschafft. Auf der Karte wartet das nächste Gebiet.</p>';
+    else {
+      const lv = p.hints[k] || 0, names = ['Kleiner Denkanstoß', 'Konkreter Hinweis', 'Deutliche Hilfestellung'];
+      html += `<p style="font-size:.8rem;color:#8a9ac0;margin:0 0 .3rem">${NL_AREAS[k - 1].name}</p>`;
+      html += NL_HINTS[k].slice(0, lv).map((h, i) => `<div class="rh-hint"><small>${names[i]}</small>${h}</div>`).join('');
+      if (lv < 3) html += `<button type="button" class="rh-btn ${lv ? 'soft' : ''}" id="nlMoreHint" style="margin-top:.5rem">${lv ? 'Weiteren Hinweis zeigen' : 'Hinweis anzeigen'}</button>`;
+    }
+    panelBody.innerHTML = html;
+    const m = panelBody.querySelector('#nlMoreHint');
+    if (m) m.addEventListener('click', () => { const p = P(); p.hints[k] = Math.min(3, (p.hints[k] || 0) + 1); save(); playSound('hint'); renderHints(); });
+  }
+  function togglePop(kind) {
+    if (pop.classList.contains('open') && pop.dataset.kind === kind) { closeOverlays(); return; }
+    panel.classList.remove('open');
+    pop.dataset.kind = kind;
+    if (kind === 'prog') {
+      pop.innerHTML = `<p style="margin:0 0 .4rem;font-size:.82rem;color:#8a9ac0">Lichtkristalle: <b style="color:#f2e2b8">${crystalsFound()}/6</b></p>` + Object.keys(NL_ITEMS).map(c => `<div class="rh-deerrow ${got(c) ? 'got' : ''}"><i style="color:${got(c) ? NL_ITEMS[c].col : ''}">${got(c) ? '◆' : '·'}</i>${NL_ITEMS[c].name.replace('Lichtkristall ', '')}</div>`).join('');
+      setActive(root.querySelector('#nlProgBtn'));
+    } else {
+      pop.innerHTML = `<button type="button" class="rh-toggle ${g.musicMuted ? '' : 'on'}" id="nlTglMusic">Musik<span class="sw"></span></button><button type="button" class="rh-toggle ${g.sfxMuted ? '' : 'on'}" id="nlTglSfx">Geräusche<span class="sw"></span></button>`;
+      pop.querySelector('#nlTglMusic').addEventListener('click', e => { g.musicMuted = !g.musicMuted; e.currentTarget.classList.toggle('on', !g.musicMuted); });
+      pop.querySelector('#nlTglSfx').addEventListener('click', e => { g.sfxMuted = !g.sfxMuted; e.currentTarget.classList.toggle('on', !g.sfxMuted); if (!g.sfxMuted) playSound('click'); });
+      setActive(root.querySelector('#nlSetBtn'));
+    }
+    pop.classList.add('open'); pop.inert = false; panel.inert = true;
+  }
+
+  // ---------- Szenen ----------
+  function defs() {
+    return `<defs>
+      <linearGradient id="nlNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050816"/><stop offset=".55" stop-color="#101a3a"/><stop offset="1" stop-color="#26355e"/></linearGradient>
+      <linearGradient id="nlSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6d4ea"/><stop offset="1" stop-color="#8a9cc0"/></linearGradient>
+      <linearGradient id="nlIceG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfeaff"/><stop offset="1" stop-color="#6a9ac8"/></linearGradient>
+      <linearGradient id="nlRoom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141c34"/><stop offset="1" stop-color="#22284a"/></linearGradient>
+      <linearGradient id="nlCaveG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0a1c"/><stop offset="1" stop-color="#1e1838"/></linearGradient>
+      <linearGradient id="nlA1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(90,255,170,0)"/><stop offset=".5" stop-color="rgba(90,255,170,.7)"/><stop offset="1" stop-color="rgba(90,255,170,0)"/></linearGradient>
+      <linearGradient id="nlA2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(90,170,255,0)"/><stop offset=".5" stop-color="rgba(90,170,255,.6)"/><stop offset="1" stop-color="rgba(90,170,255,0)"/></linearGradient>
+      <linearGradient id="nlA3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(190,120,255,0)"/><stop offset=".5" stop-color="rgba(190,120,255,.55)"/><stop offset="1" stop-color="rgba(190,120,255,0)"/></linearGradient>
+      <linearGradient id="nlBeamG" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="rgba(255,255,255,.95)"/><stop offset="1" stop-color="rgba(200,240,255,0)"/></linearGradient>
+      <radialGradient id="nlWarm"><stop offset="0" stop-color="rgba(255,215,140,.55)"/><stop offset="1" stop-color="rgba(255,200,120,0)"/></radialGradient>
+      <radialGradient id="nlCool"><stop offset="0" stop-color="rgba(160,210,255,.45)"/><stop offset="1" stop-color="rgba(160,210,255,0)"/></radialGradient>
+      <radialGradient id="nlVig"><stop offset=".62" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(0,0,0,.9)"/></radialGradient>
+      <filter id="nlBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
+      <filter id="nlBlurBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+      <filter id="nlGlowF" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="nlClip"><rect width="1200" height="750"/></clipPath>
+    </defs>`;
+  }
+  function hot(key, label, hit, inner = '') { return `<g class="rh-hot" data-hot="${key}" tabindex="0" role="button" aria-label="${label}">${inner}${hit.replace('/>', ' fill="transparent"/>')}</g>`; }
+  let hotHandler = () => {};
+  function scene(inner, opts = {}) {
+    const [top, mid, ground, hz] = opts.bleed || ['#050816', 'url(#nlNight)', '#8a9cc0', 620];
+    const bleed = `<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${ground}"/>`;
+    const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''} ${opts.cls || ''}" id="nlScene" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#nlClip)">${inner}</g></svg>`;
+    stage.querySelectorAll('.rh-hot').forEach(h => {
+      const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
+      h.addEventListener('click', fire);
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+    });
+    root.style.background = top;
+    return stage.querySelector('svg');
+  }
+  function aurora(op = 1, cls = '') {
+    return `<g class="${cls}" opacity="${op}" filter="url(#nlBlurBig)">
+      <path class="nl-wave" d="M-100 260 C150 120 350 300 600 170 S1000 120 1300 220 L1300 330 C1000 230 800 300 600 280 S200 260 -100 380 Z" fill="url(#nlA1)"/>
+      <path class="nl-wave2" d="M-100 180 C200 60 420 200 700 90 S1100 70 1300 130 L1300 220 C1100 160 900 200 700 190 S250 160 -100 270 Z" fill="url(#nlA2)"/>
+      <path class="nl-wave" d="M200 120 C400 20 600 140 850 50 S1150 40 1300 80 L1300 150 C1100 110 950 160 820 140 S450 110 200 200 Z" fill="url(#nlA3)"/></g>`;
+  }
+  function landscape(light = 0) {
+    return `${hillsPath(470, '#2a3a62', 60, 1)}${hillsPath(520, '#3a4c78', 40, 2)}
+      <path d="M0 560 Q300 530 600 550 T1200 540 V750 H0 Z" fill="url(#nlSnow)"/>
+      ${[60, 140, 230, 980, 1070, 1150].map((x, i) => nlFir(x, 580 + (i % 2) * 10, 160 + (i % 3) * 30, '#123030')).join('')}
+      ${light ? `<rect width="1200" height="750" fill="rgba(120,255,200,${.07 * light})"/>` : ''}`;
+  }
+  function hillsPath(y, col, amp, seed) { let d = `M0 750 L0 ${y}`; for (let x = 0; x <= 1200; x += 150) d += ` L${x + 75} ${y - amp * (.5 + .5 * Math.sin((x + seed * 97) * .013))} L${x + 150} ${y - amp * .2 * Math.cos((x + seed * 31) * .02)}`; return `<path d="${d} L1200 750 Z" fill="${col}"/>`; }
+
+  // =================== Einstieg ===================
+  function showIntro() {
+    const p = P(); p.loc = 'intro'; save(); updateBar();
+    scene(`<rect width="1200" height="750" fill="url(#nlNight)"/>${nlStars(26, 1200, 750, 3, 380)}${landscape(0)}
+      <g transform="translate(620 470)">
+        <ellipse cx="0" cy="96" rx="60" ry="9" fill="rgba(0,0,0,.25)"/>
+        <path d="M-46 94 Q-50 10 -24 -20 L24 -20 Q50 10 46 94 Z" fill="#2a3a6a"/><path d="M-24 -20 Q0 -10 24 -20 L20 90 L-20 90 Z" fill="#344a80" opacity=".6"/>
+        <circle cx="0" cy="-40" r="20" fill="#e8d0b8"/><path d="M-18 -36 Q-20 -2 0 12 Q20 -2 18 -36 Q8 -28 0 -30 Q-8 -28 -18 -36 Z" fill="#eef2f8"/>
+        <path d="M-26 -44 Q-24 -84 0 -96 Q24 -84 26 -44 Q12 -62 0 -60 Q-12 -62 -26 -44 Z" fill="#2a3a6a"/><circle cx="-6" cy="-44" r="2" fill="#1a1a2a"/><circle cx="6" cy="-44" r="2" fill="#1a1a2a"/>
+        <path d="M58 -90 V96" stroke="#6a5038" stroke-width="7" stroke-linecap="round"/><circle cx="58" cy="-96" r="12" fill="#bfe6ff" opacity=".5" class="nl-glow"/><circle cx="58" cy="-96" r="7" fill="#e8f6ff"/>
+      </g>`, {label:'Das dunkle Winterland', bleed:['#050816', 'url(#nlNight)', '#8a9cc0', 560]});
+    hotHandler = () => {};
+    const st = document.createElement('div'); st.className = 'rh-story rh-fade';
+    st.innerHTML = `<div class="rh-story-in"><div class="who">Der Hüter der Nordlichter</div><div class="rh-scrolltext"><p>${NL_KEEPER}</p></div><button type="button" class="rh-btn" id="nlIntroGo">Die alte Karte öffnen</button></div>`;
+    st.style.opacity = '0'; st.style.transition = 'opacity 1.2s';
+    root.appendChild(st);
+    g.later(() => { st.style.opacity = '1'; }, 1300);
+    st.querySelector('#nlIntroGo').addEventListener('click', () => { st.remove(); playSound('paper'); F().intro = true; note('keeper'); save(); goMap(); g.later(() => say('Die alte Karte des Winterlands. Beginne bei der <b>alten Sternwarte</b>.', 4600), 600); });
+    g.later(() => st.querySelector('#nlIntroGo').focus({preventScroll:true}), 1300);
+  }
+
+  // =================== Karte ===================
+  function goMap() {
+    const p = P(); p.loc = 'map'; g.sub = null; save(); select(null); updateBar();
+    root.querySelectorAll('.rh-center,.rh-story').forEach(e => e.remove());
+    const n = crystalsFound();
+    const icon = (id, locked) => {
+      const c = locked ? '#6a7896' : '#e8f0ff';
+      switch (id) {
+        case 1: return `<rect x="-26" y="-6" width="52" height="34" fill="${locked ? '#3a4a6a' : '#5a6a9a'}"/><path d="M-30 -6 A30 30 0 0 1 30 -6 Z" fill="${c}"/><path d="M-4 -34 L4 -34 L4 -6 L-4 -6 Z" fill="#1a2440"/><path d="M6 -14 L30 -40" stroke="#c9a24a" stroke-width="6" stroke-linecap="round"/>`;
+        case 2: return `<path d="M-40 26 Q-34 -26 0 -32 Q34 -26 40 26 Z" fill="#4a4a6a"/><path d="M-16 26 Q-14 -4 0 -6 Q14 -4 16 26 Z" fill="#0c0a1c"/>${locked ? '' : nlGem(0, 22, .3, '#c88aff')}`;
+        case 3: return `<path d="M-34 -34 H34 L28 28 H-28 Z" fill="#4a5a7a"/><path d="M-14 -34 Q-10 0 -16 28 H16 Q10 0 14 -34 Z" fill="${locked ? '#7a8aaa' : '#cfeaff'}"/>`;
+        case 4: return `${nlFir(-18, 30, 60, locked ? '#2a4040' : '#1a5040')}${nlFir(18, 30, 70, locked ? '#2a4040' : '#1a5040')}${locked ? '' : '<circle cx="-14" cy="-6" r="5" fill="#ff7a7a"/><circle cx="16" cy="-14" r="5" fill="#7aff9a"/><circle cx="4" cy="8" r="5" fill="#7a9aff"/>'}`;
+        case 5: return `<path d="M-46 30 L-46 0 L-18 0 L-18 30 Z M18 30 L18 0 L46 0 L46 30 Z" fill="#5a6a8a"/><path d="M-18 4 Q0 -22 18 4" stroke="${locked ? '#6a7896' : '#ffd36a'}" stroke-width="4" fill="none" stroke-dasharray="${locked ? '4 5' : ''}"/>${[-30, -12, 6, 24].map((x, i) => `<circle cx="${x}" cy="${-26 - (i % 2) * 8}" r="2.6" fill="#fff"/>`).join('')}`;
+        case 6: return `<ellipse cx="0" cy="22" rx="40" ry="10" fill="#4a5a7a"/>${nlGem(0, 22, .45, locked ? '#5a6080' : (p.finished ? '#ff8ad0' : '#b8c0e0'), !locked)}`;
+      }
+      return '';
+    };
+    const nodes = NL_AREAS.map(a => {
+      const locked = a.id > p.unlocked, done = a.id < 6 ? got(a.crystal) : p.finished, cur = p.area === a.id && !done;
+      return `<g class="${locked ? '' : 'rh-hot'}" ${locked ? '' : `data-hot="a${a.id}" tabindex="0" role="button"`} aria-label="${a.name}${locked ? ' (noch nicht erreichbar)' : done ? ' (Kristall gefunden)' : ''}" style="${locked ? 'opacity:.5;filter:saturate(.4)' : ''}">
+        ${cur && !locked ? `<circle cx="${a.mx}" cy="${a.my}" r="68" fill="rgba(255,236,190,.16)" class="rh-pulse"/>` : ''}
+        <g transform="translate(${a.mx} ${a.my})">${icon(a.id, locked)}</g>
+        <text x="${a.mx}" y="${a.my + 66}" text-anchor="middle" font-size="18" font-family="Playfair Display, serif" fill="${locked ? '#6a7896' : '#eef2fb'}">${locked ? '· · ·' : a.short}</text>
+        ${done ? `<g transform="translate(${a.mx + 40} ${a.my - 36})" class="nl-glow">${nlGem(0, 12, .28, NL_ITEMS[a.crystal].col)}</g>` : ''}
+        <circle cx="${a.mx}" cy="${a.my + 10}" r="74" fill="transparent"/></g>`;
+    }).join('');
+    let path = ''; for (let i = 0; i < 5; i++) { const a = NL_AREAS[i], b = NL_AREAS[i + 1]; path += `<path d="M${a.mx} ${a.my + 30} Q${(a.mx + b.mx) / 2 + (i % 2 ? 60 : -60)} ${(a.my + b.my) / 2 + 40} ${b.mx} ${b.my + 30}" stroke="${p.unlocked > i + 1 ? '#c9a24a' : '#4a5878'}" stroke-width="3" stroke-dasharray="3 11" stroke-linecap="round" fill="none"/>`; }
+    scene(`<rect width="1200" height="750" fill="url(#nlNight)"/>${nlStars(70, 1200, 750, 11, 260)}${aurora(p.finished ? 1 : n / 6 * .55, '')}
+      <path d="M0 330 L120 220 L220 160 L330 250 L460 170 L590 260 L720 130 L860 240 L960 180 L1080 260 L1200 200 V750 H0 Z" fill="#2a3a64"/>
+      <path d="M190 185 L220 160 L250 190 L232 186 Z M690 160 L720 130 L752 162 L730 156 Z M935 200 L960 180 L985 205 L962 198 Z M430 195 L460 170 L488 196 Z" fill="#e8f0fb"/>
+      <path d="M0 360 Q300 300 600 350 T1200 330 V750 H0 Z" fill="#a8b8d6"/>
+      <path d="M0 420 Q300 380 600 410 T1200 400 V750 H0 Z" fill="#c6d4ea"/>
+      <ellipse cx="560" cy="470" rx="150" ry="40" fill="#9ac0e0"/><path d="M450 466 Q520 452 600 468 M520 484 Q580 476 640 486" stroke="#e8f4ff" stroke-width="3" fill="none" opacity=".7"/><text x="560" y="530" text-anchor="middle" font-size="13" fill="#5a6a8a" font-style="italic">Der gefrorene See</text>
+      ${[[110, 470], [160, 640], [440, 650], [880, 620], [1130, 600], [920, 320], [610, 640], [1150, 400]].map(([x, y], i) => nlFir(x, y, 60 + (i % 3) * 14, '#1a4a44') + nlFir(x + 26, y + 6, 50, '#16403c')).join('')}
+      ${path}${nodes}
+      <text x="1160" y="726" text-anchor="end" font-size="15" font-family="Playfair Display, serif" fill="#5a6a8a" font-style="italic">Karte des Winterlands</text>`, {label:'Karte des Winterlands', bleed:['#050816', 'url(#nlNight)', '#c6d4ea', 420]});
+    hotHandler = k => { playSound('door'); goArea(Number(k.slice(1))); };
+  }
+  function goArea(n) {
+    const p = P(); if (n > p.unlocked) return;
+    p.loc = 'area'; p.area = n; if (!p.visited.includes(n)) p.visited.push(n); g.sub = null; save(); select(null); g.busy = false; g.lock = false;
+    root.querySelectorAll('.rh-center,.rh-story').forEach(e => e.remove());
+    refresh();
+    if (!F()['seen' + n]) { F()['seen' + n] = true; save(); g.later(() => say({1:'Die alte Sternwarte. Durch die offene Kuppel sieht man den dunklen Himmel.', 2:'Vier Kristalle stehen im Kreis um einen alten Klangstein. Leise summen sie.', 3:'Der Wasserfall ist mitten im Sturz gefroren. Hinter dem Eis schimmert etwas.', 4:'Ein stiller Wald. Drei alte Laternen warten darauf, angezündet zu werden.', 5:'Eine tiefe Schlucht. Am Himmel darüber funkeln Sterne – und neben dir liegt eine Steinplatte.', 6:'Das Herz der Nordlichter. Ein Altar mit sechs Vertiefungen umgibt einen riesigen, erloschenen Kristall.'}[n], 4800), 400); }
+  }
+  function refresh() { const p = P(); if (p.loc !== 'area') return; ({1:area1, 2:area2, 3:area3, 4:area4, 5:area5, 6:area6})[p.area](); updateBar(); }
+
+  // =================== Gebiet 1: Sternwarte ===================
+  function area1() {
+    if (g.sub === 'scope') return scope();
+    const f = F(), solved = !!f.t1, has = got('c1');
+    scene(`<rect width="1200" height="750" fill="url(#nlRoom)"/>
+      <path d="M140 420 A460 360 0 0 1 1060 420 Z" fill="#1c2848"/>
+      <path d="M560 70 L640 70 L700 420 L500 420 Z" fill="#070b1a"/>${nlStars(30, 1200, 420, 21, 420).replace(/<circle/g, '<circle clip-path="url(#nlSlit)"')}
+      <clipPath id="nlSlit"><path d="M560 70 L640 70 L700 420 L500 420 Z"/></clipPath>
+      ${solved ? '<path d="M600 80 L610 420" stroke="#fff6d8" stroke-width="8" opacity=".55" filter="url(#nlGlowF)"/>' : ''}
+      ${[0, 1, 2, 3, 4, 5, 6].map(i => `<path d="M${140 + i * 153} 420 Q600 ${80 + Math.abs(3 - i) * 30} ${140 + i * 153} 420" stroke="#2a3a62" stroke-width="3" fill="none" opacity=".5"/>`).join('')}
+      <rect y="420" width="1200" height="330" fill="#2a2f52"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${i * 160} 420 L${i * 160 - 120} 750" stroke="#22264a" stroke-width="3"/>`).join('')}
+      <!-- Teleskop -->
+      ${hot('scope', 'Großes Teleskop', '<rect x="470" y="250" width="320" height="380" rx="20"/>', `<path d="M600 610 L560 680 M600 610 L640 680 M600 610 L600 690" stroke="#6a5a48" stroke-width="10" stroke-linecap="round"/><circle cx="600" cy="600" r="22" fill="#4a3a2a"/><g transform="rotate(-38 600 600)"><rect x="520" y="560" width="330" height="70" rx="22" fill="#b8903e"/><rect x="520" y="560" width="330" height="20" rx="10" fill="#e0bc6a" opacity=".6"/><rect x="840" y="552" width="34" height="86" rx="8" fill="#8a6a2a"/><rect x="480" y="574" width="46" height="42" rx="8" fill="#6a5a48"/></g>`)}
+      <!-- Sternenkarte -->
+      ${hot('map', 'Sternenkarte auf dem Tisch', '<rect x="150" y="470" width="260" height="170" rx="12"/>', `<path d="M160 560 L400 560 L380 660 L180 660 Z" fill="#4a3a2a"/><rect x="170" y="540" width="220" height="30" rx="4" fill="#5a4a36"/><path d="M190 478 L370 478 L380 548 L180 548 Z" fill="#e8dcc0"/>${NL_SKY.pat.map(([x, y], i) => `<circle cx="${280 + x * .45}" cy="${520 + y * .3}" r="${i === 3 ? 4.5 : 3.2}" fill="#2a3a6a"/>`).join('')}<polyline points="${NL_SKY.pat.map(([x, y]) => `${280 + x * .45},${520 + y * .3}`).join(' ')}" stroke="#8a6a3a" stroke-width="1.2" fill="none" stroke-dasharray="3 3"/>`)}
+      <!-- Wandzeichnung -->
+      ${hot('mural', 'Alte Wandzeichnung', '<rect x="880" y="180" width="230" height="170" rx="12"/>', `<rect x="890" y="190" width="210" height="150" rx="10" fill="#1a2240" stroke="#5a6a9a" stroke-width="2"/><path d="M900 330 L960 260 L1000 300 L1040 240 L1090 330 Z" fill="#3a4a7a"/><path d="M930 300 L1070 214" stroke="#c9a24a" stroke-width="2" stroke-dasharray="5 4"/>${[[1060, 220], [1072, 205], [1085, 215], [1092, 230]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff2c8"/>`).join('')}<path d="M1074 214 l8 -8 m0 0 l-9 0 m9 0 l0 9" stroke="#c9a24a" stroke-width="2" fill="none"/>`)}
+      <!-- Verborgenes Fach -->
+      ${hot('comp', solved ? 'Geöffnetes Fach' : 'Steinplatte im Boden', '<rect x="880" y="560" width="200" height="120" rx="12"/>', solved ? `<path d="M890 620 L1070 620 L1050 670 L910 670 Z" fill="#0a0e1c"/>${has ? '' : `<g class="nl-glow">${nlGem(980, 660, .62, NL_ITEMS.c1.col, true, 'orient')}</g>`}` : `<path d="M890 620 L1070 620 L1050 670 L910 670 Z" fill="#3a3f62"/><path d="M930 645 h100" stroke="#22264a" stroke-width="3"/>${nlSym('orient', 980, 644, .8, '#5a6a9a')}`)}
+      ${kmLamp(240, 230, true)}`, {label:'Die alte Sternwarte', bleed:['#141c34', 'url(#nlRoom)', '#2a2f52', 420]});
+    hotHandler = k => {
+      const f = F();
+      if (g.sel) return wrongItem('Kristalle gehören erst ins Herz der Nordlichter.');
+      if (k === 'map') return paper('starmap');
+      if (k === 'mural') return paper('mural');
+      if (k === 'scope') { if (f.t1) return say('Das Teleskop zeigt noch immer auf den Wächter.'); playSound('gear'); g.sub = 'scope'; scope(); if (!P().notes.includes('starmap')) g.later(() => say('Was suchst du eigentlich am Himmel? Vielleicht verrät es die Sternenkarte auf dem Tisch.', 4200), 500); return; }
+      if (k === 'comp') { if (!f.t1) return say('Eine Steinplatte mit dem Zeichen eines Sterns. Sie lässt sich nicht bewegen.', 3200); if (!got('c1')) { crystalFound('c1', 'Im Fach ruht der <b>Lichtkristall der Orientierung</b>!', 1); area1(); } else say('Das Fach ist leer.'); }
+    };
+  }
+  function scope() {
+    const T = NL_SKY, f = F();
+    let vx = typeof f.tx === 'number' ? f.tx : T.start[0], vy = typeof f.ty === 'number' ? f.ty : T.start[1];
+    const svg = scene(`<rect width="1200" height="750" fill="#03050c"/>
+      <clipPath id="nlEyeClip"><circle cx="${T.cx}" cy="${T.cy}" r="${T.R}"/></clipPath>
+      <g clip-path="url(#nlEyeClip)"><rect x="${T.cx - T.R}" y="${T.cy - T.R}" width="${T.R * 2}" height="${T.R * 2}" fill="#0a1230"/>
+        <g id="nlSky"><path d="M0 1400 Q900 900 1600 700 T3000 200" stroke="rgba(180,200,255,.07)" stroke-width="260" fill="none"/>${nlSkyStars()}${T.pat.map(([ox, oy], i) => `<circle cx="${T.tx + ox}" cy="${T.ty + oy}" r="${i === 3 ? 5.5 : 4}" fill="#fff6d8"/><circle cx="${T.tx + ox}" cy="${T.ty + oy}" r="${i === 3 ? 12 : 9}" fill="#fff6d8" opacity=".18"/>`).join('')}</g>
+        <path d="M${T.cx - T.R} ${T.cy} H${T.cx + T.R} M${T.cx} ${T.cy - T.R} V${T.cy + T.R}" stroke="rgba(200,220,255,.12)" stroke-width="1.5"/>
+        <g id="nlRings">${T.pat.map(([ox, oy]) => `<circle cx="${T.cx + ox}" cy="${T.cy + oy}" r="17" fill="none" stroke="rgba(232,192,96,.45)" stroke-width="2" stroke-dasharray="4 4"/>`).join('')}</g>
+        <circle cx="${T.cx}" cy="${T.cy}" r="${T.R}" fill="url(#nlVig)" pointer-events="none"/></g>
+      <circle id="nlHalo" cx="${T.cx}" cy="${T.cy}" r="${T.R + 8}" fill="none" stroke="#e8c060" stroke-width="10" opacity=".1" filter="url(#nlGlowF)"/>
+      <circle cx="${T.cx}" cy="${T.cy}" r="${T.R + 8}" fill="none" stroke="#8a6a2a" stroke-width="12"/>
+      <circle id="nlEye" cx="${T.cx}" cy="${T.cy}" r="${T.R}" fill="transparent"/>
+      ${[['up', 0, -1, 1040, 320], ['down', 0, 1, 1040, 480], ['left', -1, 0, 960, 400], ['right', 1, 0, 1120, 400]].map(([id, dx, dy, x, y]) => hot('mv_' + id, {up:'Nach oben schwenken', down:'Nach unten schwenken', left:'Nach links schwenken', right:'Nach rechts schwenken'}[id], `<circle cx="${x}" cy="${y}" r="42"/>`, `<circle cx="${x}" cy="${y}" r="32" fill="#1a2240"/><path d="${dx ? `M${x - 6 * dx} ${y - 12} L${x + 8 * dx} ${y} L${x - 6 * dx} ${y + 12}` : `M${x - 12} ${y - 6 * dy} L${x} ${y + 8 * dy} L${x + 12} ${y - 6 * dy}`}" stroke="#e8f0ff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`)).join('')}
+      ${hot('back', 'Zurück in die Sternwarte', '<rect x="60" y="350" width="200" height="100" rx="14"/>', '<text x="160" y="408" text-anchor="middle" font-size="18" fill="#a8b8d8">↩ zurück</text>')}
+      <text x="${T.cx}" y="${T.cy + T.R + 48}" text-anchor="middle" font-size="15" fill="#6a7896">Ziehe den Himmel oder nutze die Pfeile</text>`, {label:'Blick durch das Teleskop', bleed:['#03050c', '#03050c', '#03050c', 750]});
+    const sky = svg.querySelector('#nlSky'), rings = svg.querySelectorAll('#nlRings circle'), halo = svg.querySelector('#nlHalo');
+    let lastHint = 0, lastTick = 0;
+    function upd() {
+      sky.setAttribute('transform', `translate(${(T.cx - vx).toFixed(1)} ${(T.cy - vy).toFixed(1)})`);
+      const d = Math.hypot(vx - T.tx, vy - T.ty), pr = Math.max(0, 1 - d / 700);
+      halo.setAttribute('opacity', (.08 + .8 * pr * pr).toFixed(2));
+      rings.forEach(c => { c.setAttribute('stroke', d < 120 ? `rgba(255,220,130,${(.5 + .5 * (1 - d / 120)).toFixed(2)})` : 'rgba(232,192,96,.45)'); c.setAttribute('stroke-dasharray', d < T.tol ? '' : '4 4'); });
+      const now = performance.now();
+      if (d < 160 && now - lastHint > 5000 && !F().t1) { lastHint = now; say('Ganz nah – die Sterne sind fast in den Kreisen!', 2400); }
+    }
+    g.scopeSet = (nx, ny, fin) => {
+      vx = Math.max(T.R, Math.min(T.w - T.R, nx)); vy = Math.max(T.R, Math.min(T.h - T.R, ny));
+      upd(); const now = performance.now(); if (now - lastTick > 90) { lastTick = now; playSound('tick'); }
+      if (fin) { F().tx = Math.round(vx); F().ty = Math.round(vy); saveSoon(); checkScope(); }
+    };
+    g.scopeGet = () => [vx, vy];
+    upd();
+    const eye = svg.querySelector('#nlEye');
+    let drag = null;
+    const toSvg = (cx, cy) => { const pt = svg.createSVGPoint(); pt.x = cx; pt.y = cy; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+    eye.addEventListener('pointerdown', e => { if (F().t1 || g.busy) return; e.preventDefault(); eye.setPointerCapture(e.pointerId); const q = toSvg(e.clientX, e.clientY); drag = {x:q.x, y:q.y, vx, vy}; });
+    eye.addEventListener('pointermove', e => { if (!drag) return; const q = toSvg(e.clientX, e.clientY); g.scopeSet(drag.vx - (q.x - drag.x), drag.vy - (q.y - drag.y), false); });
+    const end = () => { if (!drag) return; drag = null; g.scopeSet(vx, vy, true); };
+    eye.addEventListener('pointerup', end); eye.addEventListener('pointercancel', end);
+    hotHandler = k => {
+      if (k === 'back') { g.sub = null; playSound('click'); area1(); return; }
+      if (k.startsWith('mv_')) { if (F().t1) return; const d = {up:[0, -1], down:[0, 1], left:[-1, 0], right:[1, 0]}[k.slice(3)]; scopeMove(d[0] * T.step, d[1] * T.step); }
+    };
+  }
+  function scopeMove(dx, dy) { if (g.sub !== 'scope' || !g.scopeSet || F().t1 || g.busy) return; const [x, y] = g.scopeGet(); g.scopeSet(x + dx, y + dy, true); }
+  function checkScope() {
+    const T = NL_SKY, [x, y] = g.scopeGet(), f = F();
+    if (f.t1 || Math.hypot(x - T.tx, y - T.ty) > T.tol) return;
+    f.t1 = true; f.tx = T.tx; f.ty = T.ty; save(); g.busy = true;
+    g.scopeSet(T.tx, T.ty, false);
+    stage.querySelectorAll('#nlRings circle').forEach(c => { c.setAttribute('stroke', '#ffe8a0'); c.setAttribute('stroke-width', '4'); c.setAttribute('filter', 'url(#nlGlowF)'); });
+    playSound('magic'); [784, 988, 1175, 1568].forEach((fr, i) => g.later(() => tone(fr, .06, 1.4), 200 + i * 220));
+    say('Der <b>Wächter</b> steht genau im Okular! Ein Lichtsignal zuckt über den Himmel …', 4000);
+    g.later(() => { g.busy = false; g.sub = null; area1(); updateBar(); playSound('unlock'); say('Mit einem Knirschen öffnet sich ein verborgenes Fach im Boden.', 4000); }, 2600);
+  }
+
+  // =================== Gebiet 2: Kristallhöhle ===================
+  const KPOS = [[260, 480], [460, 420], [740, 420], [940, 480]];
+  function area2() {
+    const f = F(), round = f.round || 0, done = round >= 4, has = got('c2');
+    scene(`<rect width="1200" height="750" fill="url(#nlCaveG)"/>
+      <path d="M0 0 H1200 V110 Q1000 160 800 120 Q600 170 400 120 Q200 160 0 110 Z" fill="#070614"/>
+      ${Array.from({length:14}, (_, i) => `<path d="M${50 + i * 85} 110 L${62 + i * 85} ${150 + (i * 31) % 60} L${74 + i * 85} 110 Z" fill="#0d0b20"/>`).join('')}
+      <path d="M0 620 Q600 580 1200 620 V750 H0 Z" fill="#241e44"/>
+      ${nlGem(80, 680, .5, '#5aa8ff')}${nlGem(1130, 690, .45, '#ff8ab8')}${nlGem(150, 200, .3, '#b88aff')}${nlGem(1060, 210, .3, '#6ae0a0')}
+      <!-- Kristallkammer -->
+      <path d="M520 330 L520 210 Q600 150 680 210 L680 330 Z" fill="${done ? '#05040c' : '#2a2448'}" stroke="#3a3460" stroke-width="6"/>
+      ${done ? `<path d="M535 330 L535 216 Q600 168 665 216 L665 330 Z" fill="url(#nlCool)"/>${has ? '' : hot('chamber', 'Lichtkristall in der Kammer', '<rect x="530" y="190" width="140" height="140" rx="10"/>', `<g class="nl-glow">${nlGem(600, 320, .8, NL_ITEMS.c2.col, true, 'note')}</g>`)}` : `<path d="M600 160 V330" stroke="#3a3460" stroke-width="4"/>`}
+      <!-- Runden -->
+      ${[0, 1, 2, 3].map(i => `<circle cx="${555 + i * 30}" cy="355" r="8" fill="${i < round ? '#f2e2b8' : '#2a2448'}" ${i < round ? 'filter="url(#nlGlowF)"' : ''}/>`).join('')}
+      <!-- Klangstein -->
+      ${hot('play', done ? 'Klangstein' : 'Klangstein – Folge abspielen', '<rect x="520" y="520" width="160" height="120" rx="16"/>', `<path d="M530 640 Q526 560 600 548 Q674 560 670 640 Z" fill="#3a3460"/><path d="M560 600 q20 -18 40 0 t40 0" stroke="${done ? '#6a6090' : '#f2e2b8'}" stroke-width="4" fill="none" stroke-linecap="round" class="${done ? '' : 'nl-glow'}"/>`)}
+      ${KPOS.map(([x, y], i) => { const t = NL_TONES[i]; return hot('k' + i, `${t.name}er Kristall ${t.sym}`, `<rect x="${x - 70}" y="${y - 160}" width="140" height="230" rx="18"/>`, `<ellipse cx="${x}" cy="${y + 60}" rx="60" ry="14" fill="#16122c"/><g class="nl-k" id="nlK${i}" style="color:${t.col}">${nlGem(x, y + 50, 1.25, t.col, true)}<text x="${x}" y="${y - 10}" text-anchor="middle" font-size="26" fill="#fff" opacity=".9">${t.sym}</text></g>`); }).join('')}`, {label:'Die Kristallhöhle', bleed:['#070614', 'url(#nlCaveG)', '#241e44', 620]});
+    hotHandler = k => {
+      const f = F();
+      if (g.sel) return wrongItem('Kristalle gehören erst ins Herz der Nordlichter.');
+      if (k === 'chamber') { if (!got('c2')) { crystalFound('c2', 'In der Kristallkammer schwebt der <b>Lichtkristall der Harmonie</b>!', 2); area2(); } return; }
+      if (k === 'play') { if ((f.round || 0) >= 4) return say('Der Klangstein ruht. Alle vier Runden sind geschafft.'); playSeq(); return; }
+      if (/^k\d$/.test(k)) { if (g.lock) return; tapCrystal(Number(k.slice(1))); }
+    };
+  }
+  function flashK(i, ms = 420) {
+    const el = stage.querySelector('#nlK' + i); if (!el) return;
+    el.classList.add('nl-flash'); tone(NL_TONES[i].f, .08, .9);
+    g.later(() => el.classList.remove('nl-flash'), ms);
+  }
+  function playSeq() {
+    const f = F(), r = f.round || 0, seq = NL_SEQ[r]; if (!seq || g.lock) return;
+    g.lock = true; g.inPos = null; g.quiet = true;
+    say(`Runde ${r + 1} von 4 – hör und sieh genau hin …`, 2400);
+    seq.forEach((k, j) => g.later(() => flashK(k, 460), 900 + j * 720));
+    g.later(() => { g.lock = false; g.quiet = false; g.inPos = 0; say(`Jetzt du: tippe die ${seq.length} Kristalle in derselben Reihenfolge an.`, 3600); }, 900 + seq.length * 720 + 200);
+  }
+  function tapCrystal(i) {
+    const f = F(), r = f.round || 0;
+    flashK(i, 300);
+    if (r >= 4) return;
+    if (g.inPos === null || g.inPos === undefined) { say('Tippe zuerst auf den <b>Klangstein</b> in der Mitte, um die Folge zu hören.', 3000); return; }
+    const seq = NL_SEQ[r];
+    if (seq[g.inPos] !== i) {
+      g.inPos = null; playSound('wrong');
+      say('Das war nicht die richtige Reihenfolge. Tippe auf den Klangstein, um <b>diese Runde</b> noch einmal zu hören – deine geschafften Runden bleiben erhalten.', 5200);
+      return;
+    }
+    g.inPos++;
+    if (g.inPos >= seq.length) {
+      g.inPos = null; f.round = r + 1; save(); g.lock = true;
+      g.later(() => {
+        g.lock = false;
+        if (f.round >= 4) { playSound('magic'); g.later(() => playSound('unlock'), 500); area2(); updateBar(); say('Alle vier Klangfolgen erklingen zusammen – die Kristallkammer öffnet sich!', 4600); return; }
+        playSound('correct'); area2(); updateBar(); say(`Runde ${r + 1} geschafft! Tippe auf den Klangstein für Runde ${r + 2}.`, 3600);
+      }, 500);
+    }
+  }
+
+  // =================== Gebiet 3: Gefrorener Wasserfall ===================
+  function mirrorAngles() { const m = F().mi; return Array.isArray(m) && m.length === NL_MIRRORS.length ? m : NL_MIRROR_START.slice(); }
+  function traceBeam() {
+    const ang = mirrorAngles(); let px = NL_SRC.x + 40, py = NL_SRC.y, vx = 1, vy = 0, last = -1; const pts = [[px, py]]; let hit = false;
+    for (let n = 0; n < 16; n++) {
+      let best = Infinity, kind = null, idx = -1;
+      NL_MIRRORS.forEach((m, i) => {
+        if (i === last) return;
+        const th = ang[i] * Math.PI / 4, dx = Math.cos(th), dy = Math.sin(th);
+        const den = vx * dy - vy * dx; if (Math.abs(den) < 1e-9) return;
+        const wx = m.x - px, wy = m.y - py;
+        const t = (wx * dy - wy * dx) / den, s = (wx * vy - wy * vx) / den;
+        if (t > 1e-6 && Math.abs(s) <= 44 && t < best) { best = t; kind = 'm'; idx = i; }
+      });
+      { const wx = NL_TARGET.x - px, wy = NL_TARGET.y - py, b = wx * vx + wy * vy, c = wx * wx + wy * wy - NL_TARGET.r * NL_TARGET.r, disc = b * b - c; if (b > 0 && disc >= 0) { const t = b - Math.sqrt(disc); if (t > 1e-6 && t < best) { best = t; kind = 't'; } } }
+      NL_BLOCKS.forEach(([bx, by, bw, bh]) => {
+        const ts = [];
+        if (vx) { [bx, bx + bw].forEach(X => { const t = (X - px) / vx, y = py + t * vy; if (t > 1e-6 && y >= by && y <= by + bh) ts.push(t); }); }
+        if (vy) { [by, by + bh].forEach(Y => { const t = (Y - py) / vy, x = px + t * vx; if (t > 1e-6 && x >= bx && x <= bx + bw) ts.push(t); }); }
+        ts.forEach(t => { if (t < best) { best = t; kind = 'b'; } });
+      });
+      { const ts = []; if (vx > 0) ts.push((1200 - px) / vx); if (vx < 0) ts.push(-px / vx); if (vy > 0) ts.push((750 - py) / vy); if (vy < 0) ts.push(-py / vy); const t = Math.min(...ts.filter(t => t > 0)); if (t < best) { best = t; kind = 'w'; } }
+      px += vx * best; py += vy * best; pts.push([px, py]);
+      if (kind === 'm') { const th = ang[idx] * Math.PI / 4, dx = Math.cos(th), dy = Math.sin(th), dot = vx * dx + vy * dy; vx = 2 * dot * dx - vx; vy = 2 * dot * dy - vy; const L = Math.hypot(vx, vy); vx /= L; vy /= L; last = idx; continue; }
+      if (kind === 't') hit = true;
+      break;
+    }
+    return {pts, hit};
+  }
+  function area3() {
+    const f = F(), solved = !!f.t3, has = got('c3'), tr = traceBeam();
+    const bp = tr.pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+    const beam = `<polyline points="${bp}" fill="none" stroke="#9ae8ff" stroke-width="26" stroke-linejoin="round" opacity=".32" filter="url(#nlBlur)"/><polyline points="${bp}" fill="none" stroke="#c8f4ff" stroke-width="9" stroke-linejoin="round" opacity=".7"/><polyline points="${bp}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" filter="url(#nlGlowF)"/>`;
+    const mirrors = NL_MIRRORS.map((m, i) => { const th = mirrorAngles()[i] * 45, decoy = i >= 4; return hot('mi' + i, `Spiegel ${i + 1}`, `<circle cx="${m.x}" cy="${m.y}" r="56"/>`, `<path d="M${m.x} ${m.y + 14} L${m.x - 16} ${m.y + 64} M${m.x} ${m.y + 14} L${m.x + 16} ${m.y + 64}" stroke="#7a8aaa" stroke-width="5" stroke-linecap="round"/><circle cx="${m.x}" cy="${m.y}" r="48" fill="rgba(180,220,255,.06)"/><g transform="rotate(${th} ${m.x} ${m.y})"><rect x="${m.x - 44}" y="${m.y - 7}" width="88" height="14" rx="5" fill="#dff4ff" stroke="#8ab4d4" stroke-width="2"/><rect x="${m.x - 40}" y="${m.y - 4}" width="80" height="4" rx="2" fill="#fff" opacity=".8"/></g><circle cx="${m.x}" cy="${m.y}" r="5" fill="#5a6a8a"/>${decoy ? '' : ''}`); }).join('');
+    scene(`<rect width="1200" height="750" fill="url(#nlNight)"/>${nlStars(30, 1200, 750, 33, 200)}
+      <path d="M0 160 L220 120 L380 60 L560 110 L700 40 L900 100 L1200 70 V750 H0 Z" fill="#2a3658"/>
+      <!-- gefrorener Wasserfall -->
+      <path d="M640 60 Q600 200 610 400 Q620 560 560 700 L880 700 Q800 560 820 400 Q840 200 780 60 Z" fill="url(#nlIceG)" opacity=".55"/>
+      ${Array.from({length:12}, (_, i) => `<path d="M${650 + i * 11} ${70 + (i % 3) * 10} Q${640 + i * 12} 380 ${600 + i * 22} 690" stroke="#e8f6ff" stroke-width="${2 + (i % 3)}" opacity=".35" fill="none"/>`).join('')}
+      ${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${200 + i * 110} 122 l8 ${40 + (i % 3) * 18} l8 ${-40 - (i % 3) * 18} Z" fill="#cfeaff" opacity=".8"/>`).join('')}
+      <path d="M0 640 Q600 610 1200 640 V750 H0 Z" fill="#b8d0ea"/>
+      <!-- Eisblöcke -->
+      ${NL_BLOCKS.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#bfe2fa" opacity=".85"/><rect x="${x + 6}" y="${y + 8}" width="8" height="${h - 20}" rx="4" fill="#fff" opacity=".6"/>`).join('')}
+      <!-- Eiskammer mit Kristall -->
+      <rect x="1000" y="430" width="150" height="190" rx="18" fill="${solved ? 'rgba(10,20,40,.8)' : '#a8d0ee'}" opacity="${solved ? 1 : .9}"/>
+      ${solved ? (has ? '' : hot('ice', 'Lichtkristall in der Eiskammer', '<rect x="1000" y="430" width="150" height="190"/>', `<g class="nl-glow">${nlGem(1060, 560, .8, NL_ITEMS.c3.col, true, 'drop')}</g>`)) : `${nlGem(NL_TARGET.x, NL_TARGET.y + 34, .55, tr.hit ? '#ffffff' : '#7aa8c8', tr.hit)}<path d="M1010 450 L1140 600 M1020 600 L1130 460" stroke="#fff" stroke-width="1.5" opacity=".4"/>`}
+      ${beam}${mirrors}
+      <!-- Lichtquelle -->
+      <g><circle cx="${NL_SRC.x}" cy="${NL_SRC.y}" r="60" fill="url(#nlCool)"/><rect x="${NL_SRC.x - 24}" y="${NL_SRC.y - 30}" width="48" height="60" rx="12" fill="#3a4a6a"/><circle cx="${NL_SRC.x + 6}" cy="${NL_SRC.y}" r="16" fill="#e8fbff" filter="url(#nlGlowF)"/><path d="M${NL_SRC.x} ${NL_SRC.y + 30} V680" stroke="#3a4a6a" stroke-width="8"/></g>`, {label:'Der gefrorene Wasserfall', bleed:['#050816', 'url(#nlNight)', '#b8d0ea', 640]});
+    hotHandler = k => {
+      const f = F();
+      if (g.sel) return wrongItem('Kristalle gehören erst ins Herz der Nordlichter.');
+      if (k === 'ice') { if (!got('c3')) { crystalFound('c3', 'Aus der Eiskammer nimmst du den <b>Lichtkristall der Klarheit</b>.', 3); area3(); } return; }
+      if (k.startsWith('mi')) {
+        if (f.t3) return say('Der Lichtstrahl erreicht sein Ziel.');
+        const i = Number(k.slice(2)), m = mirrorAngles().slice(); m[i] = (m[i] + 1) % 4; f.mi = m; save(); playSound('tick');
+        const tr = traceBeam();
+        if (tr.hit) { f.t3 = true; save(); area3(); playSound('magic'); g.later(() => playSound('unlock'), 600); say('Der Lichtstrahl trifft den eingefrorenen Kristall – er erstrahlt, und das Eis der Kammer bricht auf!', 4600); return; }
+        area3();
+      }
+    };
+  }
+
+  // =================== Gebiet 4: Wald der Farben ===================
+  const mixRGB = l => [0, 1, 2].map(i => Math.round(l[i] * 127.5));
+  const rgbStr = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+  function area4() {
+    const f = F(), l = Array.isArray(f.col) && f.col.length === 3 ? f.col : [0, 0, 0], cr = f.cr || 0, done = cr >= 3, has = got('c4');
+    const target = NL_COLORS[Math.min(2, cr)], mix = mixRGB(l), lit = l.some(Boolean);
+    const firLights = [[140, 520], [210, 470], [380, 480], [820, 480], [990, 470], [1070, 520], [470, 430], [730, 430], [120, 400]];
+    scene(`<rect width="1200" height="750" fill="url(#nlNight)"/>${nlStars(40, 1200, 750, 44, 260)}
+      ${lit ? `<ellipse cx="600" cy="250" rx="520" ry="200" fill="${rgbStr(mix)}" opacity=".28" filter="url(#nlBlurBig)"/>` : ''}
+      ${done ? aurora(.8) : ''}
+      ${[100, 200, 360, 480, 720, 840, 1000, 1100].map((x, i) => nlFir(x, 600 + (i % 2) * 12, 220 + (i % 3) * 40, '#103030')).join('')}
+      ${firLights.map(([x, y], i) => i < cr * 3 ? `<circle cx="${x}" cy="${y}" r="7" fill="${rgbStr(mixRGB(NL_COLORS[Math.floor(i / 3)].l))}" filter="url(#nlGlowF)" class="nl-twinkle"/>` : '').join('')}
+      <path d="M0 620 Q600 590 1200 620 V750 H0 Z" fill="#c6d4ea"/>
+      <!-- Mischlicht -->
+      <circle cx="600" cy="300" r="90" fill="${lit ? rgbStr(mix) : '#1a2240'}" opacity="${lit ? .35 : .5}" filter="url(#nlBlur)"/>
+      <circle cx="600" cy="300" r="44" fill="${lit ? rgbStr(mix) : '#1a2240'}" stroke="rgba(255,255,255,.25)" stroke-width="2"/>
+      <text x="600" y="380" text-anchor="middle" font-size="15" fill="#a8b8d8">dein Licht</text>
+      <!-- Ziel -->
+      ${done ? '' : `<g><path d="M960 250 L1010 170 L1060 250 Z" fill="${rgbStr(mixRGB(target.l))}" opacity=".9" filter="url(#nlGlowF)"/><path d="M960 250 L1010 170 L1060 250 Z" fill="none" stroke="#e8f6ff" stroke-width="2"/><rect x="975" y="250" width="70" height="40" rx="6" fill="#4a5a7a"/><text x="1010" y="318" text-anchor="middle" font-size="16" fill="#eef2fb" font-family="Playfair Display, serif">${target.name}</text><text x="1010" y="338" text-anchor="middle" font-size="13" fill="#8a9ac0">Zielfarbe ${cr + 1} von 3</text></g>`}
+      <!-- Inschrift -->
+      ${hot('stone', 'Stein mit Inschrift', '<rect x="90" y="180" width="170" height="140" rx="12"/>', '<path d="M100 310 L110 200 Q175 180 240 200 L250 310 Z" fill="#5a6488"/><path d="M130 230 h90 M126 252 h100 M130 274 h86" stroke="#3a4260" stroke-width="3"/><circle cx="150" cy="292" r="6" fill="#ff7a7a"/><circle cx="175" cy="292" r="6" fill="#7aff9a"/><circle cx="200" cy="292" r="6" fill="#7a9aff"/>')}
+      <!-- Laternen -->
+      ${NL_LANTERNS.map((L, i) => { const lv = l[i], c = `rgb(${L.c.join(',')})`; return hot('l' + i, `${L.name}: ${['aus', 'halb', 'voll'][lv]}`, `<rect x="${L.x - 70}" y="420" width="140" height="240" rx="14"/>`, `<path d="M${L.x} 520 V660" stroke="#2a2a3a" stroke-width="10"/>${lv ? `<circle cx="${L.x}" cy="490" r="${50 + lv * 20}" fill="${c}" opacity="${.12 + lv * .1}" filter="url(#nlBlur)"/>` : ''}<path d="M${L.x - 28} 460 L${L.x + 28} 460 L${L.x + 22} 525 L${L.x - 22} 525 Z" fill="${lv ? c : '#2a3048'}" opacity="${lv ? .55 + lv * .2 : 1}" stroke="#1a1a2a" stroke-width="4"/><path d="M${L.x - 32} 458 h64 M${L.x - 14} 446 h28" stroke="#1a1a2a" stroke-width="6" stroke-linecap="round"/>${[0, 1].map(j => `<circle cx="${L.x - 10 + j * 20}" cy="550" r="6" fill="${j < lv ? c : '#2a3048'}" stroke="#1a1a2a" stroke-width="2"/>`).join('')}`); }).join('')}
+      ${done && !has ? hot('crystal', 'Lichtkristall der Farben', '<rect x="530" y="200" width="140" height="160" rx="12"/>', `<g class="nl-glow">${nlGem(600, 340, .9, NL_ITEMS.c4.col, true, 'colors')}</g>`) : ''}`, {label:'Der Wald der Farben', bleed:['#050816', 'url(#nlNight)', '#c6d4ea', 620]});
+    hotHandler = k => {
+      const f = F();
+      if (g.sel) return wrongItem('Kristalle gehören erst ins Herz der Nordlichter.');
+      if (k === 'stone') return paper('colors');
+      if (k === 'crystal') { if (!got('c4')) { crystalFound('c4', 'Aus dem farbigen Licht schält sich der <b>Lichtkristall der Farben</b>!', 4); area4(); } return; }
+      if (/^l\d$/.test(k)) {
+        if ((f.cr || 0) >= 3) return say('Der Wald leuchtet in allen Farben.');
+        const i = Number(k.slice(1)), l = Array.isArray(f.col) && f.col.length === 3 ? f.col.slice() : [0, 0, 0];
+        l[i] = (l[i] + 1) % 3; f.col = l; save(); playSound(l[i] ? 'fizzSoft' : 'click');
+        const t = NL_COLORS[f.cr || 0];
+        if (l.every((v, j) => v === t.l[j])) {
+          f.cr = (f.cr || 0) + 1; save(); area4(); updateBar();
+          if (f.cr >= 3) { playSound('magic'); say('Das dritte Licht vollendet das Farbenspiel – der ganze Wald beginnt zu leuchten! In der Mitte erscheint ein Kristall.', 5000); }
+          else { playSound('correct'); say(`<b>${t.name}</b>! Einige Tannen leuchten jetzt in dieser Farbe. Die nächste Zielfarbe: <b>${NL_COLORS[f.cr].name}</b>.`, 4600); }
+          return;
+        }
+        area4();
+      }
+    };
+  }
+
+  // =================== Gebiet 5: Sternenbrücke ===================
+  function area5() {
+    const f = F(), seq = Array.isArray(f.seq) ? f.seq : [], solved = !!f.t5, has = got('c5');
+    const pts = seq.map(i => NL_STARS[i]);
+    const lines = pts.slice(1).map((p, i) => `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${p[0]}" y2="${p[1]}" stroke="#ffe8a0" stroke-width="4" stroke-linecap="round" filter="url(#nlGlowF)"/>`).join('');
+    const stars = NL_STARS.map(([x, y], i) => { const on = seq.includes(i), lastOne = seq[seq.length - 1] === i; return hot('s' + i, `Stern${on ? ' (verbunden)' : ''}`, `<circle cx="${x}" cy="${y}" r="44"/>`, `<circle cx="${x}" cy="${y}" r="${on ? 22 : 14}" fill="${on ? '#ffe8a0' : '#cfe0ff'}" opacity="${on ? .3 : .12}"/><path d="M${x} ${y - 11} L${x + 3} ${y - 3} L${x + 11} ${y} L${x + 3} ${y + 3} L${x} ${y + 11} L${x - 3} ${y + 3} L${x - 11} ${y} L${x - 3} ${y - 3} Z" fill="${on ? '#fff6d0' : '#eef4ff'}" class="${on ? '' : 'nl-twinkle'}" style="animation-delay:-${(i * .37).toFixed(2)}s"/>${lastOne ? `<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ffe8a0" stroke-width="2" opacity=".8"/>` : ''}`); }).join('');
+    scene(`<rect width="1200" height="750" fill="url(#nlNight)"/>${nlStars(60, 1200, 750, 55, 520)}
+      ${solved ? aurora(.6) : ''}
+      ${lines}${solved ? '' : ''}${stars}
+      <!-- Schlucht -->
+      <path d="M0 560 L420 560 L440 600 L400 750 L0 750 Z" fill="#3a4a6a"/><path d="M0 560 L420 560 L430 574 L0 574 Z" fill="#e8f0fb"/>
+      <path d="M800 560 L1200 560 L1200 750 L790 750 L770 600 Z" fill="#3a4a6a"/><path d="M800 560 L1200 560 L1200 574 L794 574 Z" fill="#e8f0fb"/>
+      <path d="M440 600 L770 600 L790 750 L400 750 Z" fill="#05070f"/>
+      ${solved ? `<path d="M420 566 Q600 470 800 566" stroke="#ffe8a0" stroke-width="10" fill="none" class="nl-bridge" filter="url(#nlGlowF)"/><path d="M420 566 Q600 470 800 566" stroke="#fff" stroke-width="3" fill="none" class="nl-bridge"/>` : ''}
+      ${solved && !has ? hot('crystal', 'Lichtkristall der Verbindung', '<rect x="900" y="440" width="140" height="140" rx="12"/>', `<g class="nl-glow">${nlGem(970, 570, .8, NL_ITEMS.c5.col, true, 'link')}</g>`) : ''}
+      <!-- Steinplatte & Steuerung -->
+      ${hot('plate', 'Steinplatte mit Sternbild', '<rect x="60" y="590" width="200" height="140" rx="12"/>', `<path d="M70 720 L80 610 L250 600 L255 720 Z" fill="#6a6a7a"/><polyline points="${NL_STARS.slice(0, 6).map(([x, y]) => `${95 + (x - 230) * .2},${680 + (y - 240) * .22 - 40}`).join(' ')}" fill="none" stroke="#f2e2b8" stroke-width="2"/>${NL_STARS.slice(0, 6).map(([x, y]) => `<circle cx="${95 + (x - 230) * .2}" cy="${680 + (y - 240) * .22 - 40}" r="3" fill="#fff6d8"/>`).join('')}`)}
+      ${solved ? '' : `${hot('undo', 'Letzte Verbindung lösen', '<rect x="270" y="600" width="140" height="70" rx="14"/>', `<text x="340" y="644" text-anchor="middle" font-size="17" fill="${seq.length ? '#e8f0ff' : '#5a6a8a'}">↶ lösen</text>`)}${hot('clear', 'Alle Verbindungen lösen', '<rect x="270" y="670" width="140" height="60" rx="14"/>', `<text x="340" y="706" text-anchor="middle" font-size="15" fill="${seq.length ? '#a8b8d8' : '#5a6a8a'}">alle lösen</text>`)}`}`, {label:'Die Sternenbrücke', bleed:['#050816', 'url(#nlNight)', '#3a4a6a', 560]});
+    hotHandler = k => {
+      const f = F();
+      if (g.sel) return wrongItem('Kristalle gehören erst ins Herz der Nordlichter.');
+      if (k === 'plate') return paper('plate');
+      if (k === 'crystal') { if (!got('c5')) { crystalFound('c5', 'Über die Lichtbrücke erreichst du den <b>Lichtkristall der Verbindung</b>!', 5); area5(); } return; }
+      if (f.t5) return;
+      const seq = Array.isArray(f.seq) ? f.seq.slice() : [];
+      if (k === 'undo') { if (!seq.length) return; seq.pop(); f.seq = seq; save(); playSound('click'); area5(); return; }
+      if (k === 'clear') { if (!seq.length) return; f.seq = []; save(); playSound('click'); area5(); return; }
+      if (/^s\d+$/.test(k)) {
+        const i = Number(k.slice(1));
+        if (seq[seq.length - 1] === i) { seq.pop(); f.seq = seq; save(); playSound('click'); area5(); return; }
+        if (seq.includes(i)) return say('Dieser Stern ist schon verbunden. Mit „lösen“ nimmst du die letzte Verbindung zurück.', 3400);
+        if (seq.length >= 6) return say('Sechs Sterne sind schon verbunden. Löse eine Verbindung, um es anders zu versuchen.', 3600);
+        seq.push(i); f.seq = seq; save(); tone(880 + seq.length * 110, .05, .7); area5();
+        if (seq.length === 6) {
+          const ok = seq.every((v, j) => v === j) || seq.every((v, j) => v === 5 - j);
+          if (ok) { f.t5 = true; save(); playSound('magic'); g.later(() => playSound('success'), 700); area5(); updateBar(); say('Der Brückenbogen leuchtet auf – und eine Brücke aus Licht spannt sich über die Schlucht!', 4800); }
+          else { playSound('wrong'); say('Das Sternbild stimmt noch nicht mit der Steinplatte überein. Löse einzelne Verbindungen und versuche es anders.', 4600); }
+        }
+      }
+    };
+  }
+
+  // =================== Gebiet 6: Herz der Nordlichter ===================
+  const recessPos = i => { const a = (-60 + i * 60) * Math.PI / 180; return [NL_ALTAR.x + NL_ALTAR.rx * Math.cos(a), NL_ALTAR.y + NL_ALTAR.ry * Math.sin(a) + 40]; };
+  const ECHO_POS = [[600, 170], [820, 300], [740, 560], [460, 560], [380, 300]];
+  const ECHO_SYM = ['c1', 'c2', 'c3', 'c4', 'c5'];
+  function area6() {
+    if (g.sub === 'seal') return seal();
+    const f = F(), alt = Array.isArray(f.alt) ? f.alt : ['', '', '', '', '', ''], fin = P().finished, freed = !!f.echo, all = alt.filter(Boolean).length === 6;
+    const recesses = Object.keys(NL_ITEMS).map((c, i) => { const [x, y] = recessPos(i), it = NL_ITEMS[c], inn = alt[i]; return hot('p' + i, `Vertiefung mit dem Zeichen ${it.name.replace('Lichtkristall ', '')}`, `<circle cx="${x}" cy="${y}" r="58"/>`, `${fin ? `<path d="M${x} ${y - 30} L600 360" stroke="${it.col}" stroke-width="5" opacity=".75" filter="url(#nlGlowF)"/>` : ''}<ellipse cx="${x}" cy="${y + 10}" rx="48" ry="20" fill="#1a2240" stroke="#3a4a7a" stroke-width="3"/>${inn ? nlGem(x, y + 12, .55, it.col, true, it.sym) : nlSym(it.sym, x, y + 10, .9, 'rgba(200,215,255,.55)')}`); }).join('');
+    scene(`<rect width="1200" height="750" fill="url(#nlNight)"/>${nlStars(70, 1200, 750, 66, 330)}${fin ? aurora(1) : ''}
+      ${hillsPath(380, '#1e2a50', 50, 3)}
+      <ellipse cx="600" cy="500" rx="470" ry="200" fill="#2a3660"/><ellipse cx="600" cy="480" rx="430" ry="175" fill="#34427a"/>
+      ${recesses}
+      <!-- großer Kristall -->
+      ${hot('core', 'Großer Kristall', '<rect x="510" y="140" width="180" height="290" rx="20"/>', `${fin ? '<rect x="575" y="-60" width="50" height="300" fill="url(#nlBeamG)" opacity=".8"/>' : ''}${nlGem(600, 420, 2.6, fin ? '#e8f6ff' : (all ? '#9aaad0' : '#5a6488'), fin || all)}`)}
+      <!-- Eissiegel -->
+      ${hot('seal', freed ? 'Geöffnetes Eissiegel' : 'Eissiegel', '<circle cx="600" cy="560" r="70"/>', freed ? `<ellipse cx="600" cy="565" rx="62" ry="26" fill="#0a1020"/>${got('c6') ? '' : `<g class="nl-glow">${nlGem(600, 585, .65, NL_ITEMS.c6.col, true, 'heart')}</g>`}` : `<ellipse cx="600" cy="565" rx="62" ry="26" fill="#bfe2fa" opacity=".85"/><ellipse cx="600" cy="560" rx="44" ry="14" fill="#e8f6ff" opacity=".7"/>${nlSym('heart', 600, 562, .6, '#ff8ad0')}`)}
+      ${hot('ins', 'Inschrift', '<rect x="1000" y="560" width="150" height="120" rx="12"/>', '<path d="M1010 670 L1020 580 Q1075 562 1130 580 L1140 670 Z" fill="#4a5478"/><path d="M1035 600 h80 M1030 620 h90 M1035 640 h70" stroke="#2a3050" stroke-width="3"/>')}`, {label:'Das Herz der Nordlichter', bleed:['#050816', 'url(#nlNight)', '#2a3660', 600]});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (k === 'ins') { if (sel) return wrongItem(); return paper('altar'); }
+      if (P().finished) { if (k === 'core') return showEnd(true); return say('Die Lichter strahlen hinauf in den Himmel.'); }
+      if (k === 'seal') {
+        if (sel) return wrongItem('Das Siegel öffnet sich nicht durch einen Kristall – nur durch das Echo.');
+        if (!f.echo) { playSound('click'); g.sub = 'seal'; seal(); return; }
+        if (!got('c6')) { crystalFound('c6', 'Unter dem Eis erwacht der <b>Lichtkristall des Herzens</b>!', 6); area6(); return; }
+        return say('Das Siegel ist geöffnet.');
+      }
+      if (/^p\d$/.test(k)) {
+        const i = Number(k.slice(1)), need = 'c' + (i + 1), alt = Array.isArray(f.alt) ? f.alt.slice() : ['', '', '', '', '', ''];
+        if (alt[i]) { if (sel) return wrongItem('Diese Vertiefung ist schon besetzt.'); return say(`Der ${NL_ITEMS[need].name} leuchtet in seiner Vertiefung.`); }
+        if (!sel) return say('Eine Vertiefung mit einem eingravierten Zeichen. Wähle im Inventar den passenden Kristall aus.', 3600);
+        if (sel !== need) { playSound('locked'); return say('Der Kristall gleitet zurück – sein Zeichen passt nicht zu dieser Vertiefung.', 3400); }
+        alt[i] = sel; f.alt = alt; consume(sel); playSound('crystal'); tone(NL_TONES[i % 4].f, .05, 1); area6(); updateBar();
+        if (alt.every(Boolean)) say('Alle sechs Kristalle ruhen im Altar. Jetzt fehlt nur noch der zentrale Lichtmechanismus …', 4600);
+        return;
+      }
+      if (k === 'core') {
+        if (sel) return wrongItem('Der große Kristall braucht keinen einzelnen Kristall – setze sie in die Vertiefungen.');
+        const alt = Array.isArray(f.alt) ? f.alt : [];
+        if (alt.filter(Boolean).length < 6) return say(`Der große Kristall ist erloschen. Noch ${6 - alt.filter(Boolean).length} Vertiefungen sind leer.`, 3400);
+        finale();
+      }
+    };
+  }
+  function seal() {
+    const f = F();
+    scene(`<rect width="1200" height="750" fill="#060a18"/>${nlStars(40, 1200, 750, 77)}
+      <circle cx="600" cy="380" r="230" fill="#bfe2fa" opacity=".18"/><circle cx="600" cy="380" r="150" fill="#cfeaff" opacity=".22"/>
+      ${nlGem(600, 450, 1.2, NL_ITEMS.c6.col, false, 'heart')}
+      ${hot('echo', 'Echostein – Folge abspielen', '<circle cx="600" cy="380" r="80"/>', `<circle cx="600" cy="380" r="56" fill="#1a2440" stroke="#8ab4d4" stroke-width="3"/><path d="M572 380 q14 -16 28 0 t28 0" stroke="#e8f6ff" stroke-width="4" fill="none" stroke-linecap="round" class="nl-glow"/>`)}
+      ${ECHO_POS.map(([x, y], i) => { const it = NL_ITEMS[ECHO_SYM[i]]; return hot('r' + i, `Rune ${it.name.replace('Lichtkristall ', '')}`, `<circle cx="${x}" cy="${y}" r="66"/>`, `<g class="nl-k" id="nlR${i}" style="color:${it.col}"><circle cx="${x}" cy="${y}" r="52" fill="#1a2240" stroke="${it.col}" stroke-width="4"/>${nlSym(it.sym, x, y, 2, it.col)}</g>`); }).join('')}
+      ${hot('back', 'Zurück zum Altar', '<rect x="60" y="620" width="200" height="90" rx="14"/>', '<text x="160" y="672" text-anchor="middle" font-size="18" fill="#a8b8d8">↩ zurück</text>')}`, {label:'Das Eissiegel', bleed:['#060a18', '#060a18', '#060a18', 750]});
+    hotHandler = k => {
+      if (k === 'back') { if (g.lock) return; g.sub = null; area6(); return; }
+      if (g.lock) return;
+      if (k === 'echo') { playEcho(); return; }
+      if (/^r\d$/.test(k)) tapRune(Number(k.slice(1)));
+    };
+    if (!F().echoHeard) g.later(() => say('Fünf Runen – die Zeichen der fünf Kristalle. Tippe auf den Echostein in der Mitte.', 4200), 400);
+  }
+  function flashR(i, ms = 460) { const el = stage.querySelector('#nlR' + i); if (!el) return; el.classList.add('nl-flash'); tone([659, 784, 988, 1175, 1318][i], .07, .9); g.later(() => el.classList.remove('nl-flash'), ms); }
+  function playEcho() {
+    g.lock = true; g.inPos = null; g.quiet = true; F().echoHeard = true;
+    say('Das Echo der fünf Lichter …', 2200);
+    NL_ECHO.forEach((r, j) => g.later(() => flashR(r), 800 + j * 760));
+    g.later(() => { g.lock = false; g.quiet = false; g.inPos = 0; say('Jetzt du: tippe die fünf Runen in derselben Reihenfolge an.', 3600); }, 800 + NL_ECHO.length * 760 + 200);
+  }
+  function tapRune(i) {
+    flashR(i, 300);
+    if (g.inPos === null || g.inPos === undefined) { say('Tippe zuerst auf den <b>Echostein</b> in der Mitte.', 2800); return; }
+    if (NL_ECHO[g.inPos] !== i) { g.inPos = null; playSound('wrong'); say('Das Echo verklingt. Tippe auf den Echostein, um es noch einmal zu hören.', 4000); return; }
+    g.inPos++;
+    if (g.inPos >= NL_ECHO.length) {
+      g.inPos = null; const f = F(); f.echo = true; save(); g.lock = true;
+      playSound('magic'); g.later(() => playSound('unlock'), 600);
+      say('Das Eis schmilzt – darunter erwacht ein warmes Licht!', 3600);
+      g.later(() => { g.lock = false; g.sub = null; area6(); updateBar(); }, 1600);
+    }
+  }
+
+  // =================== Finale ===================
+  function finale() {
+    g.busy = true; g.festive = performance.now() + 20000;
+    const alt = F().alt;
+    const svg = scene(`<rect width="1200" height="750" fill="url(#nlNight)"/>${nlStars(120, 1200, 750, 99, 520)}
+      ${aurora(1, 'nl-aur')}
+      ${landscape(0)}
+      <g transform="translate(0 40)">
+      <ellipse cx="600" cy="600" rx="240" ry="70" fill="#34427a"/>
+      ${Object.keys(NL_ITEMS).map((c, i) => { const a = (-90 + i * 60) * Math.PI / 180, x = 600 + 170 * Math.cos(a), y = 590 + 50 * Math.sin(a); return `<line class="nl-beam" x1="${x}" y1="${y - 20}" x2="600" y2="480" stroke="${NL_ITEMS[c].col}" stroke-width="4" filter="url(#nlGlowF)"/>${nlGem(x, y, .4, NL_ITEMS[c].col, true, NL_ITEMS[c].sym)}`; }).join('')}
+      <rect class="nl-skybeam" x="582" y="-80" width="36" height="560" fill="url(#nlBeamG)"/>
+      ${nlGem(600, 520, 1.2, '#e8f6ff', true)}</g>
+      <rect class="nl-dark" id="nlDark" width="1200" height="750" fill="#02030a" opacity=".55" pointer-events="none"/>`, {label:'Die Nordlichter kehren zurück', bleed:['#050816', 'url(#nlNight)', '#8a9cc0', 560]});
+    let done = false;
+    const skip = document.createElement('button'); skip.type = 'button'; skip.className = 'rh-btn soft rh-skip'; skip.textContent = 'Überspringen ⏭'; root.appendChild(skip);
+    const end = () => {
+      if (done) return; done = true; skip.remove(); g.busy = false;
+      const p = P(); p.finished = true; save(); updateBar();
+      if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Nordlichter zurückgebracht');
+      showEnd(false);
+    };
+    skip.addEventListener('click', () => { svg.classList.add('nl-on', 'nl-on1', 'nl-on2'); svg.querySelector('#nlDark').style.opacity = '0'; end(); });
+    playSound('magic');
+    [0, 1, 2, 3, 4, 5].forEach(i => g.later(() => tone([784, 880, 988, 1175, 1318, 1568][i], .06, 1.6), 300 + i * 220));
+    g.later(() => { svg.classList.add('nl-on1'); playSound('fizz'); }, 1800);
+    g.later(() => { svg.classList.add('nl-on2'); playSound('deepBoom'); }, 3400);
+    g.later(() => { svg.classList.add('nl-on'); svg.querySelector('#nlDark').style.opacity = '0'; playSound('finale'); }, 4800);
+    g.later(end, 11000);
+  }
+  function showEnd(replay) {
+    root.querySelectorAll('.rh-center').forEach(e => e.remove());
+    const frag = nlFragmentText();
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+    c.style.background = 'rgba(4,8,20,.45)';
+    c.innerHTML = `<div class="rh-center-in"><div class="rh-scrolltext" style="max-height:min(48vh,26rem);max-height:min(48cqh,26rem)"><p style="font-family:'Playfair Display',Georgia,serif;font-size:clamp(1rem,2.4vmin,1.15rem);line-height:1.7;white-space:pre-line;margin:0;text-shadow:0 1px 12px rgba(0,0,0,.6)">${NL_FINAL}</p></div>
+      ${frag ? `<div class="rh-frag"><small>Textfragment · Türchen 18</small>„${frag.replace(/</g, '&lt;')}“</div>` : ''}
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem"><button type="button" class="rh-btn" data-back>Zurück zum Türchen</button><button type="button" class="rh-btn soft" data-stay>Die Nordlichter ansehen</button></div></div>`;
+    root.appendChild(c);
+    if (frag && !replay) g.later(() => playSound('fragment'), 500);
+    c.querySelector('[data-back]').addEventListener('click', closeNorthGame);
+    c.querySelector('[data-stay]').addEventListener('click', () => { c.remove(); playSound('click'); goMap(); });
+    c.querySelector('[data-back]').focus({preventScroll:true});
+  }
+
+  // =================== Start ===================
+  updateBar();
+  const p0 = P();
+  if (!p0.f.intro || p0.loc === 'intro') showIntro();
+  else if (p0.loc === 'area') goArea(p0.area);
+  else goMap();
+  g.debug = {goMap, goArea, traceBeam, scopeMove, refresh, select};
+}
 
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
@@ -12759,7 +13844,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY || day===MINE_DAY || day===LEB_DAY || day===DEER_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY || day===MINE_DAY || day===LEB_DAY || day===DEER_DAY || day===NORTH_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -12883,6 +13968,7 @@ function closeMessageModal(silent=false){
   stopMineGame();
   stopLebGame();
   stopDeerGame();
+  stopNorthGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
