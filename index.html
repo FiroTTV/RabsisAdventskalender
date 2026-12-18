@@ -85,8 +85,8 @@ body::before{
 @keyframes bgStarTwinkle{0%,100%{opacity:.35}50%{opacity:.85}}
 /* Gemeinsame Spiel-Verbesserungen */
 body.game-open .bg-star,body.game-open #thirdQrFragmentButton{animation-play-state:paused!important;visibility:hidden!important}
-#sgLayer,#arLayer,#lbLayer,#cgFullscreen,#mbLayer,#ipLayer,#ppLayer,#tzLayer,#kmLayer,#lkLayer,#rhLayer,#nlLayer{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-#sgLayer button,#arLayer button,#lbLayer button,#cgFullscreen button,#mbLayer button,#ipLayer button,#ppLayer button,#tzLayer button,#kmLayer button,#lkLayer button,#rhLayer button,#nlLayer button{touch-action:manipulation}
+#sgLayer,#arLayer,#lbLayer,#cgFullscreen,#mbLayer,#ipLayer,#ppLayer,#tzLayer,#kmLayer,#lkLayer,#rhLayer,#nlLayer,#wsLayer{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+#sgLayer button,#arLayer button,#lbLayer button,#cgFullscreen button,#mbLayer button,#ipLayer button,#ppLayer button,#tzLayer button,#kmLayer button,#lkLayer button,#rhLayer button,#nlLayer button,#wsLayer button{touch-action:manipulation}
 #cloudSaveBadge{position:fixed;left:50%;bottom:max(.8rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1000;display:flex;align-items:center;gap:.5rem;max-width:min(94vw,30rem);padding:.45rem .5rem .45rem .9rem;border-radius:999px;background:rgba(40,16,10,.94);color:#fff;font:600 .82rem/1.3 'Nunito',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4);border:1px solid rgba(255,190,150,.5)}
 #cloudSaveBadge button{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;border:none;background:rgba(255,255,255,.18);color:#fff;font-size:1rem;cursor:pointer}
 @media (prefers-reduced-motion: reduce){.bg-star,.km-dust,.km-fog,.lk-sparkles{display:none!important}.km-pulse,.lk-pulse,.lk-twinkle,.km-flicker{animation:none!important}}
@@ -557,7 +557,8 @@ Welcher Gegenstand liegt im goldenen Päckchen?`,hint:"Ordne zuerst die vier Far
 17:{emoji:"🦌",text:"Die verlorene Rentierherde 🦌\n\nEin Schneesturm hat die sechs Rentiere des Weihnachtsmanns im Winterwald verstreut. Ohne sie kann der Schlitten nicht starten – hilfst du, sie wiederzufinden?",hint:"Folge im Spiel der Karte von Gebiet zu Gebiet. Oben findest du Inventar, Hinweissammlung und drei Stufen von Hinweisen.",solution:"Flocke: 4× die Halbmond-Spur, Tanne, Rentierfutter · Sternchen: Fell → Spuren → Lauschen → rechte kleine Tanne · Keks: Tafel ❄ 🌲 ★, Schlüssel (Holzstapel) → Truhe, Regal schieben, Futterbeutel · Komet: ❄ ✦ ○ … (Spalte 2,2,3,4,4,4,3,2,2,2), Rentierfutter · Wirbelwind: Glöckchen im linken Gang, Mitte → oberer Durchgang → Haken · Glöckchen: Band+Nachricht, Haare+Krümel → Lebkuchenhütte, Lebkuchen · Schlitten: vorne Flocke/Sternchen, Mitte Komet/Wirbelwind, hinten Keks/Glöckchen.",answerMode:"text",correctAnswer:"",choices:[],explanation:"seine Zahl durch das, was"},
 // Türchen 18: Abenteuer „Das Geheimnis der Nordlichter“ (Spiel weiter unten, NORTH_DAY).
 18:{emoji:"🌌",text:"Das Geheimnis der Nordlichter 🌌\n\nÜber dem Winterland ist es dunkel geworden – die Nordlichter sind verschwunden. Sechs Lichtkristalle können sie zurückbringen. Findest du sie alle?",hint:"Im Spiel führt dich die Karte von Gebiet zu Gebiet. Oben findest du Inventar, Hinweise mit drei Stufen und deine gefundenen Kristalle.",solution:"Sternwarte: Teleskop 29× rechts, 11–12× hoch (Wächter in die vier Kreise), Fach öffnen · Kristallhöhle: Runde 1 Blau Violett Grün · 2 Grün Rosa Blau Violett · 3 Violett Blau Rosa Grün Rosa · 4 Rosa Grün Violett Blau Grün Violett · Wasserfall: Spiegel unten links ╱, oben links ╱, oben rechts ╲, Mitte rechts ╲ · Wald: Gold R2 G2 B0, Nordlichtgrün R0 G2 B1, Polarviolett R1 G0 B2 · Sternenbrücke: Bogen 1–6 von links nach rechts · Herz: Echo Harmonie–Farben–Orientierung–Verbindung–Klarheit, Kristalle nach Zeichen, großen Kristall antippen.",answerMode:"text",correctAnswer:"",choices:[],explanation:"er öffnet: Ein Schloss."},
-19:{emoji:"💑",text:"Wir beide gegen den Rest der Welt.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"Wenn du alle vier Zeichen"},
+// Türchen 19: Abenteuer „Die geheimnisvolle Weihnachtswerkstatt“ (Spiel weiter unten, WS_DAY).
+19:{emoji:"⚙️",text:"Die geheimnisvolle Weihnachtswerkstatt ⚙️\n\nTief im verschneiten Weihnachtsdorf steht eine alte Werkstatt still. Findest du die verlorenen Bauteile und erweckst den großen Geschenkautomaten wieder zum Leben?",hint:"Im Spiel findest du unten eine Inventarleiste: Gegenstände antippen und dann ein Ziel – oder direkt dorthin ziehen. Zieh zwei Gegenstände aufeinander, um sie zu kombinieren.",solution:"Werkbank: Schraubenzieher (Schublade) → Spieldose, Zange (Tuch) → Schaukelpferd, Öl (hinter Kiste) → Kuckucksuhr; Kurbel aus der Dose; Geheimfach: Schraubenschlüssel + Zahnrad · Spielzeug: Körper (Karton), Kopf (Puppenhaus), Geweih (hinter Teddy), Beine (Kiste mit Schraubenschlüssel), Uhrfeder (Schublade) + Kurbel = Aufziehwerk; Körper zuerst, Geweih zuletzt · Uhr: Glas mit Schraubenschlüssel öffnen, Zahnrad an der Feilbank reparieren, Achsen: repariert – klein – groß, Uhrzeit 4:30 · Lager: Messingschlüssel auf Glockenkiste unten rechts neben der Kerze; Schloss Glocke–Stern–Tanne–Mond; Herzgehäuse + Kristallkern · Automat: Zahnradsatz, Schraubenschlüssel, Hebel II–III–I, Herzstück, Stern.",answerMode:"text",correctAnswer:"",choices:[],explanation:"Wenn du alle vier Zeichen"},
 20:{emoji:"❄️",text:"Selbst im Schnee bist du am heißesten!",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"entschlüsselt hast, setze sie"},
 21:{emoji:"💕",text:"Ich liebe dich mehr, als Worte sagen können.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:"zusammen. Dann hast du den"},
 22:{emoji:"🥂",text:"Auf viele weitere wunderschöne Weihnachten mit dir.",hint:"",solution:"",answerMode:"text",correctAnswer:"",choices:[],explanation:""},
@@ -640,6 +641,8 @@ let day16Progress = {v:2, loc:'intro', room:1, unlocked:1, done:[false,false,fal
 let day17Progress = {loc:'intro', unlocked:1, visited:[], found:[], inv:[], used:[], notes:[], f:{}, deer:{}, slots:{}, hints:{}, finished:false};
 // Spielstand Türchen 18 (Nordlichter: Ort, Gebiete, Kristalle, Hinweise, Rätselzustände, Altar)
 let day18Progress = {loc:'intro', area:1, unlocked:1, visited:[], found:[], inv:[], used:[], notes:[], f:{}, hints:{}, finished:false};
+// Spielstand Türchen 19 (Weihnachtswerkstatt: Ort, Bereiche, Gegenstände, Reparaturen, Rentier, Uhr, Lager, Automat)
+let day19Progress = {loc:'intro', room:1, unlocked:1, visited:[], done:[false,false,false,false,false], found:[], used:[], notes:[], f:{}, hints:{}, finished:false};
 let activePuzzleDay = null;
 let progressKey = '';
 let editorOpen = false;
@@ -691,6 +694,7 @@ function loadProgress() {
     day16Progress = defaultDay16Progress();
     day17Progress = defaultDay17Progress();
     day18Progress = defaultDay18Progress();
+    day19Progress = defaultDay19Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -710,15 +714,16 @@ function loadProgress() {
     day16Progress = sanitizeDay16(saved.day16);
     day17Progress = sanitizeDay17(saved.day17);
     day18Progress = sanitizeDay18(saved.day18);
+    day19Progress = sanitizeDay19(saved.day19);
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); day17Progress = defaultDay17Progress(); day18Progress = defaultDay18Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); day17Progress = defaultDay17Progress(); day18Progress = defaultDay18Progress(); day19Progress = defaultDay19Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress, day17:day17Progress, day18:day18Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress, day17:day17Progress, day18:day18Progress, day19:day19Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -756,6 +761,7 @@ async function clearCloudProgress() {
     day16Progress = defaultDay16Progress();
     day17Progress = defaultDay17Progress();
     day18Progress = defaultDay18Progress();
+    day19Progress = defaultDay19Progress();
     saveProgress();
     return;
   }
@@ -780,6 +786,7 @@ async function clearCloudProgress() {
   day16Progress = defaultDay16Progress();
   day17Progress = defaultDay17Progress();
   day18Progress = defaultDay18Progress();
+  day19Progress = defaultDay19Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -958,6 +965,7 @@ function playSound(name, minGap=0) {
   if (lebGame && lebGame.sfxMuted) return; // Geräusche im Lebkuchenhaus ausgeschaltet
   if (deerGame && deerGame.sfxMuted) return; // Geräusche bei der Rentierherde ausgeschaltet
   if (northGame && northGame.sfxMuted) return; // Geräusche bei den Nordlichtern ausgeschaltet
+  if (workshopGame && workshopGame.sfxMuted) return; // Geräusche in der Weihnachtswerkstatt ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1231,9 +1239,9 @@ function cleanPuzzle(data, fallback) {
 }
 
 // Inhaltsversion je Türchen. Erhöhen, wenn eingebaute Inhalte (z. B. Textfragmente) neu verteilt werden müssen.
-// 9–18: eingebaute Spiele (komplett aktualisiert) · 19–23: nur das Textfragment wird aktualisiert.
-const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:4, 16:4, 17:3, 18:3, 19:2, 20:2, 21:2, 22:2, 23:2};
-const FRAGMENT_ONLY_DAYS = [19, 20, 21, 22, 23];
+// 9–19: eingebaute Spiele (komplett aktualisiert) · 20–23: nur das Textfragment wird aktualisiert.
+const PUZZLE_VERSIONS = {2:2, 3:3, 4:5, 6:4, 7:2, 8:3, 9:3, 10:5, 11:3, 12:3, 13:3, 14:3, 15:4, 16:4, 17:3, 18:3, 19:3, 20:2, 21:2, 22:2, 23:2};
+const FRAGMENT_ONLY_DAYS = [20, 21, 22, 23];
 function puzzleVersionFor(day) { return PUZZLE_VERSIONS[day] || 1; }
 async function writePuzzleToCloud(day, puzzle) {
   if (!isAdmin) throw new Error('Keine Admin-Berechtigung.');
@@ -1289,9 +1297,9 @@ async function initializeCloudForAdmin() {
     return;
   }
 
-  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–18 werden bei veralteter
+  // Gezielte Migrationen: Türchen 2, 3, 6 und 7–19 werden bei veralteter
   // Versionsnummer aktualisiert; andere persönliche Rätsel bleiben unangetastet.
-  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3],[15,4],[16,4],[17,3],[18,3]]) {
+  for (const [day, version] of [[2,2],[3,3],[6,4],[7,2],[8,3],[9,3],[10,5],[11,3],[12,3],[13,3],[14,3],[15,4],[16,4],[17,3],[18,3],[19,3]]) {
     const existing = await db.collection('adminPuzzles').doc(String(day)).get();
     if (!existing.exists || Number(existing.data().puzzleVersion || 0) < version) {
       const updatedPuzzle = makeDefaultData().puzzles[day];
@@ -1395,15 +1403,16 @@ async function startCloudForUser(user) {
             15: {answerHash:''},
             16: {answerHash:''},
             17: {answerHash:''},
-            18: {answerHash:''}
+            18: {answerHash:''},
+            19: {answerHash:''}
           };
-          [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].forEach(day => {
+          [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19].forEach(day => {
             const publishedDoc = snapshot.docs.find(doc => Number(doc.id) === day);
             const publishedVersion = publishedDoc ? Number(publishedDoc.data().puzzleVersion || 0) : 0;
             // Veraltete öffentliche Firebase-Daten dürfen die aktuellen
             // eingebauten Inhalte für Türchen 2, 3, 4 und 6 nicht überschreiben.
             const requiredVersion = puzzleVersionFor(day);
-            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14 || day === 15 || day === 16 || day === 17 || day === 18) && publishedVersion < requiredVersion);
+            const mustUseBuiltIn = !publishedDays.has(day) || ((day === 2 || day === 3 || day === 4 || day === 6 || day === 7 || day === 8 || day === 9 || day === 10 || day === 11 || day === 12 || day === 13 || day === 14 || day === 15 || day === 16 || day === 17 || day === 18 || day === 19) && publishedVersion < requiredVersion);
             if (mustUseBuiltIn) {
               const fallback = defaultMessages[day];
               next.puzzles[day] = {
@@ -1437,7 +1446,7 @@ async function startCloudForUser(user) {
           // Läuft gerade ein Spiel, bleibt sein Spielstand im Speicher maßgeblich: Der Snapshot
           // (auch das sofortige Echo des eigenen Speicherns) darf das Objekt nicht austauschen,
           // sonst schreiben offene Rätselansichten in eine veraltete Kopie und Fortschritt geht verloren.
-          const liveKeep = {7:starGame && day7Progress, 8:archiveGame && day8Progress, 9:labGame && day9Progress, 11:musicGame && day11Progress, 12:iceGame && day12Progress, 13:postGame && day13Progress, 14:trainGame && day14Progress, 15:mineGame && day15Progress, 16:lebGame && day16Progress, 17:deerGame && day17Progress, 18:northGame && day18Progress};
+          const liveKeep = {7:starGame && day7Progress, 8:archiveGame && day8Progress, 9:labGame && day9Progress, 11:musicGame && day11Progress, 12:iceGame && day12Progress, 13:postGame && day13Progress, 14:trainGame && day14Progress, 15:mineGame && day15Progress, 16:lebGame && day16Progress, 17:deerGame && day17Progress, 18:northGame && day18Progress, 19:workshopGame && day19Progress};
           day7Progress = defaultDay7Progress();
           day8Progress = defaultDay8Progress();
           day9Progress = defaultDay9Progress();
@@ -1449,6 +1458,7 @@ async function startCloudForUser(user) {
           day16Progress = defaultDay16Progress();
           day17Progress = defaultDay17Progress();
           day18Progress = defaultDay18Progress();
+          day19Progress = defaultDay19Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1467,6 +1477,7 @@ async function startCloudForUser(user) {
               if (day === 16 && doc.data().day16) day16Progress = sanitizeDay16(doc.data().day16);
               if (day === 17 && doc.data().day17) day17Progress = sanitizeDay17(doc.data().day17);
               if (day === 18 && doc.data().day18) day18Progress = sanitizeDay18(doc.data().day18);
+              if (day === 19 && doc.data().day19) day19Progress = sanitizeDay19(doc.data().day19);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1485,6 +1496,7 @@ async function startCloudForUser(user) {
           if (liveKeep[16]) day16Progress = liveKeep[16];
           if (liveKeep[17]) day17Progress = liveKeep[17];
           if (liveKeep[18]) day18Progress = liveKeep[18];
+          if (liveKeep[19]) day19Progress = liveKeep[19];
           openedDoors.sort((a, b) => a - b);
           solvedDays.sort((a, b) => a - b);
           renderFinalCodePanel();
@@ -1594,7 +1606,8 @@ async function resetSingleDoor(day) {
     : day === 15 ? '\n\nAchtung: Alle Räume, Gegenstände, Rätsel und Hinweise in der Kristallmine werden zurückgesetzt.'
     : day === 16 ? '\n\nAchtung: Alle Räume, Zutaten und das gebaute und dekorierte Lebkuchenhaus werden zurückgesetzt.'
     : day === 17 ? '\n\nAchtung: Alle gefundenen Rentiere, Gegenstände, Hinweise und der Schlitten werden zurückgesetzt.'
-    : day === 18 ? '\n\nAchtung: Alle Lichtkristalle, Rätsel, Hinweise und der Altar werden zurückgesetzt.' : '';
+    : day === 18 ? '\n\nAchtung: Alle Lichtkristalle, Rätsel, Hinweise und der Altar werden zurückgesetzt.'
+    : day === 19 ? '\n\nAchtung: Alle Gegenstände, Reparaturen, das Rentier, die Uhr, das Lager und der Geschenkautomat werden zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1610,6 +1623,7 @@ async function resetSingleDoor(day) {
   const oldDay16 = day16Progress;
   const oldDay17 = day17Progress;
   const oldDay18 = day18Progress;
+  const oldDay19 = day19Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1630,6 +1644,7 @@ async function resetSingleDoor(day) {
   if (day === 16) day16Progress = defaultDay16Progress();
   if (day === 17) day17Progress = defaultDay17Progress();
   if (day === 18) day18Progress = defaultDay18Progress();
+  if (day === 19) day19Progress = defaultDay19Progress();
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1653,6 +1668,7 @@ async function resetSingleDoor(day) {
     if (day === 16) day16Progress = oldDay16;
     if (day === 17) day17Progress = oldDay17;
     if (day === 18) day18Progress = oldDay18;
+    if (day === 19) day19Progress = oldDay19;
     renderCalendar();
     throw e;
   }
@@ -1936,6 +1952,17 @@ function showMessageModal(day) {
     messageTextEl.insertAdjacentElement('afterend',iceSection);
     buildIceCard(iceSection, day);
   }
+  // Türchen 19: Weihnachtswerkstatt (Startkarte; das Spiel selbst öffnet sich im Vollbild).
+  stopWorkshopGame();
+  const oldWsCard=document.getElementById('day19Game');
+  if (oldWsCard) oldWsCard.remove();
+  if (day===WS_DAY) {
+    const wsSection=document.createElement('section');
+    wsSection.id='day19Game';
+    wsSection.className='mt-4 mb-3';
+    messageTextEl.insertAdjacentElement('afterend',wsSection);
+    buildWorkshopCard(wsSection, day);
+  }
   // Türchen 18: Nordlichter (Startkarte; das Spiel selbst öffnet sich im Vollbild).
   stopNorthGame();
   const oldNorthCard=document.getElementById('day18Game');
@@ -2014,7 +2041,7 @@ function showMessageModal(day) {
     buildCatchGame(gameSection, day);
   }
 
-  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14 || day===15 || day===16 || day===17 || day===18);
+  messageTextEl.classList.toggle('whitespace-pre-wrap',day===2 || day===6 || day===7 || day===8 || day===9 || day===10 || day===11 || day===12 || day===13 || day===14 || day===15 || day===16 || day===17 || day===18 || day===19);
   messageTextEl.classList.toggle('font-mono',day===2);
   messageTextEl.classList.toggle('text-base',day===2);
   messageTextEl.classList.toggle('not-italic',day===2);
@@ -9526,12 +9553,14 @@ function openMineGame(day) {
     const [top, mid, ground, hz] = opts.bleed || ['#0e0b16', 'url(#kmCaveG)', '#1c1626', 640];
     const bleed = `<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${ground}"/>`;
     const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    const _fa = document.activeElement, _fh = _fa && _fa.closest ? _fa.closest('.rh-hot') : null, _fk = _fh && stage.contains(_fh) ? _fh.dataset.hot : null;
     stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''}" id="kmScene" viewBox="${opts.vb || '0 0 1200 750'}" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#kmClip)">${inner}</g></svg>`;
     stage.querySelectorAll('.rh-hot').forEach(h => {
       const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
       h.addEventListener('click', fire);
       h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
     });
+    if (_fk) { const _nf = stage.querySelector(`.rh-hot[data-hot=\"${_fk}\"]`); if (_nf) _nf.focus({preventScroll:true}); }
     root.style.background = top;
   }
   function cave(tint = '#4aa8ff', extra = '') {
@@ -10642,12 +10671,14 @@ function openLebGame(day) {
     const [top, mid, ground, hz] = opts.bleed || ['#e8c89c', 'url(#lkWarmWall)', '#6a3a18', 640];
     const bleed = `<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${ground}"/>`;
     const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    const _fa = document.activeElement, _fh = _fa && _fa.closest ? _fa.closest('.rh-hot') : null, _fk = _fh && stage.contains(_fh) ? _fh.dataset.hot : null;
     stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''}" id="lkScene" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#lkClip)">${inner}</g></svg>`;
     stage.querySelectorAll('.rh-hot').forEach(h => {
       const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
       h.addEventListener('click', fire);
       h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
     });
+    if (_fk) { const _nf = stage.querySelector(`.rh-hot[data-hot=\"${_fk}\"]`); if (_nf) _nf.focus({preventScroll:true}); }
     root.style.background = top;
     return stage.querySelector('svg');
   }
@@ -11133,7 +11164,7 @@ function openLebGame(day) {
 //  · Ton pausiert, wenn der Tab im Hintergrund ist
 //  · Fehlgeschlagene Cloud-Speicherungen werden automatisch wiederholt (mit Hinweis)
 // =====================================================================
-const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer', 'rhLayer', 'nlLayer'];
+const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer', 'rhLayer', 'nlLayer', 'wsLayer'];
 let gameLayerOpen = false, gameSiteMusicResume = false;
 function onGameLayersChanged() {
   const open = GAME_LAYER_IDS.some(id => document.getElementById(id));
@@ -11503,7 +11534,7 @@ function ensureDeerStyles() {
 .rh-crack{animation:rhCrack .7s ease both}
 @keyframes rhCrack{0%{opacity:0}30%{opacity:1}100%{opacity:1}}
 .rh-skip{position:absolute;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));z-index:40}
-.rh-token{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.45rem .5rem;border-radius:16px;min-width:6.2rem;font-size:.78rem;color:#eef3f8;touch-action:none;transition:background .2s,box-shadow .2s,opacity .2s}
+.rh-token{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.45rem .5rem;border-radius:16px;min-width:6.2rem;font-size:.78rem;color:#eef3f8;touch-action:none!important;transition:background .2s,box-shadow .2s,opacity .2s}
 .rh-token small{font-size:.66rem;color:#a8bccc;line-height:1.2;text-align:center}
 .rh-token.pick{background:rgba(232,192,96,.18);box-shadow:0 0 20px rgba(232,192,96,.35)}
 .rh-token.placed{opacity:.3}
@@ -11848,12 +11879,14 @@ function openDeerGame(day) {
     const gr = ground === '#e2ebf3' ? `<linearGradient id="rhGB" gradientUnits="userSpaceOnUse" x1="0" y1="${hz}" x2="0" y2="750"><stop offset="0" stop-color="#eef4f9"/><stop offset="1" stop-color="#d4e2ee"/></linearGradient>` : '';
     const bleed = `${gr}<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${gr ? 'url(#rhGB)' : ground}"/>`;
     const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    const _fa = document.activeElement, _fh = _fa && _fa.closest ? _fa.closest('.rh-hot') : null, _fk = _fh && stage.contains(_fh) ? _fh.dataset.hot : null;
     stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''}" id="rhScene" viewBox="${opts.vb || '0 0 1200 750'}" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#rhClip)">${svgInner}</g></svg>`;
     stage.querySelectorAll('.rh-hot').forEach(h => {
       const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
       h.addEventListener('click', fire);
       h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
     });
+    if (_fk) { const _nf = stage.querySelector(`.rh-hot[data-hot=\"${_fk}\"]`); if (_nf) _nf.focus({preventScroll:true}); }
     root.style.background = top.startsWith('url') ? '#1c3550' : top;
   }
   let hotHandler = () => {};
@@ -12999,12 +13032,14 @@ function openNorthGame(day) {
     const [top, mid, ground, hz] = opts.bleed || ['#050816', 'url(#nlNight)', '#8a9cc0', 620];
     const bleed = `<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${ground}"/>`;
     const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    const _fa = document.activeElement, _fh = _fa && _fa.closest ? _fa.closest('.rh-hot') : null, _fk = _fh && stage.contains(_fh) ? _fh.dataset.hot : null;
     stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''} ${opts.cls || ''}" id="nlScene" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#nlClip)">${inner}</g></svg>`;
     stage.querySelectorAll('.rh-hot').forEach(h => {
       const fire = () => { if (g.busy) return; hotHandler(h.dataset.hot, h); };
       h.addEventListener('click', fire);
       h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
     });
+    if (_fk) { const _nf = stage.querySelector(`.rh-hot[data-hot=\"${_fk}\"]`); if (_nf) _nf.focus({preventScroll:true}); }
     root.style.background = top;
     return stage.querySelector('svg');
   }
@@ -13518,6 +13553,1063 @@ function openNorthGame(day) {
   g.debug = {goMap, goArea, traceBeam, scopeMove, refresh, select};
 }
 
+// =====================================================================
+// Türchen 19: „Die geheimnisvolle Weihnachtswerkstatt“ – Point-and-Click-Abenteuer mit 5 Bereichen (Vollbild, Clean-Design)
+// Gegenstände liegen in einer ausklappbaren Leiste am unteren Rand und können angetippt ODER auf die Szene gezogen werden.
+// R1 Werkbank:     Brief, versteckte Werkzeuge → Spieldose (Schraubenzieher), Schaukelpferd (Zange), Kuckucksuhr (Öl) → Geheimfach: Schraubenschlüssel + beschädigtes Zahnrad
+// R2 Spielzeug:    Körper, Beine (Kiste mit Schraubenschlüssel), Kopf, Geweih, Uhrwerk (Uhrfeder + Kurbel) → Rentier → Messingschlüssel + Hinweise
+// R3 Uhrmacher:    Gehäuse aufschrauben, Zahnrad reparieren, Getriebe bauen (mittel – klein – groß), Uhrzeit 4:30 → Fach mit Lager-Hinweis
+// R4 Lager:        Messingschlüssel → Glockenkiste unten rechts neben der Kerze (Kristallkern + Bauplan); Zentralschloss Glocke–Stern–Tanne–Mond
+// R5 Automat:      Zahnradsatz + festschrauben → Hebel II–III–I → Herzstück (Gehäuse + Kern) → Stern → Finale
+// Spielstand in Firebase: users/{uid}/progress/19 → Feld „day19“ (Admin/Vorschau: lokal)
+// =====================================================================
+const WS_DAY = 19;
+const WS_ROOMS = [
+  {id:1, name:'Die alte Werkbank', short:'Werkbank', mx:260, my:560},
+  {id:2, name:'Die Spielzeugabteilung', short:'Spielzeug', mx:260, my:270},
+  {id:3, name:'Die Uhrmacherwerkstatt', short:'Uhrmacher', mx:600, my:230},
+  {id:4, name:'Das geheime Lager', short:'Lager', mx:940, my:270},
+  {id:5, name:'Der große Geschenkautomat', short:'Geschenkautomat', mx:760, my:540}
+];
+const WS_ITEMS = {
+  screwdriver:{name:'Schraubenzieher', desc:'Ein Schraubenzieher mit rotem Holzgriff.', svg:'<path d="M8 32 L22 18" stroke="#9aa0aa" stroke-width="3.5" stroke-linecap="round"/><path d="M20 20 L30 10 Q34 6 31 4 Q28 2 25 7 L18 18 Z" fill="#c0392b"/>'},
+  pliers:     {name:'Zange', desc:'Eine kräftige Kombizange.', svg:'<path d="M18 22 L8 34 M22 22 L32 34" stroke="#c0392b" stroke-width="4.5" stroke-linecap="round"/><path d="M18 22 L16 6 Q20 3 24 6 L22 22 Z" fill="#8a909a"/><circle cx="20" cy="21" r="3" fill="#5a6068"/>'},
+  oilcan:     {name:'Ölkännchen', desc:'Ein kleines Ölkännchen – gegen alles, was quietscht oder klemmt.', svg:'<path d="M8 34 L8 20 Q8 14 16 14 L22 14 Q28 14 28 20 L28 34 Z" fill="#c9963e" stroke="#7a5a20" stroke-width="2"/><path d="M28 22 L37 10" stroke="#7a5a20" stroke-width="3" stroke-linecap="round"/><rect x="14" y="9" width="8" height="5" fill="#7a5a20"/>'},
+  crank:      {name:'Kleine Kurbel', desc:'Eine kleine Messingkurbel mit Holzknauf.', svg:'<path d="M10 30 L10 14 L28 14" stroke="#c9963e" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="28" cy="14" r="4" fill="#8a5a30"/><rect x="6" y="28" width="8" height="8" rx="1" fill="#7a5a20"/>'},
+  wrench:     {name:'Alter Schraubenschlüssel', desc:'Ein schwerer, alter Schraubenschlüssel. Er passt auf große Schrauben und Muttern.', svg:'<path d="M10 30 L26 14" stroke="#8a909a" stroke-width="6" stroke-linecap="round"/><path d="M24 6 A8 8 0 1 0 34 16 L29 15 L26 12 L25 7 Z" fill="#8a909a"/>'},
+  gearBroken: {name:'Beschädigtes Zahnrad', desc:'Ein mittelgroßes Messingzahnrad – einige Zähne sind abgebrochen.', svg:'GEAR:16:#a8803a:broken'},
+  gearFixed:  {name:'Repariertes Zahnrad', desc:'Mittelgroß, frisch nachgefeilt – alle Zähne greifen wieder.', svg:'GEAR:16:#d8a84a'},
+  gearS:      {name:'Kleines Zahnrad', desc:'Ein kleines Messingzahnrad.', svg:'GEAR:11:#d8a84a'},
+  gearL:      {name:'Großes Zahnrad', desc:'Ein großes Messingzahnrad.', svg:'GEAR:19:#d8a84a'},
+  gearT:      {name:'Winziges Zahnrad', desc:'Ein winziges Zahnrad aus einer Taschenuhr.', svg:'GEAR:8:#c9b08a'},
+  spring:     {name:'Uhrfeder', desc:'Eine gespannte Spiralfeder – allein bewegt sie nichts, man muss sie aufziehen können.', svg:'<path d="M20 20 m0 -2 a2 2 0 1 1 -2 2 a5 5 0 1 1 5 5 a8 8 0 1 1 -8 -8 a11 11 0 1 1 11 11" fill="none" stroke="#c9a04a" stroke-width="2.2"/>'},
+  clockwork:  {name:'Aufziehwerk', desc:'Uhrfeder und Kurbel ergeben ein kleines Aufziehwerk – das Herz eines mechanischen Spielzeugs.', svg:'<rect x="8" y="10" width="24" height="22" rx="5" fill="#b88a3a" stroke="#7a5a20" stroke-width="2"/><path d="M20 21 m0 -2 a2 2 0 1 1 -2 2 a5 5 0 1 1 5 5" fill="none" stroke="#fff3c0" stroke-width="2"/><path d="M32 18 L38 18 L38 8" stroke="#c9963e" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+  body:       {name:'Rentierkörper', desc:'Der hölzerne Körper eines mechanischen Rentiers.', svg:'<path d="M6 24 Q6 12 18 12 L28 12 Q36 12 36 22 Q36 30 26 30 L14 30 Q6 30 6 24 Z" fill="#a8703a" stroke="#6a4420" stroke-width="2"/><circle cx="18" cy="20" r="3" fill="#d8a84a"/>'},
+  legs:       {name:'Vier Rentierbeine', desc:'Vier gelenkige Holzbeine mit Messinghufen.', svg:[8, 15, 22, 29].map(x => `<rect x="${x}" y="8" width="5" height="24" rx="2" fill="#a8703a" stroke="#6a4420" stroke-width="1.5"/><rect x="${x - .5}" y="30" width="6" height="4" fill="#c9963e"/>`).join('')},
+  head:       {name:'Rentierkopf', desc:'Ein kleiner hölzerner Rentierkopf mit gläsernen Augen.', svg:'<path d="M10 24 Q8 12 20 10 Q32 10 34 20 Q34 28 24 30 L16 30 Q10 30 10 24 Z" fill="#a8703a" stroke="#6a4420" stroke-width="2"/><circle cx="26" cy="18" r="3" fill="#2a1a10"/><circle cx="33" cy="22" r="3" fill="#c0392b"/>'},
+  antlers:    {name:'Geweih', desc:'Ein fein geschnitztes Geweih – drei Spitzen auf jeder Seite.', svg:'<path d="M14 34 L14 20 L8 10 M14 20 L14 8 M14 20 L20 12 M26 34 L26 20 L32 10 M26 20 L26 8 M26 20 L20 12" stroke="#d8c3a0" stroke-width="3" fill="none" stroke-linecap="round"/>'},
+  brassKey:   {name:'Messingschlüssel', desc:'Ein kleiner Messingschlüssel. In seinen Griff ist eine Glocke graviert.', svg:'<circle cx="12" cy="20" r="7" fill="none" stroke="#d8a84a" stroke-width="3.5"/><path d="M12 16 q-3 2 0 5 q3 -3 0 -5" fill="#d8a84a"/><path d="M19 20 H35 M30 20 V26 M34 20 V25" stroke="#d8a84a" stroke-width="3.5" stroke-linecap="round"/>'},
+  crystalCore:{name:'Kristallkern', desc:'Ein warm leuchtender Kristall – er passt genau in etwas hinein.', svg:'<path d="M20 4 L30 14 L26 34 L14 34 L10 14 Z" fill="#ffd6e8" stroke="#e88ab0" stroke-width="2"/><path d="M20 4 L20 34 M10 14 L30 14" stroke="#fff" stroke-width="1.2" opacity=".8"/>'},
+  heartCase:  {name:'Herzgehäuse', desc:'Ein mechanisches Gehäuse in Herzform – in der Mitte fehlt etwas Leuchtendes.', svg:'<path d="M20 34 C4 22 6 8 14 8 C17 8 20 11 20 13 C20 11 23 8 26 8 C34 8 36 22 20 34 Z" fill="#b88a3a" stroke="#7a5a20" stroke-width="2"/><circle cx="20" cy="19" r="5" fill="#2a1a10"/>'},
+  heart:      {name:'Mechanisches Herzstück', desc:'Gehäuse und Kristallkern vereint – es pulsiert sanft.', svg:'<path d="M20 34 C4 22 6 8 14 8 C17 8 20 11 20 13 C20 11 23 8 26 8 C34 8 36 22 20 34 Z" fill="#d8a84a" stroke="#7a5a20" stroke-width="2"/><circle cx="20" cy="19" r="5" fill="#ff8ab8"/>'},
+  plan:       {name:'Bauplan des Geschenkautomaten', desc:'Ein vergilbter Bauplan. Tippe ihn an, um ihn zu lesen.', svg:'<rect x="6" y="8" width="28" height="24" rx="2" fill="#2a4a7a"/><path d="M10 14 h12 M10 20 h20 M10 26 h14" stroke="#cfe4ff" stroke-width="1.6"/><circle cx="28" cy="15" r="4" fill="none" stroke="#cfe4ff" stroke-width="1.5"/>'},
+  gearset:    {name:'Zahnradsatz', desc:'Zwei große, miteinander verzahnte Antriebsräder für den Automaten.', svg:'GEAR2'},
+  star:       {name:'Magischer Weihnachtsstern', desc:'Ein goldener Stern, der von innen leuchtet.', svg:'<path d="M20 3 l5 11 12 1.5 -9 8 3 12 -11 -6.5 -11 6.5 3 -12 -9 -8 12 -1.5 Z" fill="#ffd35a" stroke="#c9952a" stroke-width="2"/>'}
+};
+const WS_RECIPES = [{a:'spring', b:'crank', out:'clockwork', msg:'Du steckst die Kurbel auf die Uhrfeder – fertig ist ein kleines <b>Aufziehwerk</b>!'}, {a:'heartCase', b:'crystalCore', out:'heart', msg:'Der Kristallkern rastet im Herzgehäuse ein – das <b>mechanische Herzstück</b> beginnt zu pulsieren!'}];
+const WS_REPAIRS = [{id:'musicbox', tool:'screwdriver', name:'Spieldose'}, {id:'horse', tool:'pliers', name:'Schaukelpferd'}, {id:'cuckoo', tool:'oilcan', name:'Kuckucksuhr'}];
+const WS_GEAR_R = {gearFixed:42, gearS:28, gearL:60, gearT:20, gearBroken:42};
+const WS_GEAR_T = {gearFixed:12, gearS:8, gearL:16, gearT:6, gearBroken:12};
+const WS_AXLES = [{x:502, need:'gearFixed'}, {x:572, need:'gearS'}, {x:660, need:'gearL'}];
+const WS_DRIVE = {x:410, r:50}, WS_OUT = {x:756, r:36}, WS_AXY = 520;
+const WS_TIME = {h:4, m:6};
+const WS_CRATES = [['heart', 'bell', 'star', 'candle'], ['bell', 'moon', 'gift', 'snow'], ['star', 'candle', 'bell', 'tree']];
+const WS_CRATE_OK = [2, 2];
+const WS_LOCK = ['bell', 'star', 'tree', 'moon'];
+const WS_LOCK_SYMS = ['bell', 'star', 'tree', 'moon', 'heart', 'candle'];
+const WS_SYM_NAME = {heart:'Herz', bell:'Glocke', star:'Stern', candle:'Kerze', moon:'Mond', gift:'Geschenk', snow:'Schneeflocke', tree:'Tanne'};
+const WS_LEVERS = [1, 2, 0]; // Reihenfolge II – III – I
+const WS_LETTER = 'Liebe Besucherin,\n\nwenn du diese Zeilen liest, ist die Weihnachtswerkstatt bereits seit langer Zeit verstummt.\n\nDie Maschinen sind stehen geblieben und die letzten Geschenke konnten nie fertiggestellt werden.\n\nNur wer die Werkstatt versteht, ihre Geheimnisse entdeckt und ihre Mechanismen wieder zum Leben erweckt, kann das Weihnachtswunder vollenden.\n\nSuche nach den verlorenen Bauteilen. Repariere, was zerbrochen ist, und vergiss nicht: Nicht jedes Geheimnis liegt dort, wo man es zuerst vermutet.\n\nViel Glück!\n\nDer alte Werkstattmeister';
+const WS_FINAL = 'Du hast die geheimnisvolle Weihnachtswerkstatt wieder zum Leben erweckt.\n\nDie Maschinen drehen sich, die Spielzeuge sind fertiggestellt und überall in der Werkstatt ist der Weihnachtszauber zurückgekehrt.\n\nAus einzelnen Teilen hast du etwas Großes geschaffen. Mit Geduld, Köpfchen und ein wenig Fantasie hast du selbst die schwierigsten Mechanismen wieder zum Laufen gebracht.\n\nVielleicht ist das das größte Geheimnis dieser Werkstatt: Dass selbst aus den kleinsten Dingen etwas ganz Besonderes entstehen kann.\n\nDeine Arbeit ist vollbracht. ❤️';
+const WS_NOTES = {
+  letter:  {title:'Brief des Werkstattmeisters', text:WS_LETTER},
+  reindeer:{title:'Was das mechanische Rentier verrät', text:'„Kling-klong … danke! Mein Meister hat mir zwei Geheimnisse anvertraut:\n\nDie große Uhr öffnet ihr Fach nur, wenn der kleine Zeiger auf die Zahl meiner Beine zeigt und der große Zeiger auf die Zahl meiner Geweihspitzen.\n\nUnd mein Messingschlüssel gehört zu einer Kiste mit dem Zeichen der Glocke.“'},
+  clock:   {title:'Zettel aus dem Fach der großen Uhr', text:'Im Lager gibt es mehr als eine Glocke. Meine Kiste steht in der untersten Reihe, gleich rechts neben der Kerze.\n\nDas große Schloss öffnet sich mit den Zeichen Glocke – Stern – Tanne – Mond, genau in dieser Reihenfolge.'},
+  plan:    {title:'Bauplan des Geschenkautomaten', text:'① Den Zahnradsatz links auf die Antriebsachsen setzen und mit dem Schraubenschlüssel festziehen.\n② Die Hebel in der Reihenfolge II – III – I umlegen.\n③ Das mechanische Herzstück in die Mitte einsetzen.\n④ Zuletzt den magischen Weihnachtsstern auf die Spitze.', fig:'plan'},
+  gears:   {title:'Notiz am Uhrgehäuse', text:'Jedes Rad muss sein Nachbarrad genau berühren – nicht mit Lücke, nicht überlappend. Miss die Abstände der Achsen!'}
+};
+const WS_HINTS = {
+  1:['Lies den Brief auf der Werkbank. Drei Dinge auf dem Tisch sind kaputt – und die passenden Werkzeuge sind versteckt.',
+     'Werkzeuge finden: Schraubenzieher in der Schublade unter der Werkbank, Zange unter dem Tuch, Ölkännchen hinter der Kiste im Regal. In der Blechdose liegt eine Kurbel. Ziehe ein Werkzeug auf den passenden Gegenstand.',
+     'Spieldose ← Schraubenzieher (lockere Schraube) · Schaukelpferd ← Zange (verbogene Kufe) · Kuckucksuhr ← Ölkännchen (eingerostet). Danach öffnet sich ein Geheimfach in der Werkbank.'],
+  2:['Für das Rentier brauchst du fünf Teile: Körper, Beine, Kopf, Geweih und ein Uhrwerk. Manche sind gut versteckt – und eines musst du selbst zusammensetzen.',
+     'Körper im Geschenkkarton, Kopf im Puppenhaus, Geweih hinter dem Teddy, Beine in der verschraubten Kiste (Schraubenschlüssel), Uhrfeder in der Tischschublade. Uhrfeder und Kurbel ergeben zusammen das Aufziehwerk: ziehe eins aufs andere.',
+     'Reihenfolge am Bauplatz: zuerst den Körper, dann Beine, Kopf und Aufziehwerk, zuletzt das Geweih auf den Kopf.'],
+  3:['Die Uhr steht still, weil ihr Getriebe unvollständig ist. Das Glasgehäuse ist verschraubt – und dein Zahnrad aus der Werkbank ist beschädigt.',
+     'Öffne das Gehäuse mit dem Schraubenschlüssel. Repariere das beschädigte Zahnrad an der Feilbank. Weitere Zahnräder liegen im Glas und in der Schublade. Jedes Rad muss seine Nachbarn genau berühren. Die Uhrzeit ergibt sich aus dem Hinweis des Rentiers.',
+     'Achsen von links nach rechts: repariertes (mittleres) Zahnrad – kleines – großes. Dann die Uhr auf 4:30 stellen (kleiner Zeiger auf 4 = vier Beine, großer Zeiger auf 6 = sechs Geweihspitzen).'],
+  4:['Zwei Hinweise führen dich zur richtigen Kiste: der vom Rentier und der aus der Uhr.',
+     'Der Messingschlüssel gehört zu einer Kiste mit Glocke – aber es gibt drei Glocken. Der Zettel aus der Uhr nennt die Position. Das Zentralschloss am großen Schrank braucht vier Zeichen.',
+     'Messingschlüssel auf die Glockenkiste in der untersten Reihe, rechts neben der Kerze. Zentralschloss: Glocke – Stern – Tanne – Mond. Danach Herzgehäuse und Kristallkern zum Herzstück kombinieren.'],
+  5:['Der Bauplan aus dem Lager zeigt die Schritte. Tippe ihn in der Leiste an, um ihn zu lesen.',
+     'Erst der Zahnradsatz links, dann festschrauben, dann die drei Hebel, dann das Herzstück, zuletzt der Stern.',
+     'Zahnradsatz auf die Achsen links, Schraubenschlüssel darauf, Hebel II – III – I, Herzstück in die Mitte, Weihnachtsstern auf die Spitze.']
+};
+
+let workshopGame = null;
+
+function defaultDay19Progress() { return {loc:'intro', room:1, unlocked:1, visited:[], done:[false, false, false, false, false], found:[], used:[], notes:[], f:{}, hints:{}, finished:false}; }
+function sanitizeDay19(d) {
+  const p = defaultDay19Progress();
+  if (!d || typeof d !== 'object') return p;
+  const un = Number(d.unlocked), room = Number(d.room);
+  p.unlocked = Number.isInteger(un) ? Math.max(1, Math.min(5, un)) : 1;
+  p.room = Number.isInteger(room) ? Math.max(1, Math.min(p.unlocked, room)) : 1;
+  p.loc = ['intro', 'map', 'room'].includes(d.loc) ? d.loc : 'intro';
+  if (Array.isArray(d.done)) p.done = p.done.map((_, i) => d.done[i] === true);
+  const items = a => Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && WS_ITEMS[x]))] : [];
+  p.found = items(d.found); p.used = items(d.used).filter(x => p.found.includes(x));
+  p.notes = Array.isArray(d.notes) ? [...new Set(d.notes.filter(x => typeof x === 'string' && WS_NOTES[x]))] : [];
+  p.visited = Array.isArray(d.visited) ? [...new Set(d.visited.filter(x => Number.isInteger(x) && x >= 1 && x <= 5))] : [];
+  if (d.f && typeof d.f === 'object') Object.keys(d.f).forEach(k => {
+    if (!/^[A-Za-z0-9_]{1,24}$/.test(k)) return;
+    const v = d.f[k];
+    if (typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 24)) p.f[k] = v;
+    else if (Array.isArray(v) && v.length <= 16 && v.every(x => typeof x === 'number' || typeof x === 'boolean' || (typeof x === 'string' && x.length <= 24))) p.f[k] = v.slice();
+  });
+  if (d.hints && typeof d.hints === 'object') Object.keys(WS_HINTS).forEach(k => { const n = Number(d.hints[k]); if (Number.isInteger(n) && n > 0) p.hints[k] = Math.min(3, n); });
+  if (p.unlocked >= 5 && !p.done.slice(0, 4).every(Boolean)) p.unlocked = 4;
+  if (p.room > p.unlocked) p.room = p.unlocked;
+  p.finished = d.finished === true;
+  return p;
+}
+async function saveDay19Progress() {
+  const data = JSON.parse(JSON.stringify(day19Progress));
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(WS_DAY))
+        .set({opened:true, day19:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true});
+      cloudSaveOk(19);
+    } catch (e) {
+      console.error('Spielstand von Türchen 19 konnte nicht gespeichert werden:', e);
+      cloudSaveFailed(19, () => saveDay19Progress());
+    }
+  } else saveProgress();
+}
+function wsFragmentText() { return String(appData.puzzles[WS_DAY]?.explanation || defaultMessages[WS_DAY]?.explanation || '').trim(); }
+function wsGearPath(cx, cy, r, teeth, depth, broken) {
+  let d = ''; const n = teeth * 2;
+  for (let i = 0; i < n; i++) {
+    const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+    const rr = i % 2 ? r - depth : (broken && (i === 0 || i === 2 || i === 10) ? r - depth : r);
+    d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a0)).toFixed(1) + ' ' + (cy + rr * Math.sin(a0)).toFixed(1) + ' L' + (cx + rr * Math.cos(a1)).toFixed(1) + ' ' + (cy + rr * Math.sin(a1)).toFixed(1) + ' ';
+  }
+  return d + 'Z';
+}
+function wsGear(cx, cy, r, teeth, cls = '', fill = '#d8a84a', broken = false) {
+  return `<g class="${cls}" style="transform-origin:${cx}px ${cy}px"><path d="${wsGearPath(cx, cy, r, teeth, Math.max(4, r * .16), broken)}" fill="${fill}" stroke="#6a4a1a" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="${(r * .58).toFixed(1)}" fill="none" stroke="#6a4a1a" stroke-width="2" opacity=".45"/>${[0, 1, 2, 3].map(i => `<path d="M${cx} ${cy} L${(cx + r * .5 * Math.cos(i * 1.5708)).toFixed(1)} ${(cy + r * .5 * Math.sin(i * 1.5708)).toFixed(1)}" stroke="#6a4a1a" stroke-width="2.5" opacity=".45"/>`).join('')}<circle cx="${cx}" cy="${cy}" r="${Math.max(5, r * .16).toFixed(1)}" fill="#3a2a14"/></g>`;
+}
+function wsIcon(id, size = 40) {
+  const it = WS_ITEMS[id]; if (!it) return '';
+  let s = it.svg;
+  if (s.startsWith('GEAR:')) { const [, r, col, br] = s.split(':'); s = `<path d="${wsGearPath(20, 20, Number(r), Math.max(6, Math.round(Number(r) * .75)), 3.5, br === 'broken')}" fill="${col}" stroke="#6a4a1a" stroke-width="1.4"/><circle cx="20" cy="20" r="3.5" fill="#3a2a14"/>`; }
+  if (s === 'GEAR2') s = `<path d="${wsGearPath(14, 16, 11, 10, 3)}" fill="#d8a84a" stroke="#6a4a1a" stroke-width="1.3"/><path d="${wsGearPath(28, 26, 10, 9, 3)}" fill="#c9963e" stroke="#6a4a1a" stroke-width="1.3"/><circle cx="14" cy="16" r="3" fill="#3a2a14"/><circle cx="28" cy="26" r="3" fill="#3a2a14"/>`;
+  return `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">${s}</svg>`;
+}
+function wsSym(sym, x, y, s = 1, col = '#f2d9a8') {
+  const st = `stroke="${col}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const g = {
+    bell:`<path d="M0 -13 Q-9 -11 -9 0 Q-9 6 -13 8 H13 Q9 6 9 0 Q9 -11 0 -13 Z" ${st}/><circle cy="11" r="2.4" fill="${col}"/>`,
+    star:`<path d="M0 -13 l3.8 8 8.8 1 -6.5 6 1.8 8.7 -7.9 -4.5 -7.9 4.5 1.8 -8.7 -6.5 -6 8.8 -1 Z" ${st}/>`,
+    tree:`<path d="M0 -14 L9 -2 L5 -2 L11 9 L-11 9 L-5 -2 L-9 -2 Z M0 9 V13" ${st}/>`,
+    moon:`<path d="M4 -12 A12 12 0 1 0 12 6 A9 9 0 1 1 4 -12 Z" ${st}/>`,
+    heart:`<path d="M0 11 C-14 1 -12 -11 -5 -11 C-2 -11 0 -8 0 -6 C0 -8 2 -11 5 -11 C12 -11 14 1 0 11 Z" ${st}/>`,
+    candle:`<rect x="-5" y="-4" width="10" height="16" rx="1.5" ${st}/><path d="M0 -6 Q-4 -11 0 -15 Q4 -11 0 -6 Z" fill="${col}"/>`,
+    gift:`<rect x="-10" y="-4" width="20" height="15" rx="1.5" ${st}/><path d="M-11 -4 H11 M0 -4 V11 M0 -4 Q-8 -14 -3 -10 Q0 -7 0 -4 Q0 -7 3 -10 Q8 -14 0 -4" ${st}/>`,
+    snow:`<path d="M0 -13 V13 M-11 -6.5 L11 6.5 M-11 6.5 L11 -6.5 M-3 -10 L0 -7 L3 -10 M-3 10 L0 7 L3 10" ${st}/>`
+  }[sym] || '';
+  return `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`;
+}
+
+function ensureWorkshopStyles() {
+  ensureDeerStyles();
+  if (document.getElementById('wsStyles')) return;
+  const st = document.createElement('style');
+  st.id = 'wsStyles';
+  st.textContent = `
+.ws-theme{background:#1e120a!important;color:#fbefdc}
+.ws-theme .rh-bar{background:linear-gradient(180deg,rgba(30,16,8,.82),rgba(30,16,8,0))}
+.ws-theme .rh-panel,.ws-theme .rh-pop{background:rgba(44,26,14,.95)}
+.ws-theme .rh-caption{background:linear-gradient(0deg,rgba(30,16,8,.88),rgba(30,16,8,0));transition:opacity .35s,transform .35s,bottom .3s}
+.ws-theme .rh-center{background:rgba(24,12,6,.62)}
+.ws-theme .rh-story{background:linear-gradient(0deg,rgba(24,12,6,.95) 0%,rgba(24,12,6,.8) 50%,rgba(24,12,6,0) 84%)}
+.ws-theme .rh-sel{background:rgba(44,26,14,.9);transition:bottom .3s}
+.ws-theme .rh-deerrow{color:#c9a88a}.ws-theme .rh-deerrow.got{color:#fbefdc}
+.ws-theme .rh-note p,.ws-theme .rh-desc,.ws-theme .rh-hint{color:#f2e2cc}
+.ws-strip{position:absolute;left:0;right:0;bottom:0;z-index:17;display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.ws-handle{pointer-events:auto;display:flex;align-items:center;gap:.4rem;padding:.35rem 1rem;border-radius:999px 999px 0 0;background:rgba(44,26,14,.88)!important;color:#f2e2b8!important;font-size:.8rem;font-weight:700;letter-spacing:.04em;box-shadow:0 -4px 16px rgba(0,0,0,.25);transition:background .2s}
+.ws-handle:focus-visible{box-shadow:0 0 18px rgba(255,220,150,.55)}
+.ws-handle .n{min-width:1.1rem;height:1.1rem;border-radius:999px;background:#d8a84a;color:#2a1a0a;font-size:.65rem;display:inline-flex;align-items:center;justify-content:center}
+.ws-items{pointer-events:auto;width:100%;display:flex;gap:.35rem;justify-content:center;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;padding:.45rem max(.8rem,env(safe-area-inset-left)) max(.55rem,env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(30,16,8,.94),rgba(44,26,14,.88));box-shadow:0 -8px 24px rgba(0,0,0,.25);transition:transform .3s ease,opacity .3s;scrollbar-width:none}
+.ws-items::-webkit-scrollbar{display:none}
+.ws-strip.closed .ws-items{transform:translateY(110%);opacity:0;pointer-events:none;position:absolute;bottom:0}
+.ws-it{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:.1rem;width:4.6rem;padding:.3rem .2rem;border-radius:14px;font-size:.62rem;line-height:1.1;text-align:center;color:#f2e2cc;touch-action:none!important;transition:background .2s,box-shadow .2s,transform .15s}
+@media (hover:hover){.ws-it:hover{background:rgba(255,255,255,.08)}}
+.ws-it:focus-visible{box-shadow:0 0 18px rgba(255,220,150,.5)}
+.ws-it.sel{background:rgba(232,192,96,.2);box-shadow:0 0 20px rgba(232,192,96,.4)}
+.ws-it.over{background:rgba(120,200,255,.22);box-shadow:0 0 20px rgba(120,200,255,.5)}
+.ws-it svg{width:40px;height:40px}
+.rh-short .ws-it{width:3.9rem;font-size:.56rem}.rh-short .ws-it svg{width:32px;height:32px}
+.ws-empty{align-self:center;font-size:.8rem;color:#c9a88a;padding:.6rem}
+.ws-open .rh-caption{bottom:5.6rem}
+.rh-short.ws-open .rh-caption{bottom:4.8rem}
+.ws-open .rh-sel{bottom:6.2rem}
+.ws-ghost{position:fixed;z-index:9000;pointer-events:none;transform:translate(-50%,-55%) scale(1.15);filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+.ws-over-hot{filter:drop-shadow(0 0 14px rgba(120,200,255,1)) brightness(1.12)}
+.ws-spin{animation:wsSpin 2.4s linear infinite;transform-box:view-box}
+.ws-spinr{animation:wsSpin 2.4s linear infinite reverse;transform-box:view-box}
+@keyframes wsSpin{to{transform:rotate(360deg)}}
+.ws-shake{animation:wsShake .45s ease 2;transform-box:fill-box}
+@keyframes wsShake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ws-glow{animation:wsGlowA 2.4s ease-in-out infinite}
+@keyframes wsGlowA{0%,100%{opacity:.5}50%{opacity:1}}
+.ws-tw{animation:wsTw 2s ease-in-out infinite}
+@keyframes wsTw{0%,100%{opacity:.4}50%{opacity:1}}
+.ws-lift{transition:transform 1s cubic-bezier(.3,.7,.3,1)}
+.ws-pop{animation:wsPop .5s cubic-bezier(.2,.9,.3,1.4) both;transform-box:fill-box;transform-origin:center}
+@keyframes wsPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+.ws-bob{animation:wsBob 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes wsBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-2deg)}}
+.ws-swing{animation:wsSwing 1.6s ease-in-out infinite alternate;transform-box:view-box}
+@keyframes wsSwing{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@media (prefers-reduced-motion: reduce){.ws-spin,.ws-spinr,.ws-glow,.ws-tw,.ws-bob,.ws-swing{animation:none!important}}
+`;
+  document.head.appendChild(st);
+}
+
+function buildWorkshopCard(section, day) {
+  const p = day19Progress, n = p.done.filter(Boolean).length;
+  let status = '', btn = 'Die Werkstatt betreten 🔧';
+  if (solvedDays.includes(day) || p.finished) { status = '✓ Die Weihnachtswerkstatt arbeitet wieder.'; btn = 'Die Werkstatt besuchen 🔧'; }
+  else if (n || p.loc !== 'intro') { status = `Bereiche geschafft: ${n}/5`; btn = 'Weiter tüfteln 🔧'; }
+  section.innerHTML = `
+    <div class="rounded-2xl p-5 text-center" style="background:linear-gradient(180deg,#2a1a0e,#5a3418);color:#fbefdc;box-shadow:0 10px 30px rgba(40,20,8,.35)">
+      <div style="font-size:2.4rem;line-height:1">⚙️</div>
+      <p style="font-family:'Playfair Display',serif;font-size:1.55rem;color:#f2e2b8;margin-top:.35rem">Die geheimnisvolle Weihnachtswerkstatt</p>
+      <p class="text-sm mt-2 leading-relaxed" style="color:#ecd6b8">Seit der alte Werkstattmeister verschwunden ist, steht alles still. Erweckst du die Maschinen wieder zum Leben?</p>
+      ${status ? `<p class="text-xs mt-2" style="color:#f2e2b8">${status}</p>` : ''}
+      <button type="button" id="wsStartBtn" class="btn btn-gold mt-4 !px-6 !py-3">${btn}</button>
+      <p class="text-xs mt-3" style="color:#c9a88a">Öffnet sich im Vollbild · ca. 20–30 Minuten · dein Fortschritt wird gespeichert.</p>
+    </div>`;
+  section.querySelector('#wsStartBtn').addEventListener('click', () => openWorkshopGame(day));
+}
+
+function stopWorkshopGame() {
+  if (!workshopGame) return;
+  const g = workshopGame;
+  g.alive = false;
+  g.timers.forEach(t => clearTimeout(t));
+  g.intervals.forEach(t => clearInterval(t));
+  window.removeEventListener('keydown', g.onKeyDown, true);
+  if (g.onResize) window.removeEventListener('resize', g.onResize);
+  if (g.onFocusIn) document.removeEventListener('focusin', g.onFocusIn);
+  document.removeEventListener('fullscreenchange', g.onFsChange);
+  document.removeEventListener('webkitfullscreenchange', g.onFsChange);
+  document.querySelectorAll('.ws-ghost').forEach(e => e.remove());
+  if (g.layer) g.layer.remove();
+  workshopGame = null;
+  const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+  if (fsEl) { try { const r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(() => {}); } catch (_) {} }
+  const section = document.getElementById('day19Game');
+  if (section && activePuzzleDay === WS_DAY) buildWorkshopCard(section, WS_DAY);
+}
+function closeWorkshopGame() { if (!workshopGame) return; stopWorkshopGame(); playSound('modalClose'); }
+
+function openWorkshopGame(day) {
+  stopWorkshopGame();
+  ['stopDeerGame', 'stopMineGame', 'stopNorthGame', 'stopLebGame', 'stopTrainGame', 'stopPostGame'].forEach(fn => { if (typeof window[fn] === 'function') window[fn](); });
+  stopIceGame(); stopMusicGame(); stopLabGame(); stopArchiveGame(); stopStarGame(); stopCatchGame();
+  ensureWorkshopStyles();
+  const layer = document.createElement('div');
+  layer.id = 'wsLayer'; layer.className = 'rh-app ws-theme';
+  layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Die geheimnisvolle Weihnachtswerkstatt');
+  layer.innerHTML = `<div class="rh-rot" id="wsRot">
+    <div class="rh-stage" id="wsStage"></div>
+    <div class="rh-bar">
+      <div class="rh-where"><b id="wsWhere"></b><span id="wsTask"></span></div>
+      <nav class="rh-nav" aria-label="Spielmenü">
+        <button type="button" class="rh-nb" id="wsMapBtn" aria-label="Werkstattkarte">${RH_ICONS.map}<small>Karte</small></button>
+        <button type="button" class="rh-nb" id="wsNoteBtn" aria-label="Notizen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg><small>Notizen</small></button>
+        <button type="button" class="rh-nb" id="wsHintBtn" aria-label="Hinweise">${RH_ICONS.hint}<small>Hinweis</small></button>
+        <button type="button" class="rh-nb" id="wsProgBtn" aria-label="Fortschritt der fünf Bereiche"><span class="nl-prog" id="wsProg" style="display:flex;gap:3px;height:22px;align-items:center">${[1, 2, 3, 4, 5].map(i => `<i data-r="${i}" style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.22);display:block"></i>`).join('')}</span><small class="rh-deerpill" id="wsProgCount">0/5</small></button>
+        <button type="button" class="rh-nb" id="wsSetBtn" aria-label="Musik und Sound">${RH_ICONS.gear}<small>Ton</small></button>
+        <button type="button" class="rh-nb" id="wsCloseBtn" aria-label="Spiel verlassen">${RH_ICONS.close}<small>Ende</small></button>
+      </nav>
+    </div>
+    <div class="rh-caption" id="wsCaption" aria-live="polite"><p></p></div>
+    <div class="rh-sel hidden" id="wsSel"><span></span><button type="button" aria-label="Auswahl aufheben">✕</button></div>
+    <div class="ws-strip" id="wsStrip"><button type="button" class="ws-handle" id="wsHandle" aria-expanded="true">Inventar <span class="n" id="wsCount">0</span> <span id="wsArrow">▾</span></button><div class="ws-items" id="wsItems" role="toolbar" aria-label="Inventar"></div></div>
+    <aside class="rh-panel" id="wsPanel" aria-label="Seitenleiste"><button type="button" class="rh-close" id="wsPanelClose" aria-label="Schließen">✕</button><div id="wsPanelBody"></div></aside>
+    <div class="rh-pop" id="wsPop"></div></div>`;
+  document.body.appendChild(layer);
+  const root = layer.querySelector('#wsRot');
+  function fitRot() {
+    const W = layer.clientWidth, H = layer.clientHeight, turn = H > W * 1.05;
+    root.classList.toggle('rh-turned', turn);
+    root.style.width = (turn ? H : W) + 'px'; root.style.height = (turn ? W : H) + 'px';
+    root.style.transform = turn ? `translateX(${W}px) rotate(90deg)` : '';
+    root.classList.toggle('rh-narrow', (turn ? H : W) < 640);
+    root.classList.toggle('rh-short', (turn ? W : H) < 520);
+  }
+  fitRot();
+  const onResize = () => { if (workshopGame && workshopGame.layer === layer) fitRot(); };
+  window.addEventListener('resize', onResize);
+  const stage = root.querySelector('#wsStage'), capEl = root.querySelector('#wsCaption'), panel = root.querySelector('#wsPanel'), panelBody = root.querySelector('#wsPanelBody'), pop = root.querySelector('#wsPop'), selEl = root.querySelector('#wsSel'), strip = root.querySelector('#wsStrip'), itemsEl = root.querySelector('#wsItems');
+  let capTimer = 0;
+  const g = {
+    layer, root, day, alive:true, timers:[], intervals:[], sfxMuted:false, musicMuted:false, sel:null, busy:false, onResize, sub:null,
+    later(fn, ms) { const t = setTimeout(() => { if (g.alive) fn(); }, ms); g.timers.push(t); return t; }
+  };
+  workshopGame = g;
+  const P = () => day19Progress, F = () => day19Progress.f;
+  const save = () => saveDay19Progress();
+  const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+  if (req) { try { const pr = req.call(layer); if (pr && pr.catch) pr.catch(() => {}); } catch (_) {} }
+  const sfxV = () => g.sfxMuted ? 0 : Number(sfxVol.value);
+  function say(text, ms = 4200) { capEl.querySelector('p').innerHTML = text; capEl.classList.add('show'); clearTimeout(capTimer); capTimer = setTimeout(() => capEl.classList.remove('show'), ms); }
+  g.say = say;
+
+  // ---------- Musik: tickende Werkstatt-Melodie ----------
+  (function music() {
+    const mel = [392, 0, 523, 0, 494, 0, 440, 0, 392, 0, 330, 0, 349, 0, 392, 0, 440, 0, 0, 523, 0, 494, 440, 0, 392, 0, 0, 0, 0, 0, 0, 0];
+    const pad = [[196, 247, 294], [175, 220, 262], [165, 196, 247], [196, 247, 294]];
+    let step = 0;
+    g.intervals.push(setInterval(() => {
+      if (!g.alive) return;
+      const fest = g.festive && g.festive > performance.now();
+      if (g.musicMuted || !audioUnlocked || document.hidden) { step++; return; }
+      const v = Number(musicVol.value); if (v <= 0) { step++; return; }
+      const f = mel[step % mel.length], mv = .042 * Math.max(.3, v) * (fest ? 1.5 : 1);
+      if (f) bell(f, mv, 0, 1.1);
+      if (step % 2 === 0) playTone(step % 4 ? 1800 : 1400, .03, mv * .12, 'square');
+      if (step % 8 === 0) pad[(step / 8) % 4].forEach(c => playTone(c, 2.6, mv * .32, 'sine'));
+      if (fest && step % 2 === 0) bell(1568 + (step % 4) * 200, mv * .3, 0, .5);
+      step++;
+    }, 320));
+  })();
+
+  // ---------- Leiste ----------
+  const navBtns = ['#wsMapBtn', '#wsNoteBtn', '#wsHintBtn', '#wsProgBtn', '#wsSetBtn'].map(s => root.querySelector(s));
+  function setActive(btn) { navBtns.forEach(b => b.classList.toggle('on', b === btn)); }
+  function closeOverlays() { panel.classList.remove('open'); pop.classList.remove('open'); panel.inert = true; pop.inert = true; setActive(null); }
+  panel.inert = true; pop.inert = true;
+  root.querySelector('#wsMapBtn').addEventListener('click', () => { playSound('click'); closeOverlays(); if (!F().intro) return say('Betritt zuerst die Werkstatt.'); if (g.busy) return; goMap(); });
+  root.querySelector('#wsNoteBtn').addEventListener('click', () => { playSound('paper'); togglePanel('notes'); });
+  root.querySelector('#wsHintBtn').addEventListener('click', () => { playSound('hint'); togglePanel('hint'); });
+  root.querySelector('#wsProgBtn').addEventListener('click', () => { playSound('click'); togglePop('prog'); });
+  root.querySelector('#wsSetBtn').addEventListener('click', () => { playSound('click'); togglePop('set'); });
+  root.querySelector('#wsCloseBtn').addEventListener('click', closeWorkshopGame);
+  root.querySelector('#wsPanelClose').addEventListener('click', () => { playSound('click'); closeOverlays(); });
+  selEl.querySelector('button').addEventListener('click', () => select(null));
+  stage.addEventListener('pointerdown', () => { if (panel.classList.contains('open') || pop.classList.contains('open')) closeOverlays(); });
+  function setStrip(open) {
+    F().stripClosed = !open;
+    strip.classList.toggle('closed', !open); root.classList.toggle('ws-open', open);
+    root.querySelector('#wsHandle').setAttribute('aria-expanded', open ? 'true' : 'false');
+    root.querySelector('#wsArrow').textContent = open ? '▾' : '▴';
+  }
+  root.querySelector('#wsHandle').addEventListener('click', () => { playSound('click'); setStrip(strip.classList.contains('closed')); });
+  g.onKeyDown = e => {
+    if (e.key !== 'Escape') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (panel.classList.contains('open') || pop.classList.contains('open')) { closeOverlays(); return; }
+    const c = root.querySelector('.rh-center'); if (c && c.dataset.dismiss) { c.remove(); return; }
+    if (g.sel) { select(null); return; }
+    if (g.busy) return;
+    if (g.sub) { g.sub = null; refresh(); return; }
+    if (P().loc === 'room') { goMap(); return; }
+    closeWorkshopGame();
+  };
+  window.addEventListener('keydown', g.onKeyDown, true);
+  g.onFocusIn = e => { if (g.alive && !layer.contains(e.target)) { const f = root.querySelector('.rh-center button, .rh-story button') || root.querySelector('#wsMapBtn'); if (f) f.focus({preventScroll:true}); } };
+  document.addEventListener('focusin', g.onFocusIn);
+  let wasFs = false;
+  g.onFsChange = () => { const fsEl = document.fullscreenElement || document.webkitFullscreenElement; if (fsEl === layer) wasFs = true; else if (wasFs && workshopGame === g) closeWorkshopGame(); };
+  document.addEventListener('fullscreenchange', g.onFsChange);
+  document.addEventListener('webkitfullscreenchange', g.onFsChange);
+
+  // ---------- Inventar ----------
+  const got = id => P().found.includes(id);
+  const placedGears = () => (Array.isArray(F().ax) ? F().ax : []).filter(Boolean);
+  const invList = () => P().found.filter(id => !P().used.includes(id) && !placedGears().includes(id));
+  const has = id => invList().includes(id);
+  function give(id, text, quiet) {
+    const p = P(); if (p.found.includes(id)) return false;
+    p.found.push(id); save(); renderStrip(); updateBar();
+    if (!quiet) playSound('pickup');
+    if (text !== false) say(text || `<b>${WS_ITEMS[id].name}</b> ist jetzt in deinem Inventar.`);
+    if (F().stripClosed) setStrip(true);
+    const el = itemsEl.querySelector(`[data-it="${id}"]`); if (el) { el.classList.add('rh-shimmer'); el.scrollIntoView({block:'nearest', inline:'nearest'}); }
+    return true;
+  }
+  function use(id) { const p = P(); if (!p.found.includes(id)) p.found.push(id); if (!p.used.includes(id)) p.used.push(id); if (g.sel === id) select(null); renderStrip(); }
+  function note(id) { const p = P(); if (p.notes.includes(id)) return false; p.notes.push(id); save(); const b = root.querySelector('#wsNoteBtn'); b.classList.remove('rh-shimmer'); void b.offsetWidth; b.classList.add('rh-shimmer'); return true; }
+  function select(id) {
+    g.sel = id;
+    if (id) { selEl.classList.remove('hidden'); selEl.querySelector('span').innerHTML = `${wsIcon(id, 24)} <span>${WS_ITEMS[id].name} – tippe oder ziehe auf ein Ziel</span>`; }
+    else selEl.classList.add('hidden');
+    itemsEl.querySelectorAll('.ws-it').forEach(b => b.classList.toggle('sel', b.dataset.it === id));
+  }
+  function wrongItem(msg) { playSound('locked'); say(msg || `${WS_ITEMS[g.sel].name} hilft hier nicht weiter.`, 3200); }
+  function combine(a, b) {
+    const r = WS_RECIPES.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+    if (!r) { playSound('locked'); say(`${WS_ITEMS[a].name} und ${WS_ITEMS[b].name} passen nicht zusammen.`, 3000); return false; }
+    select(null); use(a); use(b); give(r.out, r.msg, true); playSound('unlock'); save(); refresh(); return true;
+  }
+  function renderStrip() {
+    const list = invList();
+    root.querySelector('#wsCount').textContent = list.length;
+    itemsEl.innerHTML = list.length ? list.map(id => `<button type="button" class="ws-it ${g.sel === id ? 'sel' : ''}" data-it="${id}" aria-label="${WS_ITEMS[id].name}">${wsIcon(id, 40)}<span>${WS_ITEMS[id].name}</span></button>`).join('') : '<span class="ws-empty">Noch leer – sieh dich in der Werkstatt um.</span>';
+    itemsEl.querySelectorAll('.ws-it').forEach(el => bindItem(el));
+  }
+  function itemClick(id) {
+    playSound('click');
+    if (id === 'plan' && !g.sel) { paper('plan'); return; }
+    if (g.sel && g.sel !== id) { const a = g.sel; if (combine(a, id)) return; select(id); return; }
+    if (g.sel === id) { select(null); return; }
+    select(id); say(`<b>${WS_ITEMS[id].name}</b> – ${WS_ITEMS[id].desc}`, 3600);
+  }
+  function hotAt(x, y) {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    const h = el.closest && el.closest('#wsStage .rh-hot'); if (h) return {kind:'hot', el:h, key:h.dataset.hot};
+    const it = el.closest && el.closest('#wsItems .ws-it'); if (it) return {kind:'item', el:it, id:it.dataset.it};
+    return null;
+  }
+  function bindItem(el) {
+    const id = el.dataset.it;
+    el.addEventListener('pointerdown', e => {
+      if (g.busy) return;
+      const sx = e.clientX, sy = e.clientY; let ghost = null, over = null;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      const mv = ev => {
+        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 9) return;
+        if (!ghost) { ghost = document.createElement('div'); ghost.className = 'ws-ghost'; ghost.innerHTML = wsIcon(id, 56); document.body.appendChild(ghost); g.dragging = true; }
+        ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px';
+        const t = hotAt(ev.clientX, ev.clientY), tEl = t && (t.kind === 'item' ? (t.id !== id ? t.el : null) : t.el);
+        if (over !== tEl) { if (over) over.classList.remove(over.classList.contains('ws-it') ? 'over' : 'ws-over-hot'); over = tEl; if (over) over.classList.add(over.classList.contains('ws-it') ? 'over' : 'ws-over-hot'); }
+      };
+      const up = ev => {
+        el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+        if (over) over.classList.remove('over', 'ws-over-hot');
+        if (!ghost) { if (ev.type === 'pointerup') itemClick(id); return; }
+        ghost.remove(); g.dragging = false;
+        const t = hotAt(ev.clientX, ev.clientY);
+        if (!t) return;
+        if (t.kind === 'item') { if (t.id !== id) combine(id, t.id); return; }
+        select(id); if (!g.busy) hotHandler(t.key, t.el);
+      };
+      el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+    });
+    el.addEventListener('click', e => { if (e.detail === 0) itemClick(id); }); // Tastatur (Enter/Leertaste)
+  }
+  function figure(kind) {
+    if (kind === 'plan') return `<svg viewBox="0 0 320 200" style="width:100%;max-width:340px;display:block;margin:0 auto .8rem"><rect width="320" height="200" rx="10" fill="#1e3a66"/><rect x="40" y="30" width="240" height="150" rx="8" fill="none" stroke="#cfe4ff" stroke-width="2"/>${wsGear(80, 110, 18, 10, '', 'none')}${wsGear(104, 128, 14, 8, '', 'none')}<text x="92" y="160" text-anchor="middle" font-size="12" fill="#cfe4ff">①</text><path d="M210 80 v40 M235 80 v40 M260 80 v40" stroke="#cfe4ff" stroke-width="3"/><text x="210" y="74" text-anchor="middle" font-size="11" fill="#ffd35a">2</text><text x="235" y="74" text-anchor="middle" font-size="11" fill="#ffd35a">3</text><text x="260" y="74" text-anchor="middle" font-size="11" fill="#ffd35a">1</text><text x="210" y="136" text-anchor="middle" font-size="10" fill="#cfe4ff">I</text><text x="235" y="136" text-anchor="middle" font-size="10" fill="#cfe4ff">II</text><text x="260" y="136" text-anchor="middle" font-size="10" fill="#cfe4ff">III</text><text x="235" y="160" text-anchor="middle" font-size="12" fill="#cfe4ff">②</text><path d="M160 118 C148 106 150 94 158 94 C160 94 160 97 160 98 C160 97 160 94 162 94 C170 94 172 106 160 118 Z" fill="none" stroke="#ffd35a" stroke-width="2"/><text x="160" y="140" text-anchor="middle" font-size="12" fill="#cfe4ff">③</text><path d="M160 36 l3 6 7 1 -5 5 1 7 -6 -4 -6 4 1 -7 -5 -5 7 -1 Z" fill="none" stroke="#ffd35a" stroke-width="1.8"/><text x="182" y="50" font-size="12" fill="#cfe4ff">④</text></svg>`;
+    return '';
+  }
+  function paper(id) {
+    note(id); playSound('paper');
+    const n = WS_NOTES[id];
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+    c.innerHTML = `<div class="rh-center-in"><h3>${n.title}</h3>${n.fig ? figure(n.fig) : ''}<div class="rh-scrolltext"><p style="white-space:pre-line;line-height:1.65;color:#f6e6d0;margin:0 0 1rem;text-align:left">${n.text}</p></div><button type="button" class="rh-btn soft" data-x>Schließen</button></div>`;
+    root.appendChild(c);
+    c.querySelector('[data-x]').addEventListener('click', () => { playSound('click'); c.remove(); });
+    c.querySelector('[data-x]').focus({preventScroll:true});
+  }
+  function updateBar() {
+    const p = P(), n = p.done.filter(Boolean).length;
+    root.querySelector('#wsProgCount').textContent = `${n}/5`;
+    root.querySelectorAll('#wsProg i').forEach(i => { const r = Number(i.dataset.r), d = p.done[r - 1], cur = p.loc === 'room' && p.room === r; i.style.background = d ? '#d8a84a' : cur ? '#8ad0ff' : r <= p.unlocked ? 'rgba(255,255,255,.45)' : 'rgba(255,255,255,.16)'; i.style.boxShadow = d ? '0 0 6px #ffd35a' : ''; });
+    let where = '', task = '';
+    if (p.loc === 'intro') { where = 'Im Weihnachtsdorf'; task = 'Betritt die alte Werkstatt.'; }
+    else if (p.loc === 'map') { where = 'Werkstattkarte'; task = p.finished ? 'Die Werkstatt arbeitet wieder. Danke!' : `Wähle einen Bereich · nächstes Ziel: ${WS_ROOMS[Math.min(4, p.unlocked - 1)].name}`; }
+    else { where = WS_ROOMS[p.room - 1].name; task = currentTask(p.room); }
+    root.querySelector('#wsWhere').textContent = where;
+    root.querySelector('#wsTask').textContent = task ? 'Aufgabe: ' + task : '';
+  }
+  function currentTask(n) {
+    const p = P(), f = F();
+    if (p.done[n - 1] && !(n === 5 && !p.finished)) return n === 5 ? 'Der Automat arbeitet.' : 'Geschafft – auf der Karte wartet der nächste Bereich.';
+    switch (n) {
+      case 1: { const rep = WS_REPAIRS.filter(r => f['rep_' + r.id]).length; return !p.notes.includes('letter') ? 'Lies den Brief auf der Werkbank.' : rep < 3 ? `Repariere die kaputten Dinge (${rep}/3).` : 'Öffne das Geheimfach der Werkbank.'; }
+      case 2: { const parts = ['body', 'legs', 'head', 'antlers', 'clockwork'].filter(x => f['rd_' + x]).length; return `Baue das mechanische Rentier zusammen (${parts}/5).`; }
+      case 3: return !f.case ? 'Öffne das Glasgehäuse der großen Uhr.' : !f.run ? 'Setze die Zahnräder richtig ein.' : !f.timeOk ? 'Stelle die richtige Uhrzeit ein.' : 'Nimm den Zettel aus dem Fach.';
+      case 4: return !f.mcrate ? 'Finde die richtige Kiste für den Messingschlüssel.' : !f.cab ? 'Öffne das Zentralschloss.' : 'Setze das Herzstück zusammen.';
+      case 5: return !f.gears ? 'Setze den Zahnradsatz ein.' : !f.tight ? 'Schraube die Zahnräder fest.' : !f.levers ? 'Lege die Hebel in der richtigen Reihenfolge um.' : !f.heart ? 'Setze das Herzstück ein.' : 'Setze den Weihnachtsstern auf die Spitze.';
+    }
+    return '';
+  }
+  function togglePanel(kind) {
+    if (panel.classList.contains('open') && panel.dataset.kind === kind) { closeOverlays(); return; }
+    pop.classList.remove('open');
+    panel.dataset.kind = kind;
+    if (kind === 'notes') renderNotes(); else renderHints();
+    panel.classList.add('open'); panel.inert = false; pop.inert = true; setActive(root.querySelector(kind === 'notes' ? '#wsNoteBtn' : '#wsHintBtn'));
+  }
+  function renderNotes() {
+    const p = P();
+    panelBody.innerHTML = '<h3>Notizen & Hinweise</h3>' + (p.notes.length ? p.notes.map(n => `<div class="rh-note"><b>${WS_NOTES[n].title}</b>${WS_NOTES[n].fig ? figure(WS_NOTES[n].fig) : ''}<p style="white-space:pre-line">${WS_NOTES[n].text}</p></div>`).join('') : '<p class="rh-desc">Noch keine Notizen.</p>') + '<p class="rh-desc" style="font-size:.82rem;margin-top:1rem">Deine Gegenstände findest du in der Leiste am unteren Rand. Tippe einen an und dann ein Ziel – oder ziehe ihn direkt dorthin. Zieh einen Gegenstand auf einen anderen, um beide zu kombinieren.</p>';
+  }
+  function renderHints() {
+    const p = P(), k = p.loc === 'room' ? p.room : null;
+    let html = '<h3>Hinweise</h3>';
+    if (!k) html += '<p class="rh-hint">Wähle auf der Karte einen Bereich. Dort kannst du dir bei Bedarf Hinweise holen.</p>';
+    else if (p.done[k - 1] && (k < 5 || p.finished)) html += '<p class="rh-hint">Dieser Bereich ist geschafft.</p>';
+    else {
+      const lv = p.hints[k] || 0, names = ['Kleiner Denkanstoß', 'Konkreter Hinweis', 'Deutliche Hilfestellung'];
+      html += `<p style="font-size:.8rem;color:#c9a88a;margin:0 0 .3rem">${WS_ROOMS[k - 1].name}</p>`;
+      html += WS_HINTS[k].slice(0, lv).map((h, i) => `<div class="rh-hint"><small>${names[i]}</small>${h}</div>`).join('');
+      if (lv < 3) html += `<button type="button" class="rh-btn ${lv ? 'soft' : ''}" id="wsMoreHint" style="margin-top:.5rem">${lv ? 'Weiteren Hinweis zeigen' : 'Hinweis anzeigen'}</button>`;
+    }
+    panelBody.innerHTML = html;
+    const m = panelBody.querySelector('#wsMoreHint');
+    if (m) m.addEventListener('click', () => { const p = P(); p.hints[k] = Math.min(3, (p.hints[k] || 0) + 1); save(); playSound('hint'); renderHints(); });
+  }
+  function togglePop(kind) {
+    if (pop.classList.contains('open') && pop.dataset.kind === kind) { closeOverlays(); return; }
+    panel.classList.remove('open');
+    pop.dataset.kind = kind;
+    const p = P();
+    if (kind === 'prog') {
+      pop.innerHTML = `<p style="margin:0 0 .4rem;font-size:.82rem;color:#c9a88a">Bereiche geschafft: <b style="color:#f2e2b8">${p.done.filter(Boolean).length}/5</b></p>` + WS_ROOMS.map(r => `<div class="rh-deerrow ${p.done[r.id - 1] ? 'got' : ''}"><i>${p.done[r.id - 1] ? '✓' : r.id <= p.unlocked ? '·' : '🔒'}</i>${r.name}</div>`).join('');
+      setActive(root.querySelector('#wsProgBtn'));
+    } else {
+      pop.innerHTML = `<button type="button" class="rh-toggle ${g.musicMuted ? '' : 'on'}" id="wsTglMusic">Musik<span class="sw"></span></button><button type="button" class="rh-toggle ${g.sfxMuted ? '' : 'on'}" id="wsTglSfx">Geräusche<span class="sw"></span></button>`;
+      pop.querySelector('#wsTglMusic').addEventListener('click', e => { g.musicMuted = !g.musicMuted; e.currentTarget.classList.toggle('on', !g.musicMuted); });
+      pop.querySelector('#wsTglSfx').addEventListener('click', e => { g.sfxMuted = !g.sfxMuted; e.currentTarget.classList.toggle('on', !g.sfxMuted); if (!g.sfxMuted) playSound('click'); });
+      setActive(root.querySelector('#wsSetBtn'));
+    }
+    pop.classList.add('open'); pop.inert = false; panel.inert = true;
+  }
+
+  // ---------- Szenen ----------
+  function defs() {
+    return `<defs>
+      <linearGradient id="wsWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2c16"/><stop offset="1" stop-color="#2e1a0c"/></linearGradient>
+      <linearGradient id="wsFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a4224"/><stop offset="1" stop-color="#3a2210"/></linearGradient>
+      <linearGradient id="wsBench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8703a"/><stop offset="1" stop-color="#7a4a22"/></linearGradient>
+      <linearGradient id="wsNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1630"/><stop offset="1" stop-color="#34466e"/></linearGradient>
+      <linearGradient id="wsDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140c08"/><stop offset="1" stop-color="#241610"/></linearGradient>
+      <radialGradient id="wsWarm"><stop offset="0" stop-color="rgba(255,205,120,.6)"/><stop offset="1" stop-color="rgba(255,190,100,0)"/></radialGradient>
+      <radialGradient id="wsCool"><stop offset="0" stop-color="rgba(150,210,255,.5)"/><stop offset="1" stop-color="rgba(150,210,255,0)"/></radialGradient>
+      <filter id="wsGlowF" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <filter id="wsBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+      <clipPath id="wsClip"><rect width="1200" height="750"/></clipPath>
+    </defs>`;
+  }
+  function hot(key, label, hit, inner = '') { return `<g class="rh-hot" data-hot="${key}" tabindex="0" role="button" aria-label="${label}">${inner}${hit.replace('/>', ' fill="transparent"/>')}</g>`; }
+  const R = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`;
+  let hotHandler = () => {};
+  function scene(inner, opts = {}) {
+    const [top, mid, ground, hz] = opts.bleed || ['#2e1a0c', 'url(#wsWood)', '#3a2210', 640];
+    const bleed = `<rect x="-2000" y="-2000" width="5200" height="2000" fill="${top}"/><rect x="-2000" y="0" width="5200" height="750" fill="${mid}"/><rect x="-2000" y="${hz}" width="5200" height="3000" fill="${ground}"/>`;
+    const fade = opts.label !== g.lastScene; g.lastScene = opts.label;
+    const _fa = document.activeElement, _fh = _fa && _fa.closest ? _fa.closest('.rh-hot') : null, _fk = _fh && stage.contains(_fh) ? _fh.dataset.hot : null;
+    stage.innerHTML = `<svg class="rh-svg ${fade ? 'rh-fade' : ''}" id="wsScene" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid meet" aria-label="${opts.label || ''}">${defs()}${bleed}<g clip-path="url(#wsClip)">${inner}</g></svg>`;
+    stage.querySelectorAll('.rh-hot').forEach(h => {
+      const fire = () => { if (g.busy || g.dragging) return; hotHandler(h.dataset.hot, h); };
+      h.addEventListener('click', fire);
+      h.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+    });
+    if (_fk) { const _nf = stage.querySelector(`.rh-hot[data-hot=\"${_fk}\"]`); if (_nf) _nf.focus({preventScroll:true}); }
+    root.style.background = top;
+    return stage.querySelector('svg');
+  }
+  function lights(x1, x2, y) {
+    let s = `<path d="M${x1} ${y}${Array.from({length:Math.floor((x2 - x1) / 70)}, (_, i) => ` Q${x1 + i * 70 + 35} ${y + 24} ${x1 + (i + 1) * 70} ${y}`).join('')}" fill="none" stroke="#1a2a14" stroke-width="3"/>`;
+    for (let x = x1 + 35, i = 0; x < x2; x += 70, i++) s += `<circle cx="${x}" cy="${y + 13}" r="6" fill="${['#ffcf6a', '#ff8a5a', '#ffe9a0', '#ffd35a'][i % 4]}" class="ws-tw" style="animation-delay:-${(i * .37).toFixed(1)}s"/>`;
+    return s;
+  }
+  function room(extra, dark) {
+    return `<rect width="1200" height="750" fill="${dark ? 'url(#wsDark)' : 'url(#wsWood)'}"/>${Array.from({length:12}, (_, i) => `<rect x="${i * 100}" y="0" width="4" height="640" fill="rgba(0,0,0,.18)"/>`).join('')}
+      <rect y="630" width="1200" height="120" fill="url(#wsFloor)"/>${Array.from({length:13}, (_, i) => `<path d="M${i * 100} 630 L${i * 100 - 70} 750" stroke="rgba(20,10,4,.4)" stroke-width="3"/>`).join('')}
+      <rect y="622" width="1200" height="10" fill="#5a3418"/>${dark ? '' : lights(0, 1200, 16)}${extra}`;
+  }
+  function win(x, y, w, h) {
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="url(#wsNight)" stroke="#6a4224" stroke-width="10"/>${Array.from({length:9}, (_, i) => `<circle r="${1.6 + i % 3}" fill="#fff"><animate attributeName="cy" values="${y + 6};${y + h - 6}" dur="${3 + i % 4}s" begin="-${(i * .6).toFixed(1)}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x + 10 + (i * 23) % (w - 20)};${x + 16 + (i * 23) % (w - 20)}" dur="${2 + i % 3}s" repeatCount="indefinite"/></circle>`).join('')}<rect x="${x}" y="${y + h - 14}" width="${w}" height="14" fill="#eef4fb"/><path d="M${x + w / 2} ${y} V${y + h} M${x} ${y + h / 2} H${x + w}" stroke="#6a4224" stroke-width="6"/></g>`;
+  }
+  function candle(x, y, s = 1) { return `<g transform="translate(${x} ${y}) scale(${s})"><circle cy="-30" r="40" fill="url(#wsWarm)"/><rect x="-7" y="-20" width="14" height="30" rx="3" fill="#f6ead0"/><path d="M0 -22 Q-6 -32 0 -40 Q6 -32 0 -22 Z" fill="#ffcf5a" class="ws-tw"/></g>`; }
+
+  // =================== Einstieg ===================
+  function showIntro() {
+    const p = P(); p.loc = 'intro'; save(); updateBar();
+    scene(`<rect width="1200" height="750" fill="url(#wsNight)"/>${Array.from({length:50}, (_, i) => `<circle cx="${(i * 197) % 1200}" cy="${(i * 53) % 260}" r="${.8 + (i % 3) * .6}" fill="#fff" class="ws-tw" style="animation-delay:-${(i * .3).toFixed(1)}s"/>`).join('')}
+      <path d="M0 560 Q300 520 600 540 T1200 530 V750 H0 Z" fill="#e8f0fa"/>
+      ${[[120, 470, 160, 120], [960, 480, 170, 110]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#5a3a24"/><path d="M${x - 14} ${y + 4} L${x + w / 2} ${y - 60} L${x + w + 14} ${y + 4} Z" fill="#eef4fb"/><rect x="${x + 30}" y="${y + 30}" width="34" height="34" fill="#ffd27a" opacity=".85"/>`).join('')}
+      <rect x="380" y="300" width="440" height="300" fill="#6a4224" stroke="#3a2210" stroke-width="6"/><path d="M340 306 L600 140 L860 306 Z" fill="#eef4fb" stroke="#c9d6e6" stroke-width="4"/>
+      ${wsGear(600, 240, 34, 12, 'ws-spin', '#8a6a3a')}
+      <path d="M540 600 L540 460 Q600 410 660 460 L660 600 Z" fill="#2a1a10"/><rect x="420" y="360" width="80" height="70" fill="#3a2a22"/><rect x="700" y="360" width="80" height="70" fill="#3a2a22"/>
+      <text x="600" y="345" text-anchor="middle" font-size="22" font-family="Playfair Display, serif" fill="#f2e2b8">Werkstatt</text>`, {label:'Das verschneite Weihnachtsdorf', bleed:['#0e1630', 'url(#wsNight)', '#e8f0fa', 560]});
+    hotHandler = () => {};
+    const st = document.createElement('div'); st.className = 'rh-story rh-fade';
+    st.innerHTML = `<div class="rh-story-in"><div class="who">Die geheimnisvolle Weihnachtswerkstatt</div><div class="rh-scrolltext"><p>Tief im verschneiten Weihnachtsdorf steht eine alte Werkstatt. Früher wurden hier die besondersten Spielzeuge und Geschenke gebaut.\n\nDoch seit der alte Werkstattmeister verschwunden ist, steht alles still: Die Maschinen schweigen, die Spielzeuge sind unvollständig – und der große Geschenkautomat im Herzen der Werkstatt ist verschlossen.\n\nDie Tür knarrt, als du sie aufdrückst …</p></div><button type="button" class="rh-btn" id="wsIntroGo">Die Werkstatt betreten</button></div>`;
+    root.appendChild(st);
+    st.querySelector('#wsIntroGo').addEventListener('click', () => { st.remove(); playSound('door'); F().intro = true; save(); goRoom(1); });
+    st.querySelector('#wsIntroGo').focus({preventScroll:true});
+  }
+
+  // =================== Karte ===================
+  function goMap() {
+    const p = P(); p.loc = 'map'; g.sub = null; save(); select(null); updateBar();
+    root.querySelectorAll('.rh-center,.rh-story').forEach(e => e.remove());
+    const icon = (id, c) => ({1:`<rect x="-34" y="0" width="68" height="12" rx="3" fill="${c}"/><rect x="-28" y="12" width="6" height="22" fill="${c}"/><rect x="22" y="12" width="6" height="22" fill="${c}"/><path d="M-20 -2 L-6 -20 M4 -4 L18 -18" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
+      2:`<path d="M-26 20 Q-26 0 -6 0 L14 0 Q26 0 26 14 Q26 24 12 24 L-14 24 Q-26 24 -26 20 Z" fill="${c}"/><path d="M14 0 L24 -18 L30 -14 Z M22 -18 L18 -30 M24 -18 L32 -28" stroke="${c}" stroke-width="4" fill="${c}"/>`,
+      3:`<circle r="28" fill="none" stroke="${c}" stroke-width="5"/><path d="M0 0 V-18 M0 0 L12 6" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
+      4:`<rect x="-30" y="-20" width="60" height="44" rx="4" fill="${c}"/><path d="M-30 -6 H30 M0 -20 V24" stroke="#2a1a10" stroke-width="3"/>`,
+      5:`${wsGear(-10, 0, 20, 10, '', c)}<path d="M10 -24 H32 V24 H10 Z" fill="${c}"/><path d="M14 -6 H28" stroke="#2a1a10" stroke-width="3"/>`})[id];
+    const nodes = WS_ROOMS.map(r => {
+      const locked = r.id > p.unlocked, done = p.done[r.id - 1], cur = p.room === r.id && !done;
+      return `<g class="${locked ? '' : 'rh-hot'}" ${locked ? '' : `data-hot="r${r.id}" tabindex="0" role="button"`} aria-label="${r.name}${locked ? ' (noch verschlossen)' : done ? ' (geschafft)' : ''}" style="${locked ? 'opacity:.42' : ''}">
+        ${cur && !locked ? `<circle cx="${r.mx}" cy="${r.my}" r="70" fill="rgba(255,220,150,.22)" class="rh-pulse"/>` : ''}
+        <circle cx="${r.mx}" cy="${r.my}" r="52" fill="${locked ? '#2a1a10' : '#3a2412'}"/>${locked ? '' : `<circle cx="${r.mx}" cy="${r.my}" r="60" fill="url(#wsWarm)" opacity=".7"/>`}
+        <g transform="translate(${r.mx} ${r.my})">${icon(r.id, locked ? '#6a5040' : done ? '#ffd35a' : '#e8c890')}</g>
+        <text x="${r.mx}" y="${r.my + 80}" text-anchor="middle" font-size="19" font-family="Playfair Display, serif" fill="${locked ? '#8a6a50' : '#fbefdc'}">${locked ? '· · ·' : r.short}</text>
+        ${done ? `<g transform="translate(${r.mx + 42} ${r.my - 40})"><circle r="13" fill="#d8a84a"/><path d="M-6 0 l4 4 8 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>` : ''}
+        <circle cx="${r.mx}" cy="${r.my + 10}" r="76" fill="transparent"/></g>`;
+    }).join('');
+    const path = [[1, 2], [2, 3], [3, 4], [4, 5], [1, 5]].map(([a, b]) => { const A = WS_ROOMS[a - 1], B = WS_ROOMS[b - 1]; return `<path d="M${A.mx} ${A.my} L${B.mx} ${B.my}" stroke="${p.unlocked >= b ? '#c9a24a' : '#4a3020'}" stroke-width="3" stroke-dasharray="3 12" stroke-linecap="round"/>`; }).join('');
+    scene(`<rect width="1200" height="750" fill="#24160c"/>
+      <rect x="60" y="100" width="1080" height="600" rx="18" fill="#3a2412" stroke="#6a4224" stroke-width="8"/>
+      ${Array.from({length:10}, (_, i) => `<path d="M${60 + i * 108} 100 V700" stroke="rgba(0,0,0,.18)" stroke-width="3"/>`).join('')}
+      <path d="M440 100 V400 M440 470 V700 M780 100 V400 M780 470 V700 M60 420 H1140" stroke="#6a4224" stroke-width="10"/>
+      ${path}${nodes}
+      ${p.finished ? lights(60, 1140, 104) : ''}
+      <text x="1130" y="736" text-anchor="end" font-size="15" font-family="Playfair Display, serif" fill="#8a6a50" font-style="italic">Grundriss der Weihnachtswerkstatt</text>`, {label:'Werkstattkarte', bleed:['#24160c', '#24160c', '#24160c', 750]});
+    hotHandler = k => { if (k.startsWith('r')) { playSound('door'); goRoom(Number(k.slice(1))); } };
+  }
+  function goRoom(n) {
+    const p = P(); if (n > p.unlocked) return;
+    p.loc = 'room'; p.room = n; if (!p.visited.includes(n)) p.visited.push(n); g.sub = null; save(); select(null); g.busy = false;
+    root.querySelectorAll('.rh-center,.rh-story').forEach(e => e.remove());
+    refresh();
+    if (!F()['seen' + n]) { F()['seen' + n] = true; save(); g.later(() => say({1:'Eine gemütliche, etwas chaotische Werkstatt. Auf der großen Werkbank liegt ein Brief.', 2:'Die Spielzeugabteilung. Auf dem Bauplatz wartet ein leerer Umriss – ein mechanisches Rentier?', 3:'Die Uhrmacherwerkstatt. Die große Uhr steht still – ihr Getriebe liegt hinter Glas.', 4:'Das geheime Lager. Es ist dunkel, überall alte Kisten mit seltsamen Zeichen.', 5:'Der große Geschenkautomat. Riesig, still – und voller leerer Halterungen.'}[n], 4600), 400); }
+  }
+  function refresh() { const p = P(); renderStrip(); if (p.loc !== 'room') return; ({1:room1, 2:room2, 3:room3, 4:room4, 5:room5})[p.room](); updateBar(); }
+  function finishRoom(n, msg) {
+    const p = P(); if (p.done[n - 1]) return;
+    p.done[n - 1] = true;
+    if (n < 4 && p.unlocked < n + 1) p.unlocked = n + 1;
+    if (p.done.slice(0, 4).every(Boolean)) p.unlocked = 5;
+    save(); updateBar();
+    if (n === 5) return;
+    playSound('success');
+    g.later(() => {
+      const nx = WS_ROOMS[n];
+      const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+      c.innerHTML = `<div class="rh-center-in"><h3>${WS_ROOMS[n - 1].name} – geschafft!</h3><p style="color:#f2e2cc;line-height:1.6">${msg || ''}<br>Ein neuer Bereich ist offen: <b style="color:#f2e2b8">${nx.name}</b></p>
+        <div style="display:flex;gap:.6rem;justify-content:center;margin-top:1rem;flex-wrap:wrap"><button type="button" class="rh-btn" data-next>Weiter: ${nx.short}</button><button type="button" class="rh-btn soft" data-map>Zur Karte</button></div></div>`;
+      root.appendChild(c);
+      c.querySelector('[data-next]').addEventListener('click', () => { c.remove(); playSound('door'); goRoom(n + 1); });
+      c.querySelector('[data-map]').addEventListener('click', () => { c.remove(); playSound('click'); goMap(); });
+      c.querySelector('[data-next]').focus({preventScroll:true});
+    }, 1300);
+  }
+
+  // =================== Bereich 1: Werkbank ===================
+  function room1() {
+    const f = F(), rep = id => !!f['rep_' + id], allRep = WS_REPAIRS.every(r => rep(r.id));
+    scene(room(`
+      ${win(70, 80, 230, 170)}
+      <rect x="760" y="150" width="380" height="14" rx="3" fill="#8a5a30"/>
+      ${hot('crate', f.crate ? 'Verschobene Holzkiste' : 'Holzkiste im Regal', R(f.crate ? 900 : 780, 70, 140, 86), `<g class="ws-lift" style="transform:translateX(${f.crate ? 120 : 0}px)"><rect x="790" y="82" width="120" height="70" rx="4" fill="#9a6a3a" stroke="#5a3418" stroke-width="3"/><path d="M790 104 H910 M790 128 H910" stroke="#5a3418" stroke-width="2"/></g>${f.crate && !got('oilcan') ? `<g transform="translate(810 104)" class="ws-pop">${wsIcon('oilcan', 48).replace('<svg', '<svg x="0" y="0"')}</g>` : ''}`)}
+      ${hot('tin', 'Blechdose', R(1030, 80, 90, 74), `<rect x="1044" y="${f.tin ? 104 : 96}" width="62" height="54" rx="6" fill="#2f6aa8" stroke="#1a3a60" stroke-width="3"/>${f.tin ? '<rect x="1040" y="84" width="70" height="12" rx="5" fill="#245a90" transform="rotate(-18 1040 90)"/>' : '<rect x="1040" y="90" width="70" height="12" rx="5" fill="#245a90"/>'}${f.tin && !got('crank') ? '<path d="M1060 120 L1060 106 L1086 106" stroke="#c9963e" stroke-width="5" fill="none" stroke-linecap="round" class="ws-pop"/>' : ''}`)}
+      <!-- Kuckucksuhr -->
+      ${hot('cuckoo', rep('cuckoo') ? 'Reparierte Kuckucksuhr' : 'Eingerostete Kuckucksuhr', R(780, 190, 150, 190), `<path d="M790 250 L855 200 L920 250 Z" fill="#6a3a18"/><rect x="800" y="248" width="110" height="110" fill="#8a5a30" stroke="#5a3418" stroke-width="3"/><circle cx="855" cy="300" r="26" fill="#f2e2c4"/><path d="M855 300 V284 M855 300 L866 306" stroke="#2a1a10" stroke-width="3"/><rect x="842" y="${rep('cuckoo') ? 222 : 228}" width="26" height="20" fill="${rep('cuckoo') ? '#2a1a10' : '#6a3a18'}"/>${rep('cuckoo') ? '<path d="M852 232 q6 -8 12 0 l6 2 -6 2 q-6 6 -12 0 Z" fill="#c9a04a" class="ws-pop"/>' : '<circle cx="846" cy="238" r="3" fill="#a8502a"/><circle cx="864" cy="236" r="2.5" fill="#a8502a"/>'}<path d="M840 358 V${rep('cuckoo') ? 372 : 366} M870 358 V${rep('cuckoo') ? 366 : 372}" stroke="#c9963e" stroke-width="2"/>`)}
+      ${candle(1000, 400, 1)}
+      <!-- Werkbank -->
+      <rect x="150" y="440" width="900" height="34" rx="6" fill="url(#wsBench)" stroke="#5a3418" stroke-width="4"/><rect x="180" y="474" width="26" height="150" fill="#6a4224"/><rect x="994" y="474" width="26" height="150" fill="#6a4224"/>
+      ${[[700, 430], [730, 434], [760, 428]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#8a909a"/>`).join('')}${wsGear(660, 426, 12, 8, '', '#8a6a3a')}
+      ${hot('letter', 'Brief auf der Werkbank', R(170, 370, 130, 72), `<rect x="182" y="388" width="104" height="48" fill="#f6ead0" stroke="#c9a07a" stroke-width="2" transform="rotate(-6 234 412)"/><path d="M194 402 h70 M194 414 h60 M194 426 h66" stroke="#b8956a" stroke-width="2" transform="rotate(-6 234 412)"/>${!P().notes.includes('letter') ? '<circle cx="280" cy="388" r="7" fill="#ffd35a" class="ws-tw"/>' : ''}`)}
+      ${hot('musicbox', rep('musicbox') ? 'Reparierte Spieldose' : 'Spieldose mit lockerer Schraube', R(320, 340, 150, 104), `<rect x="334" y="380" width="122" height="60" rx="6" fill="#c0392b" stroke="#7a1a10" stroke-width="3"/><path d="M334 382 L344 ${rep('musicbox') ? 346 : 366} L446 ${rep('musicbox') ? 346 : 366} L456 382 Z" fill="#d8504a" stroke="#7a1a10" stroke-width="3"/>${rep('musicbox') ? '<g class="ws-spin" style="transform-origin:395px 360px"><circle cx="395" cy="360" r="8" fill="#ffd35a"/><path d="M395 340 v-10" stroke="#ffd35a" stroke-width="2"/></g><text x="420" y="342" font-size="18" fill="#ffd35a" class="ws-tw">♪</text>' : '<circle cx="440" cy="410" r="5" fill="#8a909a"/><path d="M436 406 l8 8" stroke="#5a6068" stroke-width="1.5"/><path d="M446 400 l6 -4" stroke="#8a909a" stroke-width="2"/>'}`)}
+      ${hot('horse', rep('horse') ? 'Repariertes Schaukelpferd' : 'Schaukelpferd mit verbogener Kufe', R(490, 300, 170, 144), `<g class="${rep('horse') ? 'ws-bob' : ''}"><path d="M510 436 Q575 ${rep('horse') ? 456 : 420} 640 436" stroke="#8a5a30" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="530" y="370" width="70" height="34" rx="14" fill="#f2e2c4" stroke="#8a5a30" stroke-width="3"/><path d="M590 372 L612 330 L628 340 L608 380 Z" fill="#f2e2c4" stroke="#8a5a30" stroke-width="3"/><path d="M612 330 q-12 6 -14 20" stroke="#c0392b" stroke-width="5" fill="none"/><path d="M540 404 L530 430 M590 404 L600 430" stroke="#8a5a30" stroke-width="5"/><circle cx="618" cy="340" r="2.5" fill="#2a1a10"/></g>`)}
+      ${hot('cloth', f.cloth ? 'Weggezogenes Tuch' : 'Tuch auf der Werkbank', R(f.cloth ? 880 : 810, 380, 150, 64), `<path d="M${f.cloth ? 900 : 820} 440 Q${f.cloth ? 920 : 840} 392 ${f.cloth ? 960 : 880} 400 Q${f.cloth ? 1000 : 920} 386 ${f.cloth ? 1020 : 950} 440 Z" fill="#c9843a" opacity=".92"/><path d="M${f.cloth ? 920 : 840} 412 h60" stroke="#a8622a" stroke-width="2"/>`)}
+      ${f.cloth && !got('pliers') ? hot('pliersPick', 'Zange', R(810, 400, 80, 44), `<g transform="translate(822 392)" class="ws-pop">${wsIcon('pliers', 48)}</g>`) : ''}
+      <!-- Schublade unter der Werkbank -->
+      ${hot('drawer', 'Schublade unter der Werkbank', R(240, 476, 200, 70), `<rect x="250" y="${f.drawer ? 490 : 480}" width="180" height="${f.drawer ? 64 : 54}" rx="4" fill="#8a5a30" stroke="#5a3418" stroke-width="3"/><rect x="320" y="${f.drawer ? 534 : 500}" width="40" height="8" rx="4" fill="#d8a84a"/>${f.drawer && !got('screwdriver') ? `<g transform="translate(300 482)" class="ws-pop">${wsIcon('screwdriver', 44)}</g>` : ''}`)}
+      <!-- Geheimfach -->
+      ${allRep ? hot('secret', 'Geheimfach in der Werkbank', R(560, 476, 220, 90), `<rect x="570" y="480" width="200" height="${got('wrench') && got('gearBroken') ? 60 : 80}" rx="4" fill="#2a1a10" stroke="#ffd35a" stroke-width="2"/><circle cx="670" cy="520" r="70" fill="url(#wsWarm)"/>${got('wrench') ? '' : `<g transform="translate(590 492)" class="ws-pop">${wsIcon('wrench', 50)}</g>`}${got('gearBroken') ? '' : `<g transform="translate(680 492)" class="ws-pop">${wsIcon('gearBroken', 50)}</g>`}`) : '<rect x="570" y="480" width="200" height="50" rx="4" fill="#7a4a22" opacity=".5"/>'}
+      ${P().done[0] ? hot('next', 'Tür zur Spielzeugabteilung', R(1080, 380, 100, 240), '<path d="M1090 620 L1090 420 Q1130 380 1170 420 L1170 620 Z" fill="#2a1a10" stroke="#8a5a30" stroke-width="5"/><circle cx="1130" cy="520" r="60" fill="url(#wsWarm)"/><text x="1130" y="530" text-anchor="middle" font-size="26" fill="#fff">→</text>') : ''}`), {label:'Die alte Werkbank'});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      const reveal = (flag, id, openMsg) => { if (sel) return wrongItem(); if (!f[flag]) { f[flag] = true; save(); playSound('drawer'); room1(); return say(openMsg, 3400); } if (!got(id)) { give(id); room1(); return; } say('Hier ist nichts mehr.', 2000); };
+      if (k === 'letter') { if (sel) return wrongItem(); return paper('letter'); }
+      if (k === 'drawer') return reveal('drawer', 'screwdriver', 'Die Schublade klemmt kurz – darin liegt ein Schraubenzieher!');
+      if (k === 'crate') { if (sel) return wrongItem(); if (!f.crate) { f.crate = true; save(); playSound('drawer'); room1(); return say('Du schiebst die Kiste beiseite – dahinter steht ein Ölkännchen.', 3400); } if (!got('oilcan')) { give('oilcan'); room1(); return; } return say('Eine alte Holzkiste.', 2000); }
+      if (k === 'tin') return reveal('tin', 'crank', 'In der Blechdose liegt eine kleine Kurbel.');
+      if (k === 'cloth') { if (sel) return wrongItem(); if (!f.cloth) { f.cloth = true; save(); playSound('paper'); room1(); return say('Unter dem Tuch liegt eine Zange!', 3000); } return say('Ein ölverschmiertes Tuch.', 2000); }
+      if (k === 'pliersPick') { give('pliers'); room1(); return; }
+      const rp = WS_REPAIRS.find(r => r.id === k);
+      if (rp) {
+        if (f['rep_' + rp.id]) { if (sel) return wrongItem(); return say({musicbox:'Die Spieldose spielt eine zarte Melodie.', horse:'Das Schaukelpferd wippt fröhlich.', cuckoo:'Kuckuck! Die Uhr tickt wieder.'}[rp.id], 2600); }
+        if (!sel) return say({musicbox:'Eine Spieldose. Eine Schraube am Deckel ist locker – sie dreht sich nicht.', horse:'Ein Schaukelpferd. Die Kufe ist verbogen, es kippt zur Seite.', cuckoo:'Eine Kuckucksuhr. Das Türchen ist eingerostet und klemmt.'}[rp.id], 3600);
+        if (sel !== rp.tool) {
+          const why = {screwdriver:'Der Schraubenzieher findet hier keine Schraube.', pliers:'Mit der Zange lässt sich hier nichts geradebiegen.', oilcan:'Öl hilft hier nicht – hier quietscht nichts.', crank:'Die Kurbel passt hier nirgends hinein.', wrench:'Der Schraubenschlüssel ist dafür viel zu groß.', gearBroken:'Ein Zahnrad hilft hier nicht.'}[sel];
+          return wrongItem(why || 'Das passt nicht zu diesem Gegenstand.');
+        }
+        f['rep_' + rp.id] = true; use(sel); save(); playSound(rp.id === 'cuckoo' ? 'drip' : 'gear');
+        if (rp.id === 'musicbox') [523, 659, 784, 1047].forEach((fr, i) => g.later(() => bell(fr, sfxV() * .06, 0, .8), 200 + i * 180));
+        room1(); updateBar();
+        const left = WS_REPAIRS.filter(r => !f['rep_' + r.id]).length;
+        if (!left) { playSound('secret'); say('Alles repariert! Mit einem leisen Klicken springt ein Geheimfach in der Werkbank auf – nicht jedes Geheimnis liegt dort, wo man es vermutet …', 5200); }
+        else say({musicbox:'Die Schraube sitzt – die Spieldose spielt wieder!', horse:'Die Kufe ist gerade gebogen – das Pferd schaukelt!', cuckoo:'Ein paar Tropfen Öl – Kuckuck!'}[rp.id] + ` (${3 - left}/3)`, 3400);
+        return;
+      }
+      if (k === 'secret') {
+        if (sel) return wrongItem();
+        if (!got('wrench')) { give('wrench', 'Ein <b>alter Schraubenschlüssel</b>!'); room1(); }
+        else if (!got('gearBroken')) { give('gearBroken', 'Ein <b>beschädigtes Zahnrad</b> – einige Zähne fehlen.'); room1(); }
+        if (got('wrench') && got('gearBroken')) finishRoom(1, 'Die Werkbank ist aufgeräumt – du hast Schraubenschlüssel und Zahnrad gefunden.');
+        return;
+      }
+      if (k === 'next') goRoom(2);
+    };
+  }
+
+  // =================== Bereich 2: Spielzeugabteilung ===================
+  const RD = {x:900, y:440};
+  function reindeerSvg(f, alive) {
+    const c = '#a8703a', s = '#6a4420';
+    let r = '';
+    if (!f.rd_body) r += `<path d="M800 420 Q800 380 850 378 L940 378 Q990 380 990 420 Q990 462 940 462 L850 462 Q800 462 800 420 Z" fill="rgba(255,240,220,.08)" stroke="#e8c890" stroke-width="3" stroke-dasharray="8 7" class="ws-glow"/>`;
+    if (f.rd_legs) r += [818, 850, 930, 962].map((x, i) => `<g class="${alive ? 'ws-bob' : ''}" style="animation-delay:-${i * .3}s"><rect x="${x - 7}" y="455" width="14" height="88" rx="6" fill="${c}" stroke="${s}" stroke-width="2.5"/><rect x="${x - 9}" y="538" width="18" height="12" rx="2" fill="#c9963e"/></g>`).join('');
+    else r += [818, 850, 930, 962].map(x => `<rect x="${x - 7}" y="462" width="14" height="80" rx="6" fill="none" stroke="#e8c890" stroke-width="2.5" stroke-dasharray="6 6" opacity=".7"/>`).join('');
+    if (f.rd_body) r += `<path d="M800 420 Q800 380 850 378 L940 378 Q990 380 990 420 Q990 462 940 462 L850 462 Q800 462 800 420 Z" fill="${c}" stroke="${s}" stroke-width="3"/><path d="M820 440 Q895 456 970 440" stroke="#c9905a" stroke-width="3" fill="none"/>${[830, 870, 910, 950].map(x => `<circle cx="${x}" cy="398" r="3" fill="#d8a84a"/>`).join('')}`;
+    if (f.rd_clockwork) r += `<g transform="translate(870 418)"><rect x="-20" y="-16" width="40" height="32" rx="6" fill="#b88a3a" stroke="#7a5a20" stroke-width="2"/>${wsGear(0, 0, 11, 8, alive ? 'ws-spin' : '', '#ffd35a')}</g><path d="M870 402 L870 380 L894 380" stroke="#c9963e" stroke-width="5" fill="none" class="${alive ? 'ws-glow' : ''}"/>`;
+    else if (f.rd_body) r += `<rect x="850" y="402" width="40" height="32" rx="6" fill="none" stroke="#e8c890" stroke-width="2.5" stroke-dasharray="5 5" class="ws-glow"/>`;
+    if (f.rd_head) r += `<g class="${alive ? 'ws-bob' : ''}"><path d="M960 390 L990 330 L1010 336 L988 392 Z" fill="${c}" stroke="${s}" stroke-width="2.5"/><path d="M980 300 Q1030 290 1060 318 Q1068 334 1052 344 L1006 346 Q980 340 980 300 Z" fill="${c}" stroke="${s}" stroke-width="3"/><circle cx="1032" cy="314" r="6" fill="${alive ? '#7affff' : '#2a1a10'}" ${alive ? 'filter="url(#wsGlowF)"' : ''}/><circle cx="1062" cy="330" r="7" fill="#c0392b"/></g>`;
+    else r += `<path d="M980 300 Q1030 290 1060 318 Q1068 334 1052 344 L1006 346 Q980 340 980 300 Z" fill="none" stroke="#e8c890" stroke-width="2.5" stroke-dasharray="6 6" opacity=".7"/>`;
+    if (f.rd_antlers) r += `<g stroke="#d8c3a0" stroke-width="7" fill="none" stroke-linecap="round" class="${alive ? 'ws-bob' : ''}"><path d="M996 304 L990 250 L970 220 M990 270 L966 262 M990 250 L1000 214"/><path d="M1014 300 L1024 246 L1044 216 M1022 264 L1048 258 M1024 246 L1016 212"/></g>`;
+    else r += `<path d="M996 304 L990 250 L970 220 M1014 300 L1024 246 L1044 216" stroke="#e8c890" stroke-width="3" stroke-dasharray="6 6" fill="none" opacity=".7"/>`;
+    return r;
+  }
+  function room2() {
+    const f = F(), done = P().done[1], alive = !!f.rdAlive;
+    scene(room(`
+      ${win(520, 70, 200, 150)}
+      <rect x="40" y="230" width="460" height="14" rx="3" fill="#8a5a30"/><rect x="40" y="410" width="460" height="14" rx="3" fill="#8a5a30"/>
+      ${hot('teddy', f.teddy ? 'Weggerückter Teddy' : 'Teddybär im Regal', R(f.teddy ? 160 : 60, 110, 140, 120), `<g class="ws-lift" style="transform:translateX(${f.teddy ? 100 : 0}px)"><circle cx="130" cy="190" r="36" fill="#b8804a"/><circle cx="130" cy="146" r="26" fill="#b8804a"/><circle cx="110" cy="126" r="9" fill="#b8804a"/><circle cx="150" cy="126" r="9" fill="#b8804a"/><circle cx="122" cy="142" r="3" fill="#2a1a10"/><circle cx="138" cy="142" r="3" fill="#2a1a10"/><path d="M110 168 q20 12 40 0" stroke="#c0392b" stroke-width="6" fill="none"/></g>${f.teddy && !got('antlers') ? `<g transform="translate(86 150)" class="ws-pop">${wsIcon('antlers', 64)}</g>` : ''}`)}
+      ${hot('dollhouse', f.dollhouse ? 'Offenes Puppenhaus' : 'Puppenhaus', R(290, 80, 190, 150), `<rect x="310" y="140" width="150" height="88" fill="#e8c8a0" stroke="#8a5a30" stroke-width="3"/><path d="M300 ${f.dollhouse ? 100 : 140} L385 ${f.dollhouse ? 70 : 90} L470 ${f.dollhouse ? 100 : 140} Z" fill="#c0392b" stroke="#7a1a10" stroke-width="3" ${f.dollhouse ? 'transform="rotate(-10 300 100)"' : ''}/><rect x="330" y="160" width="30" height="30" fill="#ffd27a"/><rect x="410" y="160" width="30" height="30" fill="#ffd27a"/><rect x="370" y="190" width="30" height="38" fill="#6a3a18"/>${f.dollhouse && !got('head') ? `<g transform="translate(360 112)" class="ws-pop">${wsIcon('head', 52)}</g>` : ''}`)}
+      ${hot('train', 'Spielzeugeisenbahn', R(60, 330, 230, 84), '<rect x="80" y="370" width="60" height="34" rx="4" fill="#2f6a4a"/><rect x="88" y="350" width="26" height="22" fill="#2f6a4a"/><rect x="150" y="378" width="56" height="26" rx="3" fill="#c0392b"/><rect x="214" y="378" width="56" height="26" rx="3" fill="#2f6aa8"/>' + [100, 128, 166, 192, 230, 256].map(x => `<circle cx="${x}" cy="406" r="7" fill="#2a2a2a"/>`).join(''))}
+      ${hot('giftbox', f.giftbox ? 'Offener Geschenkkarton' : 'Geschenkkarton', R(310, 310, 170, 104), `<rect x="326" y="346" width="138" height="62" fill="#2f6a4a" stroke="#1a4a30" stroke-width="3"/><rect x="388" y="346" width="14" height="62" fill="#ffd35a"/>${f.giftbox ? '<rect x="320" y="312" width="150" height="20" fill="#3a7a5a" stroke="#1a4a30" stroke-width="3" transform="rotate(-14 320 330)"/>' : '<rect x="320" y="330" width="150" height="20" fill="#3a7a5a" stroke="#1a4a30" stroke-width="3"/><rect x="388" y="330" width="14" height="20" fill="#ffd35a"/>'}${f.giftbox && !got('body') ? `<g transform="translate(370 316)" class="ws-pop">${wsIcon('body', 50)}</g>` : ''}`)}
+      <!-- Spieltisch mit Schublade -->
+      <rect x="60" y="520" width="380" height="20" rx="5" fill="url(#wsBench)" stroke="#5a3418" stroke-width="3"/><rect x="80" y="540" width="16" height="84" fill="#6a4224"/><rect x="404" y="540" width="16" height="84" fill="#6a4224"/>
+      ${hot('tdrawer', 'Schublade im Spieltisch', R(160, 536, 180, 64), `<rect x="170" y="${f.tdrawer ? 552 : 542}" width="160" height="${f.tdrawer ? 44 : 38}" rx="4" fill="#8a5a30" stroke="#5a3418" stroke-width="3"/><rect x="232" y="${f.tdrawer ? 578 : 556}" width="36" height="7" rx="3" fill="#d8a84a"/>${f.tdrawer && !got('spring') ? `<g transform="translate(228 524)" class="ws-pop">${wsIcon('spring', 44)}</g>` : ''}`)}
+      ${[[120, 500], [220, 506], [330, 502]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="10" fill="${['#c0392b', '#2f6aa8', '#ffd35a'][i]}"/>`).join('')}
+      <!-- verschraubte Kiste -->
+      ${hot('bolted', f.bolted ? 'Geöffnete Kiste' : 'Verschraubte Kiste', R(480, 500, 180, 130), `<rect x="494" y="540" width="150" height="86" rx="4" fill="#9a6a3a" stroke="#5a3418" stroke-width="3"/>${f.bolted ? '<rect x="490" y="508" width="158" height="18" fill="#a8783a" stroke="#5a3418" stroke-width="3" transform="rotate(-16 490 524)"/>' : '<rect x="490" y="526" width="158" height="18" fill="#a8783a" stroke="#5a3418" stroke-width="3"/>' + [504, 634].map(x => `<polygon points="${x},528 ${x + 6},531 ${x + 6},538 ${x},541 ${x - 6},538 ${x - 6},531" fill="#8a909a" stroke="#5a6068" stroke-width="1.5"/>`).join('')}${f.bolted && !got('legs') ? `<g transform="translate(540 548)" class="ws-pop">${wsIcon('legs', 54)}</g>` : ''}`)}
+      <!-- Bauplatz -->
+      <ellipse cx="900" cy="600" rx="230" ry="26" fill="#2a1a10" opacity=".55"/><rect x="690" y="560" width="420" height="30" rx="8" fill="#5a3418"/>
+      ${alive ? `<circle cx="${RD.x}" cy="${RD.y}" r="230" fill="url(#wsWarm)"/>` : ''}
+      ${reindeerSvg(f, alive)}
+      ${hot('z_body', 'Platz für den Körper', R(800, 376, 190, 88))}
+      ${f.rd_body && !f.rd_clockwork ? hot('z_clockwork', 'Platz für das Uhrwerk', R(840, 394, 60, 48)) : ''}
+      ${hot('z_legs', 'Platz für die Beine', R(800, 464, 180, 90))}
+      ${hot('z_head', 'Platz für den Kopf', R(976, 292, 100, 64))}
+      ${hot('z_antlers', 'Platz für das Geweih', R(960, 200, 100, 96))}
+      ${done ? hot('next', 'Tür zur Uhrmacherwerkstatt', R(1090, 60, 100, 150), '<path d="M1100 210 L1100 100 Q1140 60 1180 100 L1180 210 Z" fill="#2a1a10" stroke="#8a5a30" stroke-width="5"/><text x="1140" y="168" text-anchor="middle" font-size="26" fill="#fff">→</text>') : ''}`), {label:'Die Spielzeugabteilung'});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      const open = (flag, id, msg) => { if (sel) return wrongItem(); if (!f[flag]) { f[flag] = true; save(); playSound('drawer'); room2(); return say(msg, 3200); } if (!got(id)) { give(id); room2(); return; } say('Hier ist nichts mehr.', 2000); };
+      if (k === 'teddy') return open('teddy', 'antlers', 'Du rückst den Teddy zur Seite – dahinter liegt ein geschnitztes Geweih!');
+      if (k === 'dollhouse') return open('dollhouse', 'head', 'Das Dach des Puppenhauses klappt auf – darin sitzt ein kleiner Rentierkopf!');
+      if (k === 'giftbox') return open('giftbox', 'body', 'Im Geschenkkarton liegt ein hölzerner Rentierkörper.');
+      if (k === 'tdrawer') return open('tdrawer', 'spring', 'In der Schublade liegt eine gespannte Uhrfeder.');
+      if (k === 'train') { if (sel) return wrongItem(); playSound('chuff'); return say('Tschu-tschu! Eine kleine Spielzeugeisenbahn.', 2400); }
+      if (k === 'bolted') {
+        if (f.bolted) { if (sel) return wrongItem(); if (!got('legs')) { give('legs', '<b>Vier Rentierbeine</b> mit Messinghufen!'); room2(); return; } return say('Die Kiste ist leer.', 2000); }
+        if (sel === 'wrench') { f.bolted = true; save(); select(null); playSound('crank'); room2(); return say('Mit dem Schraubenschlüssel drehst du die Muttern los – der Deckel springt auf!', 3600); }
+        if (sel === 'screwdriver' || sel === 'pliers') return wrongItem('Das sind Muttern, keine Schrauben – dafür brauchst du etwas Größeres.');
+        if (sel) return wrongItem();
+        playSound('locked'); return say('Eine Kiste, mit dicken Sechskantmuttern verschraubt.', 3000);
+      }
+      if (k.startsWith('z_')) {
+        const zone = k.slice(2), need = {body:'body', legs:'legs', head:'head', antlers:'antlers', clockwork:'clockwork'}[zone];
+        if (f['rd_' + zone]) { if (sel) return wrongItem('Dieser Platz ist schon besetzt.'); return say(f.rdAlive ? 'Das Rentier nickt dir freundlich zu.' : 'Dieses Teil sitzt fest.', 2400); }
+        if (!sel) return say({body:'Hier gehört der Körper des Rentiers hin.', legs:'Hier unten kommen die Beine hin.', head:'Hier oben vorne sitzt der Kopf.', antlers:'Ganz oben auf dem Kopf fehlt noch etwas.', clockwork:'Im Rücken ist eine Öffnung – für ein Uhrwerk.'}[zone], 3000);
+        if (sel === 'spring' || sel === 'crank') return wrongItem(zone === 'clockwork' ? 'Allein bewegt das nichts – Uhrfeder und Kurbel gehören zusammen. Ziehe eins aufs andere.' : 'Das ist kein Teil des Rentiers.');
+        if (sel !== need) {
+          const where = {body:'Der Körper gehört in die Mitte.', legs:'Die Beine gehören nach unten.', head:'Der Kopf gehört nach vorne oben.', antlers:'Das Geweih gehört auf den Kopf.', clockwork:'Das Uhrwerk gehört in den Rücken.'}[Object.keys({body:1, legs:1, head:1, antlers:1, clockwork:1}).find(z => z === sel) || ''];
+          return wrongItem(where ? `Das passt hier nicht. ${where}` : 'Das gehört nicht zum Rentier.');
+        }
+        if (zone !== 'body' && !f.rd_body) return wrongItem('Zuerst braucht das Rentier einen Körper, an dem alles befestigt wird.');
+        if (zone === 'antlers' && !f.rd_head) return wrongItem('Das Geweih braucht zuerst einen Kopf.');
+        f['rd_' + zone] = true; use(sel); save(); playSound('placePiece'); room2(); updateBar();
+        if (['body', 'legs', 'head', 'antlers', 'clockwork'].every(z => f['rd_' + z])) activateReindeer();
+        else say('Klick – das Teil rastet ein.', 1800);
+      }
+      if (k === 'next') goRoom(3);
+    };
+  }
+  function activateReindeer() {
+    const f = F(); g.busy = true;
+    playSound('crank'); say('Das Aufziehwerk schnurrt … das Rentier zuckt …', 2400);
+    g.later(() => { f.rdAlive = true; save(); room2(); playSound('magic'); [784, 988, 1175].forEach((fr, i) => g.later(() => bell(fr, sfxV() * .07, 0, 1), i * 200)); say('Die Augen leuchten auf – das mechanische Rentier bewegt sich!', 3200); }, 1400);
+    g.later(() => { give('brassKey', 'Klirr! Aus dem Maul des Rentiers fällt ein kleiner <b>Messingschlüssel</b>.'); }, 3600);
+    g.later(() => { g.busy = false; paper('reindeer'); finishRoom(2, 'Das mechanische Rentier lebt – und hat dir zwei Geheimnisse verraten.'); }, 6200);
+  }
+
+  // =================== Bereich 3: Uhrmacherwerkstatt ===================
+  function room3() {
+    const f = F(), ax = Array.isArray(f.ax) ? f.ax : ['', '', ''], run = !!f.run, hh = f.hh || 12, mm = f.mm || 0;
+    const hAng = hh * 30 + (run ? 0 : 0), mAng = mm * 30;
+    const gearsSvg = `${wsGear(WS_DRIVE.x, WS_AXY, WS_DRIVE.r, 14, run ? 'ws-spin' : '', '#c9963e')}${ax.map((id, i) => { const a = WS_AXLES[i]; return id ? wsGear(a.x, WS_AXY, WS_GEAR_R[id], WS_GEAR_T[id], run ? (i % 2 ? 'ws-spin' : 'ws-spinr') : '', '#d8a84a') : `<circle cx="${a.x}" cy="${WS_AXY}" r="7" fill="#3a2a14" stroke="#c9963e" stroke-width="2"/>`; }).join('')}${wsGear(WS_OUT.x, WS_AXY, WS_OUT.r, 11, run ? 'ws-spinr' : '', '#c9963e')}`;
+    scene(room(`
+      ${win(60, 80, 200, 150)}
+      <!-- Feilbank -->
+      <rect x="40" y="460" width="300" height="20" rx="5" fill="url(#wsBench)" stroke="#5a3418" stroke-width="3"/><rect x="60" y="480" width="16" height="144" fill="#6a4224"/><rect x="304" y="480" width="16" height="144" fill="#6a4224"/>
+      ${hot('vise', 'Feilbank mit Schraubstock', R(50, 360, 150, 104), '<rect x="70" y="410" width="110" height="50" rx="4" fill="#5a6068"/><rect x="80" y="384" width="36" height="30" fill="#8a909a"/><rect x="134" y="384" width="36" height="30" fill="#8a909a"/><path d="M180 430 H214" stroke="#8a909a" stroke-width="6"/><path d="M84 376 L150 344" stroke="#9aa0aa" stroke-width="6" stroke-linecap="round"/><path d="M150 344 L172 334" stroke="#7a4a22" stroke-width="10" stroke-linecap="round"/>')}
+      ${hot('jar', 'Glas mit Kleinteilen', R(212, 370, 110, 94), `<rect x="228" y="388" width="72" height="72" rx="12" fill="rgba(255,255,255,.35)" stroke="#fff" stroke-width="3"/><rect x="236" y="378" width="56" height="12" rx="4" fill="#8a5a30"/>${!got('gearS') ? wsGear(252, 430, 14, 8, '', '#d8a84a') : ''}${!got('gearT') ? wsGear(280, 446, 10, 6, '', '#c9b08a') : ''}`)}
+      ${hot('cdrawer', 'Schublade der Feilbank', R(100, 482, 180, 66), `<rect x="110" y="${f.cdrawer ? 494 : 486}" width="160" height="${f.cdrawer ? 50 : 42}" rx="4" fill="#8a5a30" stroke="#5a3418" stroke-width="3"/><rect x="172" y="${f.cdrawer ? 524 : 500}" width="36" height="7" rx="3" fill="#d8a84a"/>${f.cdrawer && !got('gearL') ? `<g transform="translate(166 472)" class="ws-pop">${wsIcon('gearL', 50)}</g>` : ''}`)}
+      ${candle(330, 440, .9)}
+      <!-- große Uhr -->
+      <rect x="370" y="40" width="460" height="600" rx="24" fill="#5a3418" stroke="#3a2210" stroke-width="6"/>
+      <path d="M370 70 Q600 -10 830 70" fill="#6a4224" stroke="#3a2210" stroke-width="6"/>
+      <circle cx="600" cy="210" r="140" fill="#f2e6cc" stroke="#c9963e" stroke-width="10"/>
+      ${Array.from({length:12}, (_, i) => { const a = (i + 1) * 30 * Math.PI / 180; return `<text x="${(600 + 112 * Math.sin(a)).toFixed(0)}" y="${(218 - 112 * Math.cos(a)).toFixed(0)}" text-anchor="middle" font-size="24" font-family="Playfair Display, serif" fill="#3a2210">${i + 1}</text>`; }).join('')}
+      <g class="ws-lift" style="transform-box:view-box;transform-origin:600px 210px;transform:rotate(${hAng}deg)"><path d="M600 210 V140" stroke="#2a1a10" stroke-width="9" stroke-linecap="round"/></g>
+      <g class="ws-lift" style="transform-box:view-box;transform-origin:600px 210px;transform:rotate(${mAng}deg)"><path d="M600 210 V100" stroke="#2a1a10" stroke-width="5" stroke-linecap="round"/></g>
+      <circle cx="600" cy="210" r="9" fill="#c9963e"/>
+      <g class="${run ? 'ws-swing' : ''}" style="transform-origin:600px 360px"><path d="M600 360 V418" stroke="#c9963e" stroke-width="4"/><circle cx="600" cy="424" r="16" fill="#d8a84a"/></g>
+      <!-- Getriebe -->
+      <rect x="380" y="448" width="440" height="148" rx="10" fill="#2a1a10"/>
+      ${gearsSvg}
+      ${f.case ? '' : `<rect x="380" y="448" width="440" height="148" rx="10" fill="rgba(200,230,255,.2)" stroke="#cfe4ff" stroke-width="3"/>${[[392, 460], [808, 460], [392, 584], [808, 584]].map(([x, y]) => `<polygon points="${x},${y - 7} ${x + 6},${y - 3.5} ${x + 6},${y + 3.5} ${x},${y + 7} ${x - 6},${y + 3.5} ${x - 6},${y - 3.5}" fill="#8a909a" stroke="#5a6068" stroke-width="1.5"/>`).join('')}<path d="M420 470 L470 500 M700 470 L760 510" stroke="#fff" stroke-width="2" opacity=".4"/>`}
+      ${f.case ? '' : hot('case', 'Verschraubtes Glasgehäuse', R(380, 448, 440, 148))}
+      ${f.case && !run ? WS_AXLES.map((a, i) => hot('ax' + i, `Achse ${i + 1}${ax[i] ? ': ' + WS_ITEMS[ax[i]].name : ''}`, `<circle cx="${a.x}" cy="${WS_AXY}" r="${ax[i] ? WS_GEAR_R[ax[i]] : 40}"/>`)).join('') : ''}
+      <!-- Fach -->
+      ${hot('comp', f.timeOk ? 'Geöffnetes Fach' : 'Kleines Fach im Uhrsockel', R(520, 600, 160, 40), `<rect x="530" y="604" width="140" height="30" rx="4" fill="${f.timeOk ? '#1a0e06' : '#6a4224'}" stroke="#c9963e" stroke-width="2"/>${f.timeOk && !P().notes.includes('clock') ? '<rect x="580" y="608" width="40" height="20" fill="#f6ead0" class="ws-pop"/>' : '<circle cx="600" cy="619" r="4" fill="#c9963e"/>'}`)}
+      <!-- Zeigerräder -->
+      ${run && !f.timeOk ? `<text x="960" y="130" text-anchor="middle" font-size="16" fill="#e8c890">Stunden</text><text x="960" y="250" text-anchor="middle" font-size="16" fill="#e8c890">Minuten</text>
+        ${[['h_dn', 905, 175, '−'], ['h_up', 1015, 175, '+'], ['m_dn', 905, 295, '−'], ['m_up', 1015, 295, '+']].map(([k, x, y, t]) => hot(k, {h_dn:'Stundenzeiger zurück', h_up:'Stundenzeiger vor', m_dn:'Minutenzeiger zurück', m_up:'Minutenzeiger vor'}[k], `<circle cx="${x}" cy="${y}" r="38"/>`, `<circle cx="${x}" cy="${y}" r="30" fill="#4a2c16"/>${wsGear(x, y, 26, 10, '', '#8a6a3a')}<text x="${x}" y="${y + 9}" text-anchor="middle" font-size="26" font-weight="800" fill="#fff6e0">${t}</text>`)).join('')}<circle cx="960" cy="175" r="16" fill="#2a1a10"/><text x="960" y="181" text-anchor="middle" font-size="16" fill="#ffd35a">${hh}</text><circle cx="960" cy="295" r="16" fill="#2a1a10"/><text x="960" y="301" text-anchor="middle" font-size="14" fill="#ffd35a">${String(mm * 5).padStart(2, '0')}</text>` : ''}
+      ${P().done[2] ? hot('next', 'Tür zum geheimen Lager', R(1080, 400, 100, 220), '<path d="M1090 620 L1090 440 Q1130 400 1170 440 L1170 620 Z" fill="#14080a" stroke="#8a5a30" stroke-width="5"/><text x="1130" y="540" text-anchor="middle" font-size="26" fill="#fff">→</text>') : ''}`), {label:'Die Uhrmacherwerkstatt'});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (k === 'vise') {
+        if (sel === 'gearBroken') { use('gearBroken'); playSound('pickaxe'); g.later(() => playSound('gear'), 400); give('gearFixed', 'Am Schraubstock feilst du neue Zähne zurecht – das <b>reparierte Zahnrad</b> ist wie neu!', true); save(); room3(); return; }
+        if (sel && WS_GEAR_R[sel]) return wrongItem('Dieses Zahnrad ist nicht beschädigt.');
+        if (sel) return wrongItem();
+        return say('Eine Feilbank mit Schraubstock und Zahnfeile – hier lassen sich beschädigte Zahnräder reparieren.', 3400);
+      }
+      if (k === 'jar') { if (sel) return wrongItem(); if (!got('gearS')) { give('gearS'); room3(); return; } if (!got('gearT')) { give('gearT', 'Noch ein <b>winziges Zahnrad</b> – kaum größer als ein Knopf.'); room3(); return; } return say('Nur noch Schräubchen.', 2000); }
+      if (k === 'cdrawer') { if (sel) return wrongItem(); if (!f.cdrawer) { f.cdrawer = true; save(); playSound('drawer'); room3(); return say('In der Schublade liegt ein großes Zahnrad!', 3000); } if (!got('gearL')) { give('gearL'); room3(); return; } return say('Die Schublade ist leer.', 2000); }
+      if (k === 'case') {
+        if (sel === 'wrench') { f.case = true; note('gears'); save(); select(null); playSound('crank'); room3(); updateBar(); return say('Die vier Muttern sind gelöst – das Glas lässt sich abnehmen. Am Rahmen klebt eine Notiz: „Jedes Rad muss sein Nachbarrad genau berühren.“', 5200); }
+        if (sel === 'screwdriver') return wrongItem('Das sind Muttern – dafür brauchst du einen Schraubenschlüssel.');
+        if (sel) return wrongItem();
+        playSound('locked'); return say('Das Getriebe liegt hinter Glas, das mit vier Sechskantmuttern verschraubt ist.', 3400);
+      }
+      if (/^ax\d$/.test(k)) {
+        const i = Number(k.slice(2)), ax = Array.isArray(f.ax) ? f.ax.slice() : ['', '', ''];
+        if (sel) {
+          if (sel === 'gearBroken') return wrongItem('Diesem Zahnrad fehlen Zähne – es würde durchrutschen. Repariere es zuerst an der Feilbank.');
+          if (!WS_GEAR_R[sel]) return wrongItem('Auf die Achse gehört ein Zahnrad.');
+          if (ax[i]) return say('Auf dieser Achse sitzt schon ein Zahnrad. Tippe es ohne Auswahl an, um es abzunehmen.', 3400);
+          ax[i] = sel; f.ax = ax; select(null); save(); playSound('placePiece'); room3(); renderStrip();
+          if (ax.every(Boolean)) checkGears();
+          return;
+        }
+        if (ax[i]) { ax[i] = ''; f.ax = ax; save(); playSound('click'); room3(); renderStrip(); return; }
+        return say(`Achse ${i + 1} ist leer. Ziehe ein Zahnrad darauf.`, 2600);
+      }
+      if (/^[hm]_(up|dn)$/.test(k)) {
+        if (sel) return wrongItem();
+        const d = k.endsWith('up') ? 1 : -1;
+        if (k[0] === 'h') f.hh = (((f.hh || 12) - 1 + d + 12) % 12) + 1; else f.mm = ((f.mm || 0) + d + 12) % 12;
+        save(); playSound('tick'); room3();
+        if (f.hh === WS_TIME.h && (f.mm || 0) === WS_TIME.m) { f.timeOk = true; save(); g.later(() => { playSound('secret'); bell(1047, sfxV() * .08, 0, 1.4); room3(); updateBar(); say('Dong … dong … dong … dong. Ein kleines Fach im Uhrsockel springt auf!', 4200); }, 600); }
+        return;
+      }
+      if (k === 'comp') {
+        if (sel) return wrongItem();
+        if (!f.timeOk) return say(f.run ? 'Ein kleines, verschlossenes Fach. Vielleicht öffnet es sich zur richtigen Zeit?' : 'Ein kleines, verschlossenes Fach im Sockel der Uhr.', 3200);
+        paper('clock'); room3(); finishRoom(3, 'Die große Uhr läuft wieder – und ihr Fach hat dir den Weg ins Lager verraten.'); return;
+      }
+      if (k === 'next') goRoom(4);
+    };
+  }
+  function checkGears() {
+    const f = F(), ax = f.ax;
+    const chain = [{x:WS_DRIVE.x, r:WS_DRIVE.r}, ...ax.map((id, i) => ({x:WS_AXLES[i].x, r:WS_GEAR_R[id], id})), {x:WS_OUT.x, r:WS_OUT.r}];
+    for (let i = 0; i < chain.length - 1; i++) {
+      const gap = (chain[i + 1].x - chain[i].x) - (chain[i].r + chain[i + 1].r);
+      if (Math.abs(gap) > 1) {
+        playSound('wrong'); stage.querySelector('#wsScene').classList.add('ws-shake');
+        const names = ['Antriebsrad', 'Achse 1', 'Achse 2', 'Achse 3', 'Zeigerrad'];
+        say(`Zwischen <b>${names[i]}</b> und <b>${names[i + 1]}</b> ${gap > 0 ? 'bleibt eine Lücke – die Zähne erreichen sich nicht' : 'verhaken sich die Räder – sie sind zu groß'}. Tippe ein Zahnrad an, um es wieder abzunehmen.`, 5200);
+        return;
+      }
+    }
+    f.run = true; ax.forEach(id => { if (!P().used.includes(id)) P().used.push(id); }); f.ax = ax.slice(); save();
+    playSound('gear'); g.later(() => playSound('magic'), 500);
+    room3(); renderStrip(); updateBar();
+    say('Alle Räder greifen ineinander – tick, tack, tick … die große Uhr läuft wieder! Jetzt lassen sich die Zeiger stellen.', 4600);
+  }
+
+  // =================== Bereich 4: Geheimes Lager ===================
+  function room4() {
+    const f = F(), done = P().done[3];
+    const crates = WS_CRATES.map((row, r) => row.map((sym, c) => { const x = 110 + c * 150, y = 150 + r * 140, open = f.mcrate && r === WS_CRATE_OK[0] && c === WS_CRATE_OK[1];
+      return hot(`k${r}${c}`, `Kiste mit dem Zeichen ${WS_SYM_NAME[sym]}`, R(x, y, 136, 124), `<rect x="${x + 4}" y="${y + 10}" width="128" height="110" rx="4" fill="${open ? '#1a0e06' : '#6a4224'}" stroke="#3a2210" stroke-width="3"/>${open ? '' : `<path d="M${x + 4} ${y + 46} H${x + 132} M${x + 4} ${y + 84} H${x + 132}" stroke="#4a2c16" stroke-width="3"/>`}${wsSym(sym, x + 68, y + 66, 1.4, open ? '#ffd35a' : '#e8c890')}${!open && sym === 'bell' ? `<rect x="${x + 60}" y="${y + 96}" width="16" height="16" rx="3" fill="#c9963e"/><rect x="${x + 66}" y="${y + 102}" width="4" height="8" fill="#2a1a10"/>` : ''}${open ? `<circle cx="${x + 68}" cy="${y + 66}" r="60" fill="url(#wsWarm)"/>` : ''}`); }).join('')).join('');
+    const lockN = Array.isArray(f.lockv) ? f.lockv : [4, 5, 4, 5];
+    scene(room(`
+      <circle cx="760" cy="110" r="220" fill="url(#wsWarm)" opacity=".55"/><g transform="translate(760 110)"><path d="M0 -110 V-36" stroke="#2a1a10" stroke-width="3"/><path d="M-18 -36 H18 L22 22 H-22 Z" fill="#ffcf6a" stroke="#4a2c16" stroke-width="4" class="ws-tw"/></g>
+      ${crates}
+      <!-- Schrank mit Zentralschloss -->
+      ${hot('cab', f.cab ? 'Geöffneter Schrank' : 'Großer Schrank mit Zentralschloss', R(760, 170, 380, 450), `<rect x="770" y="180" width="360" height="440" rx="10" fill="${f.cab ? '#140a04' : '#4a2c16'}" stroke="#2a1a10" stroke-width="5"/>${f.cab ? `<circle cx="950" cy="400" r="200" fill="url(#wsWarm)"/>${[0, 1].map(i => `<rect x="780" y="${300 + i * 140}" width="340" height="10" fill="#4a2c16"/>`).join('')}` : `<path d="M950 180 V620" stroke="#2a1a10" stroke-width="4"/><rect x="880" y="360" width="140" height="80" rx="10" fill="#8a6a3a" stroke="#c9963e" stroke-width="3"/>${lockN.map((v, i) => wsSym(WS_LOCK_SYMS[v], 902 + i * 32, 400, .8, '#fff6e0')).join('')}`}`)}
+      ${f.cab && !got('heartCase') ? hot('t_heartCase', 'Herzgehäuse', R(800, 220, 100, 80), `<g transform="translate(820 226)" class="ws-pop">${wsIcon('heartCase', 64)}</g>`) : ''}
+      ${f.cab && !got('gearset') ? hot('t_gearset', 'Zahnradsatz', R(920, 220, 110, 80), `<g transform="translate(940 226)" class="ws-pop">${wsIcon('gearset', 64)}</g>`) : ''}
+      ${f.cab && !got('star') ? hot('t_star', 'Magischer Weihnachtsstern', R(880, 360, 140, 90), `<g transform="translate(912 362)" class="ws-pop" filter="url(#wsGlowF)">${wsIcon('star', 76)}</g>`) : ''}
+      ${f.mcrate && !got('crystalCore') ? hot('t_crystalCore', 'Kristallkern', R(416, 440, 64, 70), `<g transform="translate(418 446)" class="ws-pop">${wsIcon('crystalCore', 56)}</g>`) : ''}
+      ${f.mcrate && !got('plan') ? hot('t_plan', 'Bauplan', R(480, 440, 64, 70), `<g transform="translate(482 446)" class="ws-pop">${wsIcon('plan', 56)}</g>`) : ''}
+      ${done ? hot('next', 'Zum großen Geschenkautomaten', R(560, 640, 160, 80), '<circle cx="640" cy="680" r="40" fill="url(#wsWarm)"/><text x="640" y="690" text-anchor="middle" font-size="24" fill="#fff">⚙ →</text>') : ''}`, true), {label:'Das geheime Lager', bleed:['#140c08', 'url(#wsDark)', '#3a2210', 640]});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (/^k\d\d$/.test(k)) {
+        const r = Number(k[1]), c = Number(k[2]), sym = WS_CRATES[r][c], ok = r === WS_CRATE_OK[0] && c === WS_CRATE_OK[1];
+        if (ok && f.mcrate) { if (sel) return wrongItem(); return say('Die Kiste des Meisters ist geöffnet.', 2200); }
+        if (!sel) return say(`Eine alte Kiste mit dem Zeichen <b>${WS_SYM_NAME[sym]}</b>${sym === 'bell' ? ' – sie hat ein kleines Schlüsselloch' : ''}. Fest verschlossen.`, 3000);
+        if (sel !== 'brassKey') return wrongItem('Damit lässt sich keine Kiste öffnen.');
+        if (sym !== 'bell') return wrongItem('An dieser Kiste gibt es kein Schlüsselloch für den Messingschlüssel.');
+        if (!ok) { playSound('locked'); return say('Der Schlüssel passt ins Schloss … dreht sich aber nicht. Es gibt mehr als eine Glockenkiste.', 3600); }
+        f.mcrate = true; use('brassKey'); save(); playSound('unlock'); room4(); updateBar();
+        return say('Klick! Die Kiste des Meisters springt auf. Darin: ein leuchtender <b>Kristallkern</b> und ein vergilbter <b>Bauplan</b>.', 4600);
+      }
+      if (k === 'cab') {
+        if (f.cab) { if (sel) return wrongItem(); return say('Der große Schrank steht offen.', 2000); }
+        if (sel) return wrongItem('Das Zentralschloss hat keine Schlüsselöffnung – nur vier Zeichenräder.');
+        return lockDialog();
+      }
+      if (k.startsWith('t_')) {
+        const id = k.slice(2); if (sel) return wrongItem();
+        give(id); room4(); checkR4(); return;
+      }
+      if (k === 'next') goRoom(5);
+    };
+  }
+  function lockDialog() {
+    const f = F(); const vals = Array.isArray(f.lockv) && f.lockv.length === 4 ? f.lockv.slice() : [4, 5, 4, 5];
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+    const render = () => {
+      c.innerHTML = `<div class="rh-center-in"><h3>Das Zentralschloss</h3><p style="color:#f2e2cc;font-size:.92rem">Vier Zeichenräder aus Messing.</p>
+        <div class="rh-pad">${vals.map((v, i) => `<div class="rh-dial"><button type="button" data-d="${i}" data-s="-1" aria-label="Rad ${i + 1} zurück">▲</button><div class="v"><svg viewBox="-20 -20 40 40" width="40" height="40">${wsSym(WS_LOCK_SYMS[v], 0, 0, 1.15, '#ffd35a')}</svg></div><button type="button" data-d="${i}" data-s="1" aria-label="Rad ${i + 1} weiter">▼</button></div>`).join('')}</div>
+        <div style="display:flex;gap:.6rem;justify-content:center"><button type="button" class="rh-btn" data-try>Öffnen</button><button type="button" class="rh-btn soft" data-x>Zurück</button></div><p class="rh-desc" data-fb style="text-align:center"></p></div>`;
+      c.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.d); vals[i] = (vals[i] + Number(b.dataset.s) + WS_LOCK_SYMS.length) % WS_LOCK_SYMS.length; F().lockv = vals.slice(); save(); playSound('tick'); render(); c.querySelector(`[data-d="${i}"][data-s="${b.dataset.s}"]`).focus({preventScroll:true}); }));
+      c.querySelector('[data-x]').addEventListener('click', () => { c.remove(); room4(); });
+      c.querySelector('[data-try]').addEventListener('click', () => {
+        if (vals.every((v, i) => WS_LOCK_SYMS[v] === WS_LOCK[i])) { F().cab = true; save(); playSound('unlock'); g.later(() => playSound('magic'), 300); c.remove(); room4(); updateBar(); say('Die Zeichenräder rasten ein – der große Schrank schwingt auf! Darin: <b>Herzgehäuse</b>, <b>Zahnradsatz</b> und der <b>magische Weihnachtsstern</b>.', 5000); }
+        else { playSound('locked'); c.querySelector('[data-fb]').textContent = 'Das Schloss rührt sich nicht.'; }
+      });
+    };
+    render(); root.appendChild(c);
+  }
+  function checkR4() {
+    const f = F();
+    if (P().done[3] || !f.mcrate || !f.cab || !['crystalCore', 'plan', 'heartCase', 'gearset', 'star'].every(got)) return;
+    finishRoom(4, 'Das Lager ist geöffnet – alle Bauteile für den Geschenkautomaten sind bereit. Tipp: Herzgehäuse und Kristallkern gehören zusammen.');
+  }
+
+  // =================== Bereich 5: Geschenkautomat ===================
+  function room5() {
+    const p = P(), f = F(), lit = p.finished, lv = Array.isArray(f.lv) ? f.lv : [];
+    const leverUp = i => f.levers || lv.includes(i);
+    scene(room(`
+      <circle cx="600" cy="360" r="${lit ? 520 : 300}" fill="url(#wsWarm)" opacity="${lit ? 1 : .35}"/>
+      <!-- Rohre -->
+      ${[[220, '#c9963e'], [980, '#c9963e']].map(([x], i) => `<path d="M${x} 640 V160 Q${x} 110 ${x + (i ? -60 : 60)} 110 H${i ? 760 : 440}" fill="none" stroke="${lit ? '#ffd27a' : '#6a4a2a'}" stroke-width="22" ${lit ? 'filter="url(#wsGlowF)"' : ''}/><path d="M${x} 640 V160 Q${x} 110 ${x + (i ? -60 : 60)} 110 H${i ? 760 : 440}" fill="none" stroke="${lit ? '#fff6c8' : '#8a6a3a'}" stroke-width="6" stroke-dasharray="${lit ? '' : '14 10'}"/>`).join('')}
+      <!-- Gehäuse -->
+      <rect x="270" y="130" width="660" height="500" rx="30" fill="#4a2c16" stroke="#2a1a10" stroke-width="6"/>
+      <path d="M270 200 Q600 120 930 200" fill="none" stroke="#c9963e" stroke-width="6"/>
+      ${Array.from({length:9}, (_, i) => `<circle cx="${330 + i * 67}" cy="170" r="9" fill="${lit ? ['#ffd35a', '#ff8a5a', '#8ad0ff'][i % 3] : '#2a1a10'}" stroke="#c9963e" stroke-width="2" ${lit ? 'class="ws-tw" filter="url(#wsGlowF)"' : ''}/>`).join('')}
+      <!-- Zahnradhalterung links -->
+      ${hot('mount', f.gears ? (f.tight ? 'Festgeschraubter Zahnradsatz' : 'Lockerer Zahnradsatz') : 'Leere Antriebsachsen', R(290, 300, 200, 210), `<rect x="300" y="310" width="180" height="190" rx="14" fill="#2a1a10"/>${f.gears ? wsGear(360, 380, 52, 14, lit ? 'ws-spin' : '', '#d8a84a') + wsGear(428, 452, 40, 11, lit ? 'ws-spinr' : '', '#c9963e') : '<circle cx="360" cy="380" r="9" fill="#5a3418" stroke="#c9963e" stroke-width="3"/><circle cx="428" cy="452" r="9" fill="#5a3418" stroke="#c9963e" stroke-width="3"/>'}${f.gears && !f.tight ? [[360, 380], [428, 452]].map(([x, y]) => `<polygon points="${x},${y - 8} ${x + 7},${y - 4} ${x + 7},${y + 4} ${x},${y + 8} ${x - 7},${y + 4} ${x - 7},${y - 4}" fill="#8a909a" class="ws-glow"/>`).join('') : ''}`)}
+      <!-- Hebel rechts -->
+      ${[0, 1, 2].map(i => { const x = 760 + i * 52, up = leverUp(i); return hot('lv' + i, `Hebel ${['I', 'II', 'III'][i]}`, R(x - 26, 290, 52, 200), `<rect x="${x - 10}" y="430" width="20" height="44" rx="4" fill="#2a1a10"/><g class="ws-lift" style="transform-box:view-box;transform-origin:${x}px 440px;transform:rotate(${up ? 35 : -35}deg)"><path d="M${x} 440 V330" stroke="#8a909a" stroke-width="9" stroke-linecap="round"/><circle cx="${x}" cy="326" r="13" fill="${up ? '#5ad86a' : '#c0392b'}"/></g><text x="${x}" y="500" text-anchor="middle" font-size="17" font-weight="800" fill="#e8c890" font-family="Playfair Display, serif">${['I', 'II', 'III'][i]}</text>`); }).join('')}
+      <!-- Herz-Fassung -->
+      ${hot('socket', f.heart ? 'Eingesetztes Herzstück' : 'Leere Fassung in der Mitte', `<circle cx="600" cy="320" r="70"/>`, `<circle cx="600" cy="320" r="62" fill="#2a1a10" stroke="#c9963e" stroke-width="6"/>${f.heart ? `<g transform="translate(568 288)" class="${lit ? 'ws-bob' : ''}">${wsIcon('heart', 64)}</g>${lit ? '<circle cx="600" cy="320" r="90" fill="url(#wsWarm)"/>' : ''}` : '<path d="M600 346 C584 334 584 314 594 314 C598 314 600 318 600 320 C600 318 602 314 606 314 C616 314 616 334 600 346 Z" fill="none" stroke="#6a4a2a" stroke-width="3" stroke-dasharray="4 4"/>'}`)}
+      <!-- Stern-Spitze -->
+      ${hot('crown', f.star ? 'Weihnachtsstern' : 'Leere Spitze des Automaten', `<circle cx="600" cy="110" r="56"/>`, `<path d="M570 140 L600 90 L630 140 Z" fill="#6a4224" stroke="#c9963e" stroke-width="3"/>${f.star ? `<g transform="translate(564 50)" ${lit ? 'filter="url(#wsGlowF)"' : ''}>${wsIcon('star', 72)}</g>` : '<circle cx="600" cy="80" r="18" fill="none" stroke="#c9963e" stroke-width="2" stroke-dasharray="4 4"/>'}`)}
+      <!-- Geschenköffnung -->
+      <rect x="470" y="420" width="260" height="190" rx="12" fill="#2a1a10" stroke="#c9963e" stroke-width="4"/>
+      <g id="wsGift"><rect x="520" y="480" width="160" height="120" rx="6" fill="#c0392b" stroke="#7a1a10" stroke-width="3"/><rect x="592" y="480" width="16" height="120" fill="#ffd35a"/><g class="ws-lift" style="transform:translateY(${lit ? -70 : 0}px) rotate(${lit ? -14 : 0}deg);transform-box:fill-box;transform-origin:0 100%"><rect x="510" y="462" width="180" height="26" rx="4" fill="#d8504a" stroke="#7a1a10" stroke-width="3"/><rect x="592" y="462" width="16" height="26" fill="#ffd35a"/><path d="M600 462 Q578 432 588 428 Q598 426 600 462 Q602 426 612 428 Q622 432 600 462" fill="#ffd35a"/></g>${lit ? '<circle cx="600" cy="480" r="110" fill="url(#wsWarm)"/>' : ''}</g>
+      ${lit ? `<g transform="translate(150 560)" class="ws-bob">${wsIcon('body', 70)}</g><g transform="translate(1000 520)">${wsGear(40, 40, 34, 12, 'ws-spin', '#d8a84a')}</g>` : ''}`), {label:'Der große Geschenkautomat'});
+    hotHandler = k => {
+      const f = F(), sel = g.sel;
+      if (p.finished) { if (k === 'socket' || k === 'crown') return showEnd(true); return say('Der Geschenkautomat summt zufrieden.', 2400); }
+      if (k === 'mount') {
+        if (!f.gears) {
+          if (sel === 'gearset') { use('gearset'); f.gears = true; save(); playSound('placePiece'); room5(); updateBar(); return say('Der Zahnradsatz sitzt auf den Achsen – aber noch etwas locker.', 3200); }
+          if (sel && WS_GEAR_R[sel] !== undefined) return wrongItem('Dieses Zahnrad ist zu klein für den Automaten – hier gehört ein großer Antriebssatz hin.');
+          if (sel) return wrongItem();
+          return say('Zwei leere Antriebsachsen. Der Bauplan zeigt, was hierhin gehört.', 3000);
+        }
+        if (!f.tight) {
+          if (sel === 'wrench') { f.tight = true; save(); select(null); playSound('crank'); g.later(() => playSound('gear'), 300); room5(); updateBar(); return say('Festgezogen! Die Zahnräder greifen sauber ineinander.', 3200); }
+          if (sel === 'screwdriver') return wrongItem('Das sind Sechskantmuttern – dafür brauchst du den Schraubenschlüssel.');
+          if (sel) return wrongItem();
+          return say('Die Zahnräder wackeln noch – die Muttern müssen festgezogen werden.', 3000);
+        }
+        if (sel) return wrongItem();
+        return say('Der Antrieb sitzt bombenfest.', 2000);
+      }
+      if (/^lv\d$/.test(k)) {
+        if (sel) return wrongItem();
+        if (!f.tight) { playSound('locked'); return say(f.gears ? 'Die Hebel greifen ins Leere – erst den Zahnradsatz festschrauben.' : 'Die Hebel bewegen sich nicht – das Getriebe fehlt noch.', 3400); }
+        if (f.levers) return say('Die Hebel sind umgelegt.', 2000);
+        const i = Number(k.slice(2)), lv = Array.isArray(f.lv) ? f.lv.slice() : [];
+        if (lv.includes(i)) return;
+        lv.push(i); playSound('switchClank');
+        if (lv.every((v, n) => v === WS_LEVERS[n])) {
+          f.lv = lv; save(); room5();
+          if (lv.length === 3) { f.levers = true; save(); playSound('steamHiss'); g.later(() => playSound('correct'), 300); room5(); updateBar(); say('Zisch! Dampf strömt durch die Rohre – die Hebel sind in der richtigen Reihenfolge umgelegt.', 4000); }
+          return;
+        }
+        f.lv = []; save(); room5(); playSound('wrong');
+        stage.querySelector('#wsScene').classList.add('ws-shake');
+        return say('Klonk – alle Hebel springen zurück. Die Reihenfolge stimmt nicht. Sieh in den Bauplan.', 4000);
+      }
+      if (k === 'socket') {
+        if (f.heart) { if (sel) return wrongItem(); return say('Das Herzstück pulsiert sanft.', 2000); }
+        if (sel === 'heartCase' || sel === 'crystalCore') return wrongItem('Das ist nur ein Teil des Herzstücks. Gehäuse und Kristallkern gehören zusammen – ziehe eins aufs andere.');
+        if (sel === 'heart') {
+          if (!f.levers) return wrongItem('Die Fassung ist noch verriegelt – erst müssen die Hebel umgelegt werden.');
+          use('heart'); f.heart = true; save(); playSound('crystal'); g.later(() => playSound('magic'), 300); room5(); updateBar(); return say('Das Herzstück rastet ein und beginnt zu leuchten!', 3200);
+        }
+        if (sel) return wrongItem();
+        return say('Eine herzförmige, leere Fassung mitten im Automaten.', 2600);
+      }
+      if (k === 'crown') {
+        if (f.star) return;
+        if (sel === 'star') {
+          if (!f.heart) return wrongItem('Der Stern leuchtet nur, wenn das Herz des Automaten schlägt. Erst das Herzstück einsetzen.');
+          use('star'); f.star = true; save(); room5(); finale(); return;
+        }
+        if (sel) return wrongItem('Auf die Spitze gehört etwas ganz Besonderes.');
+        return say('Die Spitze des Automaten. Hier fehlt etwas Goldenes.', 2600);
+      }
+    };
+  }
+  function finale() {
+    const p = P(); g.busy = true; g.festive = performance.now() + 16000;
+    const svg = stage.querySelector('#wsScene');
+    playSound('magic'); say('Der Stern beginnt zu leuchten …', 2400);
+    g.later(() => { svg.querySelectorAll('[data-hot="mount"] g').forEach((e, i) => e.classList.add(i % 2 ? 'ws-spinr' : 'ws-spin')); playSound('gear'); say('Die Zahnräder beginnen sich zu drehen …', 2400); }, 1200);
+    g.later(() => { playSound('steamHiss'); say('Die Röhren leuchten auf, Lämpchen glimmen …', 2400); }, 2600);
+    g.later(() => { p.finished = true; save(); room5(); playSound('finale'); [523, 659, 784, 1047, 1319].forEach((fr, i) => g.later(() => bell(fr, sfxV() * .07, 0, 1.4), i * 160)); say('Die ganze Werkstatt erwacht – und das große Geschenk öffnet sich!', 3000); }, 4000);
+    g.later(() => { g.busy = false; finishRoom(5); updateBar(); if (!solvedDays.includes(g.day)) completePuzzle(g.day, 'Weihnachtswerkstatt erweckt'); showEnd(false); }, 6800);
+  }
+  function showEnd(replay) {
+    root.querySelectorAll('.rh-center').forEach(e => e.remove());
+    const frag = wsFragmentText();
+    const c = document.createElement('div'); c.className = 'rh-center rh-fade'; c.dataset.dismiss = '1';
+    c.innerHTML = `<div class="rh-center-in"><p style="font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#d8a84a;margin:0 0 .5rem">Im Geschenk liegt eine Nachricht des Werkstattmeisters</p><div class="rh-scrolltext" style="max-height:min(44vh,24rem);max-height:min(44cqh,24rem)"><p style="font-family:'Playfair Display',Georgia,serif;font-size:clamp(1rem,2.4vmin,1.15rem);line-height:1.7;white-space:pre-line;margin:0">${WS_FINAL}</p></div>
+      ${frag ? `<div class="rh-frag"><small>Textfragment · Türchen 19</small>„${frag.replace(/</g, '&lt;')}“</div>` : ''}
+      <div style="display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.2rem"><button type="button" class="rh-btn" data-back>Zurück zum Türchen</button><button type="button" class="rh-btn soft" data-stay>In der Werkstatt bleiben</button></div></div>`;
+    root.appendChild(c);
+    if (frag && !replay) g.later(() => playSound('fragment'), 500);
+    c.querySelector('[data-back]').addEventListener('click', closeWorkshopGame);
+    c.querySelector('[data-stay]').addEventListener('click', () => { c.remove(); playSound('click'); });
+    c.querySelector('[data-back]').focus({preventScroll:true});
+  }
+
+  // =================== Start ===================
+  setStrip(!F().stripClosed);
+  renderStrip(); updateBar();
+  const p0 = P();
+  if (!p0.f.intro || p0.loc === 'intro') showIntro();
+  else if (p0.loc === 'room') goRoom(p0.room);
+  else goMap();
+  g.debug = {goMap, goRoom, refresh, select, combine, checkGears};
+}
+
 const DAY5_HINTS = [
   'Du brauchst insgesamt vier QR-Fragmente. Das erste liegt direkt in diesem Türchen.',
   'Ein weiteres Teil ist als winziges ✦ unterhalb des Kalenders versteckt. Es erscheint, sobald du Türchen 5 geöffnet hast.',
@@ -13625,7 +14717,7 @@ function setupAnswerUI(day,p) {
   }
   if (alreadySolved) area.classList.remove('hidden');
   // Türchen 10 wird über das Mini-Spiel gelöst, nicht über ein Antwortfeld.
-  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY || day===MINE_DAY || day===LEB_DAY || day===DEER_DAY || day===NORTH_DAY) area.classList.add('hidden');
+  if (day===CATCH_GAME_DAY || day===STAR_GAME_DAY || day===ARCHIVE_DAY || day===LAB_DAY || day===MUSIC_DAY || day===ICE_DAY || day===POST_DAY || day===TRAIN_DAY || day===MINE_DAY || day===LEB_DAY || day===DEER_DAY || day===NORTH_DAY || day===WS_DAY) area.classList.add('hidden');
 }
 async function submitPuzzleAnswer() {
   const day=activePuzzleDay; if (!day) return;
@@ -13750,6 +14842,7 @@ function closeMessageModal(silent=false){
   stopLebGame();
   stopDeerGame();
   stopNorthGame();
+  stopWorkshopGame();
   modal.classList.add('hidden');
   document.body.classList.remove('modal-open');
   if (silent!==true) playSound('modalClose');
