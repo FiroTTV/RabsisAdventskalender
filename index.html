@@ -18097,7 +18097,7 @@ function startFragmentDestruction() {
   try { panel.scrollIntoView({behavior:'smooth', block:'start'}); } catch (_) { panel.scrollIntoView(); }
   playSound('success');
   const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { fragDestroyRunning = false; panel.classList.remove('fd-run', 'fd-full'); renderCollectedFragments(); return; }
+  if (reduce) { fragDestroyRunning = false; panel.classList.remove('fd-run', 'fd-full'); renderCollectedFragments(); fdApplyProgressPanel(); return; }
   // 2) Flackern
   setTimeout(() => { panel.classList.remove('fd-full'); panel.classList.add('fd-flicker'); playSound('error'); }, 1900);
   // 3) Fragmente zerfallen nacheinander
@@ -18107,8 +18107,9 @@ function startFragmentDestruction() {
     const step = cards.length ? Math.min(300, 4200 / cards.length) : 0;
     cards.forEach((card, i) => setTimeout(() => { fdBurst(panel, card); card.classList.add('fd-dissolve'); if (i % 3 === 0) playSound('fizzSoft'); }, i * step));
     const end = cards.length * step + 900;
-    setTimeout(() => { [head, desc, list].forEach(el => el && el.classList.add('fd-fadeout')); }, end);
-    setTimeout(() => { fragDestroyRunning = false; panel.classList.remove('fd-run'); renderCollectedFragments(true); playSound('deepBoom'); }, end + 1000);
+    const prog = document.getElementById('progressPanel');
+    setTimeout(() => { [head, desc, list, prog].forEach(el => el && el.classList.add('fd-fadeout')); }, end);
+    setTimeout(() => { fragDestroyRunning = false; panel.classList.remove('fd-run'); renderCollectedFragments(true); fdApplyProgressPanel(); playSound('deepBoom'); const bx = document.getElementById('fragmentsDestroyedBox'); if (bx) { try { bx.scrollIntoView({behavior:'smooth', block:'center'}); } catch (_) { bx.scrollIntoView(); } } }, end + 1000);
   }, 3300);
 }
 function fdBurst(panel, card) {
@@ -18140,6 +18141,14 @@ function renderDestroyedFragments(animate) {
   box.setAttribute('role', 'status');
   box.innerHTML = `<div class="fd-dust" aria-hidden="true">${dust}</div><h3>${T23_DESTROYED[0]}</h3><p>${T23_DESTROYED[1]}</p><p>${T23_DESTROYED[2]}</p><p class="fd-last">${T23_DESTROYED[3]}</p>`;
   p.panel.appendChild(box);
+}
+// Nach der Wendung verschwindet auch der Rätsel-Fortschritt (Zähler + Balken + Liste) – die Daten bleiben unverändert.
+function fdApplyProgressPanel() {
+  const prog = document.getElementById('progressPanel'); if (!prog) return;
+  if (fragDestroyRunning) return;
+  const hide = fragmentsDestroyed && t23PlayerView();
+  prog.classList.toggle('hidden', hide);
+  if (!hide) prog.classList.remove('fd-fadeout');
 }
 
 const DAY5_HINTS = [
@@ -18190,6 +18199,7 @@ function renderProgress() {
   document.getElementById('solvedBar').style.width=(count/24*100)+'%';
   document.getElementById('solvedList').textContent=count ? 'Gelöst: '+solvedDays.slice().sort((a,b)=>a-b).join(', ') : 'Noch keine Rätsel gelöst. Du schaffst das! ❤️';
   renderCollectedFragments();
+  fdApplyProgressPanel();
   updateHiddenQrFragmentAccess();
   updateThirdQrFragmentAccess();
 }
