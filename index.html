@@ -703,7 +703,7 @@ function loadProgress() {
     day16Progress = defaultDay16Progress();
     day17Progress = defaultDay17Progress();
     day18Progress = defaultDay18Progress();
-    day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress();
+    day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress(); day24Progress = defaultDay24Progress();
     return;
   }
   try { const saved = JSON.parse(localStorage.getItem(progressKey) || '{"opened":[],"solved":[],"finalCodeUnlocked":false}');
@@ -727,15 +727,16 @@ function loadProgress() {
     day19Progress = sanitizeDay19(saved.day19);
     day20Progress = sanitizeDay20(saved.day20);
     day21Progress = sanitizeDay21(saved.day21);
+    day24Progress = sanitizeDay24(saved.day24); f24ApplyBackup();
   }
-  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; fragmentsDestroyed = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); day17Progress = defaultDay17Progress(); day18Progress = defaultDay18Progress(); day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress(); }
+  catch (_) { openedDoors = []; solvedDays = []; solvedFragments = {}; finalCodeUnlocked = false; qr3Found = false; fragmentsDestroyed = false; day7Progress = defaultDay7Progress(); day8Progress = defaultDay8Progress(); day9Progress = defaultDay9Progress(); day11Progress = defaultDay11Progress(); day12Progress = defaultDay12Progress(); day13Progress = defaultDay13Progress(); day14Progress = defaultDay14Progress(); day15Progress = defaultDay15Progress(); day16Progress = defaultDay16Progress(); day17Progress = defaultDay17Progress(); day18Progress = defaultDay18Progress(); day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress(); day24Progress = defaultDay24Progress(); }
   if (!Array.isArray(openedDoors)) openedDoors = [];
   if (!Array.isArray(solvedDays)) solvedDays = [];
 }
 
 function saveProgress() {
   if (currentUser && !isAdmin && !previewMode) return;
-  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, fragmentsDestroyed, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress, day17:day17Progress, day18:day18Progress, day19:day19Progress, day20:day20Progress, day21:day21Progress})); }
+  try { localStorage.setItem(progressKey, JSON.stringify({opened:openedDoors, solved:solvedDays, fragments:solvedFragments, finalCodeUnlocked, qr3Found, fragmentsDestroyed, day7:day7Progress, day8:day8Progress, day9:day9Progress, day11:day11Progress, day12:day12Progress, day13:day13Progress, day14:day14Progress, day15:day15Progress, day16:day16Progress, day17:day17Progress, day18:day18Progress, day19:day19Progress, day20:day20Progress, day21:day21Progress, day24:day24Progress})); }
   catch (e) { console.warn('Fortschritt konnte nicht gespeichert werden.', e); }
 }
 
@@ -774,7 +775,7 @@ async function clearCloudProgress() {
     day16Progress = defaultDay16Progress();
     day17Progress = defaultDay17Progress();
     day18Progress = defaultDay18Progress();
-    day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress();
+    day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress(); day24Progress = defaultDay24Progress();
     saveProgress();
     return;
   }
@@ -800,7 +801,7 @@ async function clearCloudProgress() {
   day16Progress = defaultDay16Progress();
   day17Progress = defaultDay17Progress();
   day18Progress = defaultDay18Progress();
-  day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress();
+  day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress(); day24Progress = defaultDay24Progress();
 }
 function getAudioContext() {
   if (!audioContext) {
@@ -982,6 +983,7 @@ function playSound(name, minGap=0) {
   if (workshopGame && workshopGame.sfxMuted) return; // Geräusche in der Weihnachtswerkstatt ausgeschaltet
   if (memoryGame && memoryGame.sfxMuted) return; // Geräusche auf dem Pfad der Erinnerungen ausgeschaltet
   if (dragonGame && dragonGame.sfxMuted) return; // Geräusche beim letzten Drachen ausgeschaltet
+  if (finaleState && finaleState.sfxMuted) return; // Geräusche im großen Finale ausgeschaltet
   const now = performance.now();
   if (minGap && sfxThrottle[name] && now - sfxThrottle[name] < minGap) return;
   sfxThrottle[name] = now;
@@ -1467,7 +1469,7 @@ async function startCloudForUser(user) {
           // Läuft gerade ein Spiel, bleibt sein Spielstand im Speicher maßgeblich: Der Snapshot
           // (auch das sofortige Echo des eigenen Speicherns) darf das Objekt nicht austauschen,
           // sonst schreiben offene Rätselansichten in eine veraltete Kopie und Fortschritt geht verloren.
-          const liveKeep = {7:starGame && day7Progress, 8:archiveGame && day8Progress, 9:labGame && day9Progress, 11:musicGame && day11Progress, 12:iceGame && day12Progress, 13:postGame && day13Progress, 14:trainGame && day14Progress, 15:mineGame && day15Progress, 16:lebGame && day16Progress, 17:deerGame && day17Progress, 18:northGame && day18Progress, 19:workshopGame && day19Progress, 20:memoryGame && day20Progress, 21:dragonGame && day21Progress};
+          const liveKeep = {7:starGame && day7Progress, 8:archiveGame && day8Progress, 9:labGame && day9Progress, 11:musicGame && day11Progress, 12:iceGame && day12Progress, 13:postGame && day13Progress, 14:trainGame && day14Progress, 15:mineGame && day15Progress, 16:lebGame && day16Progress, 17:deerGame && day17Progress, 18:northGame && day18Progress, 19:workshopGame && day19Progress, 20:memoryGame && day20Progress, 21:dragonGame && day21Progress, 24:finaleState && day24Progress};
           day7Progress = defaultDay7Progress();
           day8Progress = defaultDay8Progress();
           day9Progress = defaultDay9Progress();
@@ -1479,7 +1481,7 @@ async function startCloudForUser(user) {
           day16Progress = defaultDay16Progress();
           day17Progress = defaultDay17Progress();
           day18Progress = defaultDay18Progress();
-          day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress();
+          day19Progress = defaultDay19Progress(); day20Progress = defaultDay20Progress(); day21Progress = defaultDay21Progress(); day24Progress = defaultDay24Progress();
           snapshot.forEach(doc => {
             const day = Number(doc.id);
             if (doc.id === 'finalCode') {
@@ -1502,6 +1504,7 @@ async function startCloudForUser(user) {
               if (day === 19 && doc.data().day19) day19Progress = sanitizeDay19(doc.data().day19);
               if (day === 20 && doc.data().day20) day20Progress = sanitizeDay20(doc.data().day20);
               if (day === 21 && doc.data().day21) day21Progress = sanitizeDay21(doc.data().day21);
+              if (day === 24 && doc.data().day24) day24Progress = sanitizeDay24(doc.data().day24);
               if (doc.data().solved === true) {
                 solvedDays.push(day);
                 if (typeof doc.data().fragment === 'string' && doc.data().fragment.trim()) solvedFragments[day] = doc.data().fragment.trim();
@@ -1523,6 +1526,8 @@ async function startCloudForUser(user) {
           if (liveKeep[19]) day19Progress = liveKeep[19];
           if (liveKeep[20]) day20Progress = liveKeep[20];
           if (liveKeep[21]) day21Progress = liveKeep[21];
+          if (liveKeep[24]) day24Progress = mergeDay24(liveKeep[24], day24Progress);
+          f24ApplyBackup();
           if (fdSessionTriggered && solvedDays.includes(23)) fragmentsDestroyed = true;
           openedDoors.sort((a, b) => a - b);
           solvedDays.sort((a, b) => a - b);
@@ -1544,6 +1549,7 @@ async function startCloudForUser(user) {
 }
 
 function renderCalendar() {
+  setTimeout(f24AutoResume, 0);
   renderFinalCodePanel();
   const grid=document.getElementById('calendarGrid');
   grid.innerHTML='';
@@ -1637,7 +1643,8 @@ async function resetSingleDoor(day) {
     : day === 19 ? '\n\nAchtung: Alle Gegenstände, Reparaturen, das Rentier, die Uhr, das Lager und der Geschenkautomat werden zurückgesetzt.'
     : day === 23 ? '\n\nAchtung: Das letzte Fragment und die „Zerstörung“ der Fragment-Übersicht werden zurückgesetzt – die Fragmente sind danach wieder sichtbar.'
     : day === 20 ? '\n\nAchtung: Alle Erinnerungsorte, Gegenstände, Erinnerungslichter, Rätsel und der Erinnerungsbaum werden zurückgesetzt.'
-    : day === 21 ? '\n\nAchtung: Alle Schauplätze, Gegenstände, Magiesplitter, Elementprüfungen und die Drachenvorrichtung werden zurückgesetzt.' : '';
+    : day === 21 ? '\n\nAchtung: Alle Schauplätze, Gegenstände, Magiesplitter, Elementprüfungen und die Drachenvorrichtung werden zurückgesetzt.'
+    : day === 24 ? '\n\nAchtung: Das komplette Finale (Zerstörung, Puzzle, Zahlenschloss und Schatztruhe) wird zurückgesetzt.' : '';
   if (!confirm('Türchen '+day+' wirklich zurücksetzen? Es wird wieder geschlossen, das Rätsel muss erneut gelöst werden und das zugehörige Textfragment verschwindet.'+extra)) return false;
   const wasSolved = solvedDays.includes(day);
   const wasOpened = openedDoors.includes(day);
@@ -1657,6 +1664,7 @@ async function resetSingleDoor(day) {
   const oldDay19 = day19Progress;
   const oldDay20 = day20Progress;
   const oldDay21 = day21Progress;
+  const oldDay24 = day24Progress;
   openedDoors = openedDoors.filter(d => d !== day);
   solvedDays = solvedDays.filter(d => d !== day);
   const oldFragment = solvedFragments[day];
@@ -1681,6 +1689,7 @@ async function resetSingleDoor(day) {
   if (day === 19) day19Progress = defaultDay19Progress();
   if (day === 20) day20Progress = defaultDay20Progress();
   if (day === 21) day21Progress = defaultDay21Progress();
+  if (day === 24) { day24Progress = defaultDay24Progress(); try { localStorage.removeItem(f24BackupKey()); } catch (_) {} f24Paused = false; if (finaleState) stopFinale(); }
   try {
     if (currentUser && !isAdmin && !previewMode) {
       await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(day)).delete();
@@ -1708,6 +1717,7 @@ async function resetSingleDoor(day) {
     if (day === 19) day19Progress = oldDay19;
     if (day === 20) day20Progress = oldDay20;
     if (day === 21) day21Progress = oldDay21;
+    if (day === 24) day24Progress = oldDay24;
     renderCalendar();
     throw e;
   }
@@ -1872,6 +1882,8 @@ function openDoor(day) {
   setTimeout(()=>showMessageModal(day),350);
 }
 function showMessageModal(day) {
+  // Türchen 24: Das große Finale ersetzt das normale Türchen-Fenster.
+  if (day === F24_DAY && f24Takeover()) return;
   // Türchen 5 wird bewusst lokal fest vorgegeben. So können ältere Firebase-
   // Veröffentlichungen weder den entfernten Liebesspruch noch fehlende
   // Hinweise oder das Lösungseingabefeld wieder einblenden.
@@ -11248,7 +11260,7 @@ function openLebGame(day) {
 //  · Ton pausiert, wenn der Tab im Hintergrund ist
 //  · Fehlgeschlagene Cloud-Speicherungen werden automatisch wiederholt (mit Hinweis)
 // =====================================================================
-const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer', 'rhLayer', 'nlLayer', 'wsLayer', 'mpLayer', 'dnLayer'];
+const GAME_LAYER_IDS = ['sgLayer', 'arLayer', 'lbLayer', 'cgFullscreen', 'mbLayer', 'ipLayer', 'ppLayer', 'tzLayer', 'kmLayer', 'lkLayer', 'rhLayer', 'nlLayer', 'wsLayer', 'mpLayer', 'dnLayer', 'f24Layer'];
 let gameLayerOpen = false, gameSiteMusicResume = false;
 function onGameLayersChanged() {
   const open = GAME_LAYER_IDS.some(id => document.getElementById(id));
@@ -18146,9 +18158,842 @@ function renderDestroyedFragments(animate) {
 function fdApplyProgressPanel() {
   const prog = document.getElementById('progressPanel'); if (!prog) return;
   if (fragDestroyRunning) return;
-  const hide = fragmentsDestroyed && t23PlayerView();
+  const hide = (fragmentsDestroyed && t23PlayerView() && !(typeof day24Progress !== 'undefined' && day24Progress.puzzleDone)) || (typeof f24FragsHidden === 'function' && f24FragsHidden());
   prog.classList.toggle('hidden', hide);
   if (!hide) prog.classList.remove('fd-fadeout');
+}
+
+// =====================================================================
+// Türchen 24: „Die Rettung der verlorenen Fragmente“ – das große Finale
+// 1) Öffnen → der Kalender flackert, bekommt goldene Risse und zerfällt in Partikel (nur optisch, einmalig)
+// 2) Dunkle Winterlandschaft mit gesperrtem Zahlenschloss + Einführungstext
+// 3) Großes Puzzle: 12 × 9 = 108 Teile, Motiv = der Adventskalender (Titel + 24 Päckchen in DOOR_LAYOUT-Anordnung)
+//    Jedes Türchen = 2 × 2 Teile. Ist ein Türchen komplett, kehrt sein Fragment zurück (feste Zuordnung Türchen → Fragment)
+// 4) Alle Teile gelegt → Abschlussanimation + Botschaft → Zahlenschloss (1204) → Schatztruhe mit der Abschlussüberraschung
+// Spielstand: users/{uid}/progress/24 → Feld „day24“ (+ lokale Sicherung des laufenden Finales); Fragmente werden nie gelöscht.
+// =====================================================================
+const F24_DAY = 24;
+const F24_COLS = 12, F24_ROWS = 9, F24_N = F24_COLS * F24_ROWS;
+const F24_PHASES = ['start', 'intro', 'puzzle', 'complete', 'code', 'chest', 'done'];
+const F24_INTRO = [
+  'Du hast es fast geschafft. Doch der letzte Zauber hat all deine gesammelten Fragmente auseinandergerissen.',
+  'Die Tür zum letzten Schatz lässt sich nicht öffnen, solange die Fragmente verloren sind.',
+  'Du musst sie zurückholen. Ein letztes Mal.'
+];
+const F24_DONE_MSG = ['Du hast es geschafft. Alle Fragmente sind zurückgekehrt.', 'Das große Ganze ist wieder vollständig. Nun fehlt nur noch der letzte Schritt.'];
+const F24_TONES = [['#ef4a5c', '#a3172d', '#ffd27a', '#e0a83f'], ['#27b870', '#0d6b3e', '#ff5a6e', '#c92a40'], ['#3d86ec', '#1b4296', '#fff4e0', '#e6d7bd'], ['#e2408e', '#8c1150', '#ffd27a', '#e0a83f'], ['#1cc0b9', '#0a6c70', '#ff5a6e', '#c92a40'], ['#ff8c4a', '#b9481c', '#2fbf74', '#17864d']];
+let finaleState = null;
+let f24Paused = false;
+
+function defaultDay24Progress() { return {phase:'start', runId:'', destroyed:false, introSeen:false, placed:[], sections:[], restored:[], puzzleDone:false, codeUnlocked:false, codeCorrect:false, chestOpened:false, finished:false}; }
+let day24Progress = defaultDay24Progress();
+function sanitizeDay24(d) {
+  const p = defaultDay24Progress();
+  if (!d || typeof d !== 'object') return p;
+  p.phase = F24_PHASES.includes(d.phase) ? d.phase : 'start';
+  p.runId = typeof d.runId === 'string' ? d.runId.slice(0, 40) : '';
+  ['destroyed', 'introSeen', 'puzzleDone', 'codeUnlocked', 'codeCorrect', 'chestOpened', 'finished'].forEach(k => { p[k] = d[k] === true; });
+  const ints = (a, lo, hi) => Array.isArray(a) ? [...new Set(a.map(Number).filter(n => Number.isInteger(n) && n >= lo && n <= hi))].sort((x, y) => x - y) : [];
+  p.placed = ints(d.placed, 0, F24_N - 1);
+  p.sections = ints(d.sections, 0, 24);
+  p.restored = ints(d.restored, 1, 24);
+  if (p.placed.length === F24_N) p.puzzleDone = true;
+  if (p.puzzleDone && F24_PHASES.indexOf(p.phase) < F24_PHASES.indexOf('complete')) p.phase = 'complete';
+  if (p.finished) p.phase = 'done';
+  return p;
+}
+// Zwei Stände zusammenführen: nie etwas verlieren (Vereinigung, weitester Abschnitt)
+function mergeDay24(a, b) {
+  const A = sanitizeDay24(a), B = sanitizeDay24(b), r = defaultDay24Progress();
+  r.phase = F24_PHASES[Math.max(F24_PHASES.indexOf(A.phase), F24_PHASES.indexOf(B.phase))];
+  r.runId = A.runId || B.runId;
+  ['destroyed', 'introSeen', 'puzzleDone', 'codeUnlocked', 'codeCorrect', 'chestOpened', 'finished'].forEach(k => { r[k] = A[k] || B[k]; });
+  ['placed', 'sections', 'restored'].forEach(k => { r[k] = [...new Set([...A[k], ...B[k]])].sort((x, y) => x - y); });
+  return sanitizeDay24(r);
+}
+function f24BackupKey() { return 'advent24_backup_' + (currentUser ? currentUser.uid : 'local'); }
+function f24WriteBackup() { try { localStorage.setItem(f24BackupKey(), JSON.stringify(day24Progress)); } catch (_) {} }
+// Lokale Sicherung nur übernehmen, wenn sie zum selben Finale gehört (nach einem Zurücksetzen durch den Admin wird sie verworfen).
+function f24ApplyBackup() {
+  try {
+    const b = JSON.parse(localStorage.getItem(f24BackupKey()) || 'null');
+    if (!b || !b.runId) return;
+    if (day24Progress.runId && b.runId === day24Progress.runId) day24Progress = mergeDay24(day24Progress, b);
+    else if (!day24Progress.runId && day24Progress.phase === 'start') localStorage.removeItem(f24BackupKey());
+  } catch (_) {}
+}
+async function saveDay24Progress() {
+  f24WriteBackup();
+  const data = JSON.parse(JSON.stringify(day24Progress));
+  if (currentUser && !isAdmin && !previewMode) {
+    try {
+      const payload = {opened:true, day24:data, updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+      if (data.finished) Object.assign(payload, {solved:true, fragment:'', answer:'Finale geschafft', solvedAt:firebase.firestore.FieldValue.serverTimestamp()});
+      await db.collection('users').doc(currentUser.uid).collection('progress').doc(String(F24_DAY)).set(payload, {merge:true});
+      if (typeof cloudSaveOk === 'function') cloudSaveOk(F24_DAY);
+    } catch (e) {
+      console.error('Spielstand von Türchen 24 konnte nicht gespeichert werden:', e);
+      if (typeof cloudSaveFailed === 'function') cloudSaveFailed(F24_DAY, () => saveDay24Progress());
+    }
+  } else saveProgress();
+}
+function f24PlayerView() { return !isAdmin || previewMode; }
+// Sind die Fragmente gerade „verloren“? (Türchen 23 ausgelöst oder Finale begonnen – und das Puzzle noch nicht fertig)
+function f24FragsHidden() { return f24PlayerView() && (fragmentsDestroyed || day24Progress.destroyed) && !day24Progress.puzzleDone; }
+// Gesammelte Fragmente in Originalreihenfolge – exakt wie in der Fragment-Übersicht
+function f24FragmentList() {
+  return solvedDays.slice().sort((a, b) => a - b).filter(d => d !== F24_DAY)
+    .map(day => ({day, text:String(appData.puzzles[day]?.explanation || defaultMessages[day]?.explanation || solvedFragments[day] || '').trim()}))
+    .filter(x => x.text);
+}
+function f24Sections() {
+  const s = [{id:0, pieces:Array.from({length:F24_COLS}, (_, i) => i)}];
+  DOOR_LAYOUT.forEach((day, k) => { const dc = k % 6, dr = Math.floor(k / 6), r0 = 1 + dr * 2, c0 = dc * 2; s.push({id:day, k, dc, dr, pieces:[r0 * F24_COLS + c0, r0 * F24_COLS + c0 + 1, (r0 + 1) * F24_COLS + c0, (r0 + 1) * F24_COLS + c0 + 1]}); });
+  return s;
+}
+// feste, aber abwechslungsreiche Puzzlekanten
+function f24Edges(r, c) {
+  const H = (r, c) => (((r * 31 + c * 17 + r * c * 7) % 5) % 2 ? 1 : -1);
+  const V = (r, c) => (((r * 13 + c * 29 + r * c * 3) % 7) % 2 ? 1 : -1);
+  return [r ? -H(r - 1, c) : 0, c < F24_COLS - 1 ? V(r, c) : 0, r < F24_ROWS - 1 ? H(r, c) : 0, c ? -V(r, c - 1) : 0];
+}
+function f24Shuffle(n, seed) { const a = Array.from({length:n}, (_, i) => i); let s = seed >>> 0; const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const F24_TRAY_ORDER = f24Shuffle(F24_N, 2412);
+
+// ---------- Motiv: der Adventskalender (Canvas) ----------
+function f24RoundRect(x, X, Y, W, H, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + W, Y, X + W, Y + H, r); x.arcTo(X + W, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + W, Y, r); x.closePath(); }
+function f24Wrap(x, text, maxW) { const words = text.split(/\s+/); const lines = []; let line = ''; words.forEach(w => { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; }); if (line) lines.push(line); return lines; }
+function f24DrawMotif(U, M) {
+  // U = Teilgröße in Gerätepixeln, M = Rand für die Nasen
+  const W = F24_COLS * U, H = F24_ROWS * U, cv = document.createElement('canvas');
+  cv.width = W + 2 * M; cv.height = H + 2 * M;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#082a1d'; x.fillRect(0, 0, cv.width, cv.height);
+  x.translate(M, M);
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#11452f'); g.addColorStop(.5, '#0b3424'); g.addColorStop(1, '#062418'); x.fillStyle = g; x.fillRect(-M, -M, W + 2 * M, H + 2 * M);
+  [[.2, .3, .9], [.8, .6, 1.1], [.5, .95, .8]].forEach(([px, py, rr]) => { const rg = x.createRadialGradient(px * W, py * H, 0, px * W, py * H, rr * H); rg.addColorStop(0, 'rgba(255,210,122,.13)'); rg.addColorStop(1, 'rgba(255,210,122,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); });
+  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(255,255,255,${.25 + (i % 5) * .1})`; x.beginPath(); x.arc((i * 97.3) % W, (i * 57.7) % H, U * (.012 + (i % 3) * .008), 0, Math.PI * 2); x.fill(); }
+  // Lichterkette + Titel
+  x.strokeStyle = '#1b5e3f'; x.lineWidth = U * .04; x.beginPath(); x.moveTo(U * .2, U * .16); x.quadraticCurveTo(W / 2, U * .42, W - U * .2, U * .16); x.stroke();
+  const bulbs = ['#ff4d61', '#ffcf66', '#4cf09a', '#5aa8ff', '#ff6fc4', '#ff9a4d'];
+  for (let i = 0; i < 20; i++) { const t = (i + .5) / 20, bx = U * .2 + t * (W - U * .4), by = U * .16 + 2 * t * (1 - t) * (U * .26) + U * .04; x.shadowColor = bulbs[i % 6]; x.shadowBlur = U * .2; x.fillStyle = bulbs[i % 6]; x.beginPath(); x.ellipse(bx, by + U * .05, U * .045, U * .07, 0, 0, Math.PI * 2); x.fill(); }
+  x.shadowBlur = 0;
+  const title = (document.querySelector('#calendarSection h1')?.textContent || "Rabsi's Adventskalender").trim();
+  x.font = `700 ${Math.round(U * .5)}px "Playfair Display", Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const tg = x.createLinearGradient(0, U * .4, 0, U * .95); tg.addColorStop(0, '#ffe9b0'); tg.addColorStop(1, '#e0a83f'); x.fillStyle = tg;
+  x.shadowColor = 'rgba(255,200,110,.6)'; x.shadowBlur = U * .25; x.fillText(title, W / 2, U * .66); x.shadowBlur = 0;
+  // 24 Päckchen in der Anordnung des Kalenders
+  const frags = {}; f24FragmentList().forEach(f => { frags[f.day] = f.text; });
+  DOOR_LAYOUT.forEach((day, k) => {
+    const [c1, c2, rb, rbd] = F24_TONES[day % 6];
+    const dc = k % 6, dr = Math.floor(k / 6), p = U * .14, X = dc * 2 * U + p, Y = U + dr * 2 * U + p, S = 2 * U - 2 * p, rad = U * .2;
+    x.save();
+    x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = U * .18; x.shadowOffsetY = U * .06;
+    const dg = x.createLinearGradient(X, Y, X + S, Y + S); dg.addColorStop(0, c1); dg.addColorStop(1, c2);
+    f24RoundRect(x, X, Y, S, S, rad); x.fillStyle = dg; x.fill();
+    x.shadowBlur = 0; x.shadowOffsetY = 0; x.clip();
+    x.strokeStyle = 'rgba(255,255,255,.07)'; x.lineWidth = U * .06; for (let d = -S; d < S * 2; d += U * .2) { x.beginPath(); x.moveTo(X + d, Y); x.lineTo(X + d - S, Y + S); x.stroke(); }
+    const hl = x.createRadialGradient(X + S * .25, Y + S * .18, 0, X + S * .25, Y + S * .18, S * .5); hl.addColorStop(0, 'rgba(255,255,255,.28)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = hl; x.fillRect(X, Y, S, S);
+    x.fillStyle = rb; x.fillRect(X + S * .43, Y, S * .14, S); x.fillRect(X, Y + S * .43, S, S * .14);
+    x.fillStyle = rbd; x.fillRect(X + S * .485, Y, S * .03, S); x.fillRect(X, Y + S * .485, S, S * .03);
+    x.restore();
+    x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = U * .03; f24RoundRect(x, X, Y, S, S, rad); x.stroke();
+    // Schleife
+    x.fillStyle = rb; x.strokeStyle = rbd; x.lineWidth = U * .02;
+    [-1, 1].forEach(sd => { x.beginPath(); x.ellipse(X + S / 2 + sd * S * .1, Y + S * .02, S * .11, S * .07, sd * .5, 0, Math.PI * 2); x.fill(); x.stroke(); });
+    x.beginPath(); x.arc(X + S / 2, Y + S * .03, S * .05, 0, Math.PI * 2); x.fillStyle = rbd; x.fill();
+    // Zahl
+    x.font = `800 ${Math.round(U * .56)}px "Playfair Display", Georgia, serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = U * .1; x.shadowOffsetY = U * .03; x.fillStyle = '#fffaf0'; x.fillText(String(day), X + S / 2, Y + S * .34); x.shadowBlur = 0; x.shadowOffsetY = 0;
+    // Anhänger mit Fragment (oder Symbol des Türchens)
+    const TX = X + S * .1, TY = Y + S * .58, TW = S * .8, TH = S * .34;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = U * .08; f24RoundRect(x, TX, TY, TW, TH, S * .05); x.fillStyle = '#fff6e6'; x.fill(); x.restore();
+    const fr = frags[day];
+    if (fr) {
+      let fs = U * .16, lines;
+      for (;;) { x.font = `italic 600 ${fs.toFixed(1)}px Georgia, "Times New Roman", serif`; lines = f24Wrap(x, fr, TW * .9); if (lines.length * fs * 1.12 <= TH * .9 || fs < U * .07) break; fs *= .9; }
+      x.fillStyle = '#8a1530'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const lh = fs * 1.12, y0 = TY + TH / 2 - (lines.length - 1) * lh / 2;
+      lines.slice(0, 5).forEach((l, i) => x.fillText(l, TX + TW / 2, y0 + i * lh));
+    } else {
+      x.font = `${Math.round(U * .26)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText((appData.puzzles[day]?.emoji || '🎁').slice(0, 4), TX + TW / 2, TY + TH / 2 + U * .01);
+    }
+  });
+  return cv;
+}
+function f24PieceCanvas(i, motif, u, t, dpr) {
+  const r = Math.floor(i / F24_COLS), c = i % F24_COLS, size = u + 2 * t;
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr); cv.style.width = size + 'px'; cv.style.height = size + 'px';
+  const x = cv.getContext('2d'); x.scale(dpr, dpr);
+  const path = new Path2D(bdPiecePath(t, t, u, f24Edges(r, c)));
+  x.save(); x.clip(path);
+  x.drawImage(motif, c * u * dpr, r * u * dpr, size * dpr, size * dpr, 0, 0, size, size);
+  const sh = x.createLinearGradient(0, 0, size, size); sh.addColorStop(0, 'rgba(255,255,255,.16)'); sh.addColorStop(.5, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.18)'); x.fillStyle = sh; x.fillRect(0, 0, size, size);
+  x.restore();
+  x.lineWidth = Math.max(1, u * .04); x.strokeStyle = 'rgba(255,236,190,.6)'; x.stroke(path);
+  return cv;
+}
+
+function ensureF24Styles() {
+  if (document.getElementById('f24Styles')) return;
+  const st = document.createElement('style');
+  st.id = 'f24Styles';
+  st.textContent = `
+/* Zerstörung des Kalenders */
+.f24-flick .door-front{animation:f24Flick .9s steps(1,end) infinite}
+@keyframes f24Flick{0%{filter:none}18%{filter:brightness(1.8) saturate(.4)}22%{filter:none}55%{filter:brightness(.55)}60%{filter:none}80%{filter:brightness(1.5) hue-rotate(-20deg)}84%{filter:none}}
+.f24-wreck{position:fixed;inset:0;z-index:9000;pointer-events:all;overflow:hidden}
+.f24-wreck svg,.f24-wreck canvas{position:absolute;inset:0;width:100%;height:100%}
+.f24-crack{fill:none;stroke-linecap:round;stroke-linejoin:round;animation:f24Draw .9s ease-out forwards}
+@keyframes f24Draw{to{stroke-dashoffset:0}}
+.f24-veil{position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 40%,#0b2a3c 0%,#071a26 45%,#030a12 100%);opacity:0;transition:opacity 1.6s ease}
+.f24-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,rgba(255,236,180,.85),rgba(255,200,110,0) 70%);opacity:0}
+.f24-flash.go{animation:f24Flash .9s ease-out}
+@keyframes f24Flash{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+.f24-fly-off{transition:transform 1.5s cubic-bezier(.3,.1,.4,1),opacity 1.3s ease,filter 1.3s ease!important;opacity:0!important;filter:blur(3px)!important}
+.f24-resume{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;padding:.8rem 1.5rem;border-radius:999px;border:none;font-weight:800;color:#2a1a0a;background:linear-gradient(180deg,#ffe9a8,#f2c45a);box-shadow:0 8px 26px rgba(242,196,90,.45);cursor:pointer;animation:f24Pulse 2.4s ease-in-out infinite}
+@keyframes f24Pulse{0%,100%{box-shadow:0 8px 26px rgba(242,196,90,.35)}50%{box-shadow:0 8px 34px rgba(242,196,90,.75)}}
+/* Finale-Ebene */
+#f24Layer{position:fixed;inset:0;z-index:8500;overflow:hidden;background:#030a12;color:#f4ecdc;font-family:Nunito,system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#f24Layer *{box-sizing:border-box}
+#f24Layer button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+#f24Layer :focus{outline:none}
+.f24-rot{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;container-type:size;background:radial-gradient(130% 100% at 50% 0%,#0f2f48 0%,#0a2232 38%,#06201a 72%,#030d0b 100%)}
+.f24-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.f24-bg .s{position:absolute;top:-12px;border-radius:50%;background:rgba(255,255,255,.85);animation:f24Fall linear infinite;will-change:transform}
+.f24-bg .m{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffd77a;box-shadow:0 0 10px 3px rgba(255,200,110,.55);animation:f24Float 8s ease-in-out infinite}
+@keyframes f24Fall{from{transform:translate3d(0,-20px,0)}to{transform:translate3d(var(--dx,20px),110cqh,0)}}
+@keyframes f24Float{0%,100%{transform:translateY(0);opacity:.25}50%{transform:translateY(-24px);opacity:.95}}
+.f24-bar{position:absolute;left:0;right:0;top:0;height:var(--barh);display:flex;align-items:center;gap:.4rem;padding:0 max(.6rem,env(safe-area-inset-left));z-index:20;background:linear-gradient(180deg,rgba(2,8,16,.75),rgba(2,8,16,0))}
+.f24-bar .t{flex:1;min-width:0;text-align:center;line-height:1.15}
+.f24-bar .t b{display:block;font-family:'Playfair Display',Georgia,serif;font-weight:600;color:#ffe2a0;font-size:clamp(.85rem,2.2cqw,1.15rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f24-bar .t span{font-size:.72rem;color:#b8cadc}
+.f24-nb{display:inline-flex;align-items:center;justify-content:center;gap:.3rem;min-width:2.6rem;height:2.6rem;padding:0 .7rem;border-radius:999px;font-size:.85rem;font-weight:700;color:#e8f0f8!important;background:rgba(255,255,255,.07)!important;transition:background .2s,box-shadow .2s,transform .15s}
+.f24-nb:hover{background:rgba(255,255,255,.14)!important}
+.f24-nb:focus-visible,.f24-pc:focus-visible,.f24-key:focus-visible,.f24-gold:focus-visible{box-shadow:0 0 0 3px rgba(255,220,150,.45),0 0 18px rgba(255,210,120,.5)}
+.f24-nb.off{opacity:.45}
+.f24-pill{display:none}
+.f24-pill.on{display:inline-flex;animation:f24In .6s ease}
+.f24-lockmini{color:#9fb0c4!important}
+.f24-lockmini.ready{color:#2a1a0a!important;background:linear-gradient(180deg,#ffe9a8,#f2c45a)!important;animation:f24Pulse 2.4s ease-in-out infinite}
+@keyframes f24In{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+.f24-board{position:absolute;z-index:5}
+.f24-board canvas.bg{position:absolute;pointer-events:none}
+.f24-tray{position:absolute;overflow-y:auto;overflow-x:hidden;z-index:6;scrollbar-width:thin;scrollbar-color:rgba(255,220,150,.3) transparent;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015))}
+.f24-trayin{position:relative}
+.f24-pc{position:absolute;touch-action:none;transition:filter .2s,transform .15s;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));border-radius:6px}
+.f24-pc canvas{display:block;pointer-events:none}
+.f24-tray .f24-pc:hover{transform:scale(1.06);filter:drop-shadow(0 6px 10px rgba(0,0,0,.5)) drop-shadow(0 0 8px rgba(255,214,130,.45))}
+.f24-pc.drag{z-index:40;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,214,130,.55));transform:scale(1.08)}
+.f24-pc.back{transition:left .38s cubic-bezier(.3,.8,.3,1),top .38s cubic-bezier(.3,.8,.3,1),transform .3s}
+.f24-pc.snapping{transition:left .16s ease-out,top .16s ease-out}
+.f24-pc.placed{filter:none;pointer-events:none}
+.f24-pc.glow{animation:f24Snap 1.1s ease}
+@keyframes f24Snap{0%{filter:drop-shadow(0 0 0 rgba(255,214,130,0)) brightness(1)}30%{filter:drop-shadow(0 0 12px rgba(255,214,130,1)) brightness(1.35)}100%{filter:drop-shadow(0 0 0 rgba(255,214,130,0)) brightness(1)}}
+.f24-pc.wrong{animation:f24Wrong .4s ease}
+@keyframes f24Wrong{0%,100%{filter:drop-shadow(0 4px 6px rgba(0,0,0,.45))}40%{filter:drop-shadow(0 0 10px rgba(255,90,90,.9))}}
+.f24-drag{position:absolute;inset:0;z-index:40;pointer-events:none}
+.f24-drag .f24-pc{pointer-events:auto}
+.f24-cursor{position:absolute;z-index:30;pointer-events:none;border-radius:8px;box-shadow:0 0 0 2px rgba(255,220,150,.8),0 0 18px rgba(255,210,120,.6)}
+.f24-secglow{position:absolute;z-index:9;pointer-events:none;border-radius:12px;background:radial-gradient(circle,rgba(255,224,150,.55),rgba(255,200,110,0) 70%);animation:f24Sec 2.4s ease forwards}
+@keyframes f24Sec{0%{opacity:0;transform:scale(.8)}25%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1.15)}}
+.f24-board.allglow::after{content:'';position:absolute;inset:-4%;border-radius:20px;background:radial-gradient(circle,rgba(255,224,150,.45),rgba(255,200,110,0) 65%);animation:f24All 3s ease-in-out infinite;pointer-events:none}
+@keyframes f24All{0%,100%{opacity:.35}50%{opacity:1}}
+.f24-board.allglow .f24-pc{animation:f24Snap 2.4s ease}
+.f24-fly{position:absolute;z-index:45;pointer-events:none;max-width:16rem;padding:.5rem .8rem;border-radius:12px;font-family:Georgia,serif;font-style:italic;font-size:.9rem;color:#3a1a10;background:linear-gradient(180deg,#fff6e0,#ffe2a0);box-shadow:0 0 24px rgba(255,214,130,.8);transition:left 1.3s cubic-bezier(.4,0,.2,1),top 1.3s cubic-bezier(.4,0,.2,1),transform 1.3s ease,opacity .4s ease 1.1s;white-space:normal}
+/* Fragment-Übersicht im Finale */
+.f24-panel{position:absolute;z-index:15;display:flex;flex-direction:column;padding:.9rem .8rem;border-radius:18px;background:rgba(6,18,28,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1px rgba(255,220,150,.16);transition:opacity .5s,transform .4s}
+.f24-panel.empty{opacity:0;pointer-events:none}
+.f24-panel h3{margin:0 0 .4rem;font-family:'Playfair Display',Georgia,serif;font-weight:600;color:#ffe2a0;font-size:1.05rem}
+.f24-pbar{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:.2rem 0 .3rem}
+.f24-pbar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#f2c45a,#ffe9a8);box-shadow:0 0 12px rgba(255,214,130,.7);transition:width .8s ease}
+.f24-pcount{font-size:.74rem;color:#c8d6e4;margin-bottom:.5rem}
+.f24-flist{flex:1;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:rgba(255,220,150,.3) transparent;padding-right:.2rem}
+.f24-frag{margin:0 0 .45rem;padding:.45rem .6rem;border-radius:10px;background:rgba(255,236,190,.07);animation:f24In .6s ease}
+.f24-frag small{display:block;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#f2c45a}
+.f24-frag p{margin:.1rem 0 0;font-family:Georgia,serif;font-style:italic;font-size:.85rem;color:#fff3d8}
+.f24-panel.drawer{transform:translateX(-110%);opacity:0;pointer-events:none}
+.f24-panel.drawer.open{transform:none;opacity:1;pointer-events:auto}
+/* Overlays */
+.f24-ov{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(2,6,14,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:f24Fade .8s ease}
+.f24-ovin{max-width:36rem;max-height:100%;overflow-y:auto;text-align:center;padding:1.3rem 1.5rem;background:rgba(6,14,28,.78);border:1px solid rgba(255,214,140,.18);border-radius:1.2rem;box-shadow:0 20px 60px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+.f24-ovin p.l{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.02rem,3.4cqmin,1.3rem);line-height:1.7;margin:0 0 1rem;opacity:0;animation:f24Up 1s ease forwards}
+.f24-ovin p.l.hi{color:#ffe2a0;text-shadow:0 0 16px rgba(255,200,110,.45)}
+@keyframes f24Up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes f24Fade{from{opacity:0}to{opacity:1}}
+.f24-gold{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.6rem;padding:.8rem 1.6rem;border-radius:999px;font-weight:800;font-size:1rem;color:#2a1a0a!important;background:linear-gradient(180deg,#ffe9a8,#f2c45a)!important;box-shadow:0 8px 26px rgba(242,196,90,.4);opacity:0;animation:f24Up .8s ease forwards}
+.f24-soft{display:inline-flex;margin-top:.6rem;padding:.7rem 1.3rem;border-radius:999px;font-weight:700;color:#f4ecdc!important;background:rgba(255,255,255,.1)!important}
+/* Zahlenschloss */
+.f24-lockwrap{display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.f24-lock{width:clamp(5.5rem,18cqmin,8.5rem);height:auto;overflow:visible}
+.f24-lock .shackle{transition:transform 1s cubic-bezier(.3,1.4,.5,1);transform-box:fill-box;transform-origin:20% 100%}
+.f24-lock.open .shackle{transform:translateY(-16%) rotate(-28deg)}
+.f24-lock .dial{transform-box:fill-box;transform-origin:center;transition:transform 1.8s cubic-bezier(.3,.1,.2,1)}
+.f24-lock.spin .dial{transform:rotate(720deg)}
+.f24-lock.dim{opacity:.55;filter:grayscale(.5)}
+.f24-digits{display:flex;gap:.55rem}
+.f24-digit{width:clamp(2.6rem,9cqmin,3.6rem);height:clamp(3.2rem,11cqmin,4.4rem);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.6rem,6cqmin,2.4rem);font-weight:700;color:#fff3d8;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(255,220,150,.25);transition:box-shadow .3s,background .3s,color .3s}
+.f24-digit.cur{box-shadow:inset 0 0 0 2px rgba(255,220,150,.7),0 0 16px rgba(255,210,120,.35)}
+.f24-digits.bad .f24-digit{background:rgba(220,60,70,.35);box-shadow:inset 0 0 0 2px rgba(255,110,110,.9)}
+.f24-digits.bad{animation:f24Shake .45s ease}
+@keyframes f24Shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.f24-digit.gold{color:#2a1a0a;background:linear-gradient(180deg,#ffe9a8,#f2c45a);box-shadow:0 0 22px rgba(255,214,130,.9)}
+.f24-keys{display:grid;grid-template-columns:repeat(3,clamp(3rem,10cqmin,4rem));gap:.45rem}
+.f24-key{height:clamp(2.6rem,8.5cqmin,3.3rem);border-radius:14px;font-size:1.25rem;font-weight:800;color:#f4ecdc!important;background:rgba(255,255,255,.08)!important;transition:background .15s,transform .1s}
+.f24-key:hover{background:rgba(255,255,255,.16)!important}
+.f24-key:active{transform:scale(.94)}
+.f24-key.ok{background:linear-gradient(180deg,#ffe9a8,#f2c45a)!important;color:#2a1a0a!important}
+.f24-msg{min-height:1.3em;font-size:.9rem;color:#ffb4b4}
+.f24-lockrow{display:flex;align-items:center;justify-content:center;gap:clamp(1rem,4cqw,2.4rem);flex-wrap:wrap}
+/* Schatztruhe */
+.f24-chest{position:relative;width:clamp(10rem,34cqmin,16rem);margin:0 auto}
+.f24-chest svg{width:100%;height:auto;overflow:visible;position:relative;z-index:2}
+.f24-chest .lid{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.4s cubic-bezier(.3,1.3,.5,1)}
+.f24-chest.open .lid{transform:translateY(-6%) rotateX(0) skewX(-4deg) rotate(-14deg)}
+.f24-rays{position:absolute;left:50%;top:44%;width:240%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,224,150,.35) 0deg 8deg,rgba(255,224,150,0) 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);opacity:0;transition:opacity 1.4s ease;animation:f24Spin 24s linear infinite;z-index:1;pointer-events:none}
+.f24-chest.open .f24-rays{opacity:1}
+@keyframes f24Spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.f24-chestglow{position:absolute;left:50%;top:46%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,236,180,.95),rgba(255,200,110,0) 70%);opacity:0;transition:opacity 1.2s ease .4s;z-index:3;pointer-events:none}
+.f24-chest.open .f24-chestglow{opacity:1}
+.f24-treasure p{margin:.4rem 0}
+.f24-treasure .big{font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.25rem,4.6cqmin,1.8rem);color:#ffe2a0;text-shadow:0 0 18px rgba(255,200,110,.5)}
+.rh-short-f24 .f24-ovin p.l{font-size:clamp(.92rem,3.6cqh,1.1rem);margin-bottom:.6rem}
+.rh-short-f24 .f24-ovin{padding:.7rem 1rem}
+.rh-short-f24 .f24-key{height:2.35rem;font-size:1.1rem}
+.rh-short-f24 .f24-keys{gap:.3rem}
+.rh-short-f24 .f24-digit{height:2.8rem;width:2.4rem;font-size:1.5rem}
+.rh-short-f24 .f24-lock{width:3.8rem}
+.rh-short-f24 .f24-chest{width:8.5rem}
+@media (prefers-reduced-motion: reduce){#f24Layer *,.f24-wreck *{animation-duration:.01s!important;transition-duration:.01s!important}.f24-bg .s{display:none}}
+`;
+  document.head.appendChild(st);
+}
+
+// ---------- 1) Der Kalender zerfällt (nur optisch) ----------
+function f24DestroyCalendar(done) {
+  ensureF24Styles();
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cal = document.getElementById('calendarSection');
+  const doors = [...document.querySelectorAll('#calendarGrid .door-container')];
+  const blocks = cal ? [...cal.children].filter(el => el.id !== 'calendarGrid' && el.offsetParent !== null) : [];
+  const wreck = document.createElement('div'); wreck.className = 'f24-wreck'; wreck.setAttribute('aria-hidden', 'true');
+  const W = window.innerWidth, H = window.innerHeight;
+  // goldene Risse
+  let paths = '';
+  for (let i = 0; i < 18; i++) {
+    let x = W * (.15 + ((i * 37) % 70) / 100), y = H * (.12 + ((i * 53) % 76) / 100), a = (i * 2.4) % (Math.PI * 2);
+    let d = `M${x.toFixed(0)} ${y.toFixed(0)}`, len = 0;
+    for (let s = 0; s < 9; s++) { a += ((i * 7 + s * 13) % 9 - 4) * .14; const st = 30 + ((i + s) * 17) % 60; x += Math.cos(a) * st; y += Math.sin(a) * st; d += ` L${x.toFixed(0)} ${y.toFixed(0)}`; len += st; }
+    const delay = (.1 + i * .1).toFixed(2);
+    paths += `<path class="f24-crack" d="${d}" stroke="rgba(255,214,130,.45)" stroke-width="7" filter="url(#f24cg)" style="stroke-dasharray:${len};stroke-dashoffset:${len};animation-delay:${delay}s"/><path class="f24-crack" d="${d}" stroke="#fff3c8" stroke-width="2" style="stroke-dasharray:${len};stroke-dashoffset:${len};animation-delay:${delay}s"/>`;
+  }
+  wreck.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="opacity:0;transition:opacity .3s"><defs><filter id="f24cg" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>${paths}</svg><canvas></canvas><div class="f24-flash"></div><div class="f24-veil"></div>`;
+  document.body.appendChild(wreck);
+  const svg = wreck.querySelector('svg'), cv = wreck.querySelector('canvas'), flash = wreck.querySelector('.f24-flash'), veil = wreck.querySelector('.f24-veil');
+  if (reduce) { veil.style.transition = 'none'; veil.style.opacity = '1'; setTimeout(() => finish(), 300); return; }
+  if (cal) cal.classList.add('f24-flick');
+  doors.forEach((d, i) => { const fr = d.querySelector('.door-front'); if (fr) fr.style.animationDelay = `-${(i * .37) % .9}s`; });
+  playNoise(1.2, .05, 200, 900, 0, 1);
+  setTimeout(() => { svg.style.opacity = '1'; [0, 300, 650, 1000, 1350].forEach(t => setTimeout(() => playNoise(.35, .09, 2200, 900, 0, 2), t)); }, 900);
+  setTimeout(() => {
+    // Zerbrechen: Türchen und Bereiche fliegen auseinander, Partikel
+    flash.classList.add('go'); playSound('deepBoom'); playNoise(1.4, .14, 4000, 600, 0, .8);
+    const parts = [];
+    const spawn = (el, n) => { const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return; for (let k = 0; k < n; k++) { const gold = k % 3 !== 0; parts.push({x:r.left + Math.random() * r.width, y:r.top + Math.random() * r.height, vx:(Math.random() - .5) * 9, vy:(Math.random() - .8) * 8, r:1.5 + Math.random() * 3.5, c:gold ? `hsla(${40 + Math.random() * 12},95%,${62 + Math.random() * 20}%,` : `hsla(220,30%,${8 + Math.random() * 12}%,`, life:1}); } };
+    doors.forEach(d => spawn(d, 26)); blocks.forEach(b => spawn(b, 40));
+    [...doors, ...blocks].forEach((el, i) => { const dx = (Math.random() - .5) * W * .9, dy = (Math.random() - .3) * H * .8, rot = (Math.random() - .5) * 120; el.style.transition = 'none'; el.classList.add('f24-fly-off'); el.style.transform = `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.6)`; });
+    svg.style.transition = 'opacity 1s'; svg.style.opacity = '0';
+    const ctx = cv.getContext('2d'); const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+    const t0 = performance.now();
+    const tick = now => {
+      const el = (now - t0) / 1000; ctx.clearRect(0, 0, W, H);
+      parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .99; p.life = Math.max(0, 1 - el / 2.4); ctx.fillStyle = p.c + p.life + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); });
+      if (el < 2.5) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    setTimeout(() => { veil.style.opacity = '1'; }, 500);
+  }, 2900);
+  setTimeout(() => finish(), 5200);
+  function finish() {
+    done();
+    // Kalender optisch zurücksetzen (er liegt jetzt unter der Finale-Ebene)
+    if (cal) cal.classList.remove('f24-flick');
+    [...doors, ...blocks].forEach(el => { el.classList.remove('f24-fly-off'); el.style.transform = ''; el.style.transition = ''; const fr = el.querySelector && el.querySelector('.door-front'); if (fr) fr.style.animationDelay = ''; });
+    wreck.style.transition = 'opacity .8s'; wreck.style.opacity = '0'; setTimeout(() => wreck.remove(), 900);
+  }
+}
+
+// ---------- Einstieg / Fortsetzen ----------
+function f24Takeover() {
+  if (!f24PlayerView()) return false;
+  openFinale();
+  return true;
+}
+function f24AutoResume() {
+  if (f24Destroying) return;
+  if (!f24PlayerView() || finaleState || f24Paused) { f24UpdateResumeBtn(); return; }
+  const cal = document.getElementById('calendarSection');
+  if (!cal || cal.classList.contains('hidden')) return;
+  const i = F24_PHASES.indexOf(day24Progress.phase);
+  if (i >= 1 && i <= 5) openFinale();
+}
+function f24UpdateResumeBtn() {
+  let b = document.getElementById('f24ResumeBtn');
+  const show = f24Paused && !finaleState && f24PlayerView() && F24_PHASES.indexOf(day24Progress.phase) >= 1 && !day24Progress.finished;
+  if (!show) { if (b) b.remove(); return; }
+  if (b) return;
+  ensureF24Styles();
+  b = document.createElement('button'); b.id = 'f24ResumeBtn'; b.className = 'f24-resume'; b.type = 'button'; b.textContent = '✨ Zurück zum Finale';
+  b.addEventListener('click', () => { f24Paused = false; b.remove(); openFinale(); });
+  document.body.appendChild(b);
+}
+let f24Destroying = false;
+function openFinale() {
+  if (finaleState || f24Destroying) return;
+  ensureF24Styles();
+  closeMessageModal(true);
+  if (day24Progress.phase === 'start') {
+    day24Progress.destroyed = true; day24Progress.phase = 'intro'; day24Progress.runId = 'r' + Date.now().toString(36);
+    if (!fragmentsDestroyed) { fragmentsDestroyed = true; }
+    saveDay24Progress();
+    f24Destroying = true;
+    f24DestroyCalendar(() => { f24Destroying = false; buildFinale(true); renderCollectedFragments(); fdApplyProgressPanel(); renderFinalCodePanel(); });
+    return;
+  }
+  buildFinale(false);
+}
+
+function stopFinale() {
+  const S = finaleState; if (!S) return;
+  S.alive = false;
+  S.timers.forEach(t => clearTimeout(t)); S.intervals.forEach(t => clearInterval(t));
+  window.removeEventListener('resize', S.onResize); window.removeEventListener('keydown', S.onKey, true);
+  if (S.cleanupDrag) S.cleanupDrag();
+  S.layer.remove();
+  finaleState = null;
+  document.body.classList.remove('modal-open');
+}
+function buildFinale(fresh) {
+  if (finaleState || document.getElementById("f24Layer")) return;
+  ensureF24Styles();
+  const layer = document.createElement('div');
+  layer.id = 'f24Layer'; layer.setAttribute('role', 'dialog'); layer.setAttribute('aria-modal', 'true'); layer.setAttribute('aria-label', 'Die Rettung der verlorenen Fragmente');
+  const snow = Array.from({length:22}, (_, i) => `<i class="s" style="left:${(i * 29 + 5) % 100}%;width:${3 + i % 4}px;height:${3 + i % 4}px;opacity:${.35 + (i % 3) * .18};--dx:${(i % 2 ? 1 : -1) * (14 + i * 2)}px;animation-duration:${12 + (i % 5) * 3}s;animation-delay:-${(i * 1.7).toFixed(1)}s"></i>`).join('');
+  const motes = Array.from({length:14}, (_, i) => `<i class="m" style="left:${(i * 41 + 9) % 100}%;top:${(i * 23 + 14) % 92}%;animation-delay:-${(i * .9).toFixed(1)}s"></i>`).join('');
+  layer.innerHTML = `<div class="f24-rot" id="f24Rot">
+    <div class="f24-bg" aria-hidden="true">${snow}${motes}</div>
+    <div class="f24-bar">
+      <button type="button" class="f24-nb" id="f24Pause" aria-label="Pause – kurz zum Kalender">⏸</button>
+      <div class="t"><b>Die Rettung der verlorenen Fragmente</b><span id="f24Count"></span></div>
+      <button type="button" class="f24-nb f24-pill" id="f24Pill" aria-label="Zurückgewonnene Fragmente anzeigen">📜 <span id="f24PillN"></span></button>
+      <button type="button" class="f24-nb f24-lockmini" id="f24LockMini" aria-label="Zahlenschloss">🔒</button>
+      <button type="button" class="f24-nb" id="f24Music" aria-label="Musik ein/aus">🎵</button>
+      <button type="button" class="f24-nb" id="f24Sfx" aria-label="Geräusche ein/aus">🔊</button>
+    </div>
+    <div class="f24-board" id="f24Board" aria-label="Puzzlefläche"><canvas class="bg"></canvas></div>
+    <div class="f24-tray" id="f24Tray" aria-label="Lose Puzzleteile"><div class="f24-trayin" id="f24TrayIn"></div></div>
+    <div class="f24-panel empty" id="f24Panel" aria-live="polite"><h3>Deine Fragmente</h3><div class="f24-pbar"><i id="f24PBar"></i></div><div class="f24-pcount" id="f24PCount"></div><div class="f24-flist" id="f24FList"></div></div>
+    <div class="f24-drag" id="f24Drag"></div>
+  </div>`;
+  document.body.appendChild(layer);
+  document.body.classList.add('modal-open');
+  const root = layer.querySelector('#f24Rot');
+  const $ = s => root.querySelector(s);
+  const board = $('#f24Board'), tray = $('#f24Tray'), trayIn = $('#f24TrayIn'), panel = $('#f24Panel'), dragL = $('#f24Drag');
+  const S = finaleState = {layer, root, alive:true, timers:[], intervals:[], pieces:{}, u:0, t:0, dpr:Math.min(2, window.devicePixelRatio || 1), turned:false, musicMuted:false, sfxMuted:false, busy:false, kb:null, trayHidden:false, panelMode:'drawer'};
+  const later = (fn, ms) => { const t = setTimeout(() => { if (S.alive) fn(); }, ms); S.timers.push(t); return t; };
+  const P = () => day24Progress;
+  const placedSet = () => new Set(P().placed);
+  const sv = () => S.sfxMuted ? 0 : Number(sfxVol.value);
+  const save = () => saveDay24Progress();
+
+  // ---------- Drehen (Hochformat → Querformat) ----------
+  function fitRot() {
+    const W = layer.clientWidth, H = layer.clientHeight, turn = H > W * 1.05;
+    S.turned = turn;
+    const w = turn ? H : W, h = turn ? W : H;
+    root.style.width = w + 'px'; root.style.height = h + 'px';
+    root.style.transform = turn ? `translateX(${W}px) rotate(90deg)` : '';
+    root.classList.toggle('rh-short-f24', h < 520);
+    root.style.setProperty('--barh', (h < 520 ? 46 : 58) + 'px');
+    S.W = w; S.H = h; S.barH = h < 520 ? 46 : 58;
+  }
+  function toLocal(cx, cy) { const r = root.getBoundingClientRect(); return S.turned ? {x:cy - r.top, y:r.right - cx} : {x:cx - r.left, y:cy - r.top}; }
+
+  // ---------- Layout ----------
+  function layout(force) {
+    fitRot();
+    const W = S.W, H = S.H, top = S.barH, avH = H - top - 8;
+    const phaseI = F24_PHASES.indexOf(P().phase);
+    S.trayHidden = phaseI >= 3;
+    S.panelMode = W >= 1150 ? 'inline' : 'drawer';
+    const panelW = S.panelMode === 'inline' ? Math.min(270, W * .2) : 0;
+    const trayW = S.trayHidden ? 0 : Math.round(Math.max(150, Math.min(W * .27, 380)));
+    const areaW = W - panelW - trayW - 16;
+    const u = Math.max(14, Math.floor(Math.min((areaW - 16) / (F24_COLS + .7), (avH - 12) / (F24_ROWS + .7))));
+    const t = Math.round(u * .24);
+    const bx = panelW + 8 + Math.round((areaW - u * F24_COLS) / 2), by = top + Math.round((avH - u * F24_ROWS) / 2);
+    board.style.left = bx + 'px'; board.style.top = by + 'px'; board.style.width = u * F24_COLS + 'px'; board.style.height = u * F24_ROWS + 'px';
+    tray.style.display = S.trayHidden ? 'none' : '';
+    tray.style.left = (W - trayW - 8) + 'px'; tray.style.top = top + 'px'; tray.style.width = trayW + 'px'; tray.style.height = (avH) + 'px';
+    if (S.panelMode === 'inline') { panel.classList.remove('drawer', 'open'); Object.assign(panel.style, {left:'8px', top:top + 'px', width:(panelW - 8) + 'px', height:avH + 'px', zIndex:15}); }
+    else { panel.classList.add('drawer'); Object.assign(panel.style, {left:'8px', top:top + 'px', width:Math.min(300, W * .5) + 'px', height:Math.min(avH, H * .8) + 'px', zIndex:60}); }
+    const changed = u !== S.u || t !== S.t;
+    S.u = u; S.t = t;
+    if (changed || force) renderPieces(); else flowTray(false);
+    renderPanel();
+    if (S.kb) drawCursor();
+  }
+  function renderPieces() {
+    const u = S.u, t = S.t, dpr = S.dpr;
+    S.motif = f24DrawMotif(u * dpr, t * dpr);
+    const bg = board.querySelector('canvas.bg');
+    bg.width = Math.round((u * F24_COLS + 2 * t) * dpr); bg.height = Math.round((u * F24_ROWS + 2 * t) * dpr);
+    Object.assign(bg.style, {left:-t + 'px', top:-t + 'px', width:(u * F24_COLS + 2 * t) + 'px', height:(u * F24_ROWS + 2 * t) + 'px'});
+    const x = bg.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, bg.width, bg.height);
+    x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(t, t, u * F24_COLS, u * F24_ROWS);
+    x.strokeStyle = 'rgba(255,220,150,.14)'; x.lineWidth = 1;
+    for (let i = 0; i < F24_N; i++) { const r = Math.floor(i / F24_COLS), c = i % F24_COLS; x.stroke(new Path2D(bdPiecePath(t + c * u, t + r * u, u, f24Edges(r, c)))); }
+    // Teile
+    Object.values(S.pieces).forEach(el => el.remove()); S.pieces = {};
+    const ps = placedSet();
+    for (let i = 0; i < F24_N; i++) {
+      const el = document.createElement('div'); el.className = 'f24-pc'; el.dataset.i = i;
+      el.appendChild(f24PieceCanvas(i, S.motif, u, t, dpr));
+      S.pieces[i] = el;
+      if (ps.has(i)) { setPlaced(el, i); board.appendChild(el); }
+      else { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Puzzleteil – ziehen oder mit Enter aufnehmen'); bindPiece(el); trayIn.appendChild(el); }
+    }
+    flowTray(false);
+  }
+  function setPlaced(el, i) { const r = Math.floor(i / F24_COLS), c = i % F24_COLS; el.classList.add('placed'); el.classList.remove('drag', 'back', 'snapping'); el.style.left = (c * S.u - S.t) + 'px'; el.style.top = (r * S.u - S.t) + 'px'; el.removeAttribute('tabindex'); el.removeAttribute('role'); el.setAttribute('aria-hidden', 'true'); }
+  function slotOf(i) {
+    const cell = S.u + 2 * S.t + 8, cols = Math.max(1, Math.floor((tray.clientWidth - 8) / cell));
+    const order = F24_TRAY_ORDER.filter(k => !placedSet().has(k));
+    const n = order.indexOf(i), ox = Math.round((tray.clientWidth - cols * cell) / 2) + 4;
+    return {x:ox + (n % cols) * cell, y:6 + Math.floor(n / cols) * cell, rows:Math.ceil(order.length / cols), cell};
+  }
+  function flowTray(anim) {
+    const ps = placedSet(); let rows = 0, cell = 0;
+    F24_TRAY_ORDER.forEach(i => { if (ps.has(i)) return; const el = S.pieces[i]; if (!el || el.parentNode !== trayIn) return; const s = slotOf(i); rows = s.rows; cell = s.cell; el.classList.toggle('back', !!anim); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; });
+    trayIn.style.height = (rows * cell + 12) + 'px';
+    if (anim) later(() => Object.values(S.pieces).forEach(el => { if (el.parentNode === trayIn) el.classList.remove('back'); }), 420);
+  }
+  const trayPos = i => { const s = slotOf(i); return {x:tray.offsetLeft + s.x, y:tray.offsetTop + s.y - tray.scrollTop}; };
+  const targetPos = i => { const r = Math.floor(i / F24_COLS), c = i % F24_COLS; return {x:board.offsetLeft + c * S.u - S.t, y:board.offsetTop + r * S.u - S.t}; };
+
+  // ---------- Ziehen (Maus + Touch); mit dem Finger senkrecht wischen = Ablage scrollen ----------
+  function bindPiece(el) {
+    el.addEventListener('pointerdown', e => {
+      const i = Number(el.dataset.i);
+      if (S.busy || el.classList.contains('placed') || P().phase !== 'puzzle') return;
+      e.preventDefault();
+      if (S.kb) cancelKb();
+      const p0 = toLocal(e.clientX, e.clientY), mouse = e.pointerType === 'mouse', sc0 = tray.scrollTop;
+      let mode = null, gx = 0, gy = 0;
+      const move = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        const p = toLocal(ev.clientX, ev.clientY), dx = p.x - p0.x, dy = p.y - p0.y;
+        if (!mode) {
+          if (Math.hypot(dx, dy) < 6) return;
+          mode = (!mouse && Math.abs(dy) > Math.abs(dx) * 1.15) ? 'scroll' : 'drag';
+          if (mode === 'drag') { const pos = trayPos(i); dragL.appendChild(el); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; gx = p0.x - pos.x; gy = p0.y - pos.y; el.classList.add('drag'); playSound('click'); }
+        }
+        if (mode === 'scroll') { tray.scrollTop = sc0 - dy; return; }
+        ev.preventDefault();
+        el.style.left = (p.x - gx) + 'px'; el.style.top = (p.y - gy) + 'px';
+      };
+      const up = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        S.cleanupDrag();
+        if (mode === 'drag') drop(i, el, ev.type === 'pointercancel');
+      };
+      S.cleanupDrag = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); S.cleanupDrag = null; };
+      window.addEventListener('pointermove', move, {capture:true, passive:false}); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+    });
+    el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !S.kb) { e.preventDefault(); startKb(Number(el.dataset.i)); } });
+  }
+  // Ablage mit dem Finger scrollen (auch zwischen den Teilen)
+  tray.addEventListener('pointerdown', e => {
+    if (e.target !== tray && e.target !== trayIn) return;
+    if (e.pointerType === 'mouse') return;
+    const p0 = toLocal(e.clientX, e.clientY), sc0 = tray.scrollTop;
+    const move = ev => { if (ev.pointerId !== e.pointerId) return; tray.scrollTop = sc0 - (toLocal(ev.clientX, ev.clientY).y - p0.y); };
+    const up = ev => { if (ev.pointerId !== e.pointerId) return; window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
+    window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+  });
+  function drop(i, el, cancelled) {
+    el.classList.remove('drag');
+    const cur = {x:parseFloat(el.style.left), y:parseFloat(el.style.top)}, tg = targetPos(i);
+    if (!cancelled && Math.hypot(cur.x - tg.x, cur.y - tg.y) < S.u * .42) return place(i, el, tg);
+    const overBoard = cur.x + S.u / 2 > board.offsetLeft - S.u && cur.x < board.offsetLeft + board.offsetWidth && cur.y + S.u / 2 > board.offsetTop - S.u && cur.y < board.offsetTop + board.offsetHeight;
+    if (overBoard && !cancelled) { playSound('starWrong'); el.classList.add('wrong'); later(() => el.classList.remove('wrong'), 420); }
+    returnPiece(i, el);
+  }
+  function returnPiece(i, el) {
+    const pos = trayPos(i);
+    el.classList.add('back'); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
+    later(() => { if (el.classList.contains('placed')) return; trayIn.appendChild(el); el.classList.remove('back'); const s = slotOf(i); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; }, 400);
+  }
+  function place(i, el, tg) {
+    el.classList.add('snapping'); el.style.left = tg.x + 'px'; el.style.top = tg.y + 'px';
+    const p = P(); if (!p.placed.includes(i)) p.placed.push(i);
+    playSound('placePiece');
+    later(() => {
+      board.appendChild(el); setPlaced(el, i); el.classList.add('glow'); later(() => el.classList.remove('glow'), 1200);
+      flowTray(true); updateBar();
+      const newly = checkSections(i);
+      save();
+      if (p.placed.length >= F24_N) { if (!S.completeQueued) { S.completeQueued = true; later(() => startComplete(true), newly ? 1600 : 400); } }
+      else focusNextPiece();
+    }, 170);
+  }
+  function focusNextPiece() { const first = F24_TRAY_ORDER.find(k => !placedSet().has(k)); if (first !== undefined && S.pieces[first] && document.activeElement && layer.contains(document.activeElement) && document.activeElement.classList.contains('f24-pc')) S.pieces[first].focus({preventScroll:true}); }
+
+  // ---------- Abschnitte → Fragmente ----------
+  function sectionRect(sec) { const rs = sec.pieces.map(i => Math.floor(i / F24_COLS)), cs = sec.pieces.map(i => i % F24_COLS); const r0 = Math.min(...rs), r1 = Math.max(...rs), c0 = Math.min(...cs), c1 = Math.max(...cs); return {x:board.offsetLeft + c0 * S.u, y:board.offsetTop + r0 * S.u, w:(c1 - c0 + 1) * S.u, h:(r1 - r0 + 1) * S.u}; }
+  function checkSections(i) {
+    const p = P(), ps = placedSet(); let restoredAny = false;
+    f24Sections().filter(s => s.pieces.includes(i)).forEach(sec => {
+      if (p.sections.includes(sec.id) || !sec.pieces.every(k => ps.has(k))) return;
+      p.sections.push(sec.id);
+      const r = sectionRect(sec);
+      const gl = document.createElement('div'); gl.className = 'f24-secglow'; Object.assign(gl.style, {left:(r.x - r.w * .25) + 'px', top:(r.y - r.h * .25) + 'px', width:(r.w * 1.5) + 'px', height:(r.h * 1.5) + 'px'}); root.appendChild(gl); later(() => gl.remove(), 2500);
+      playSound('crystal');
+      const fr = f24FragmentList().find(f => f.day === sec.id);
+      if (sec.id > 0 && fr && !p.restored.includes(sec.id)) { p.restored.push(sec.id); restoredAny = true; flyFragment(fr, r); }
+    });
+    if (restoredAny) { renderCollectedFragments(); }
+    return restoredAny;
+  }
+  function flyFragment(fr, r) {
+    const el = document.createElement('div'); el.className = 'f24-fly'; el.textContent = fr.text;
+    root.appendChild(el);
+    const w = Math.min(240, S.W * .4); el.style.width = w + 'px';
+    el.style.left = (r.x + r.w / 2 - w / 2) + 'px'; el.style.top = (r.y + r.h / 2 - 20) + 'px'; el.style.transform = 'scale(.6)';
+    const tgEl = S.panelMode === 'inline' ? panel : $('#f24Pill');
+    if (S.panelMode !== 'inline') $('#f24Pill').classList.add('on');
+    panel.classList.remove('empty');
+    void el.offsetWidth;
+    later(() => {
+      el.style.transform = 'scale(1.05)';
+      later(() => { const tx = tgEl.offsetLeft + (S.panelMode === 'inline' ? 10 : 0), ty = tgEl.offsetTop + (S.panelMode === 'inline' ? 60 : 0); el.style.left = tx + 'px'; el.style.top = ty + 'px'; el.style.transform = 'scale(.35)'; el.style.opacity = '0'; }, 500);
+    }, 30);
+    bell(1175, sv() * .07, 0, 1.4); later(() => bell(1568, sv() * .06, 0, 1.6), 260);
+    later(() => { el.remove(); renderPanel(fr.day); playSound('fragment'); }, 2000);
+  }
+  function renderPanel(newDay) {
+    const all = f24FragmentList(), p = P(), done = p.puzzleDone;
+    const shown = all.map((f, n) => ({...f, n:n + 1})).filter(f => done || p.restored.includes(f.day));
+    const total = all.length, k = shown.length;
+    panel.classList.toggle('empty', k === 0 && !done);
+    $('#f24Pill').classList.toggle('on', (k > 0 || done) && S.panelMode !== 'inline');
+    $('#f24PillN').textContent = `${k}/${total}`;
+    $('#f24PBar').style.width = (total ? Math.round(k / total * 100) : 100) + '%';
+    $('#f24PCount').textContent = k >= total ? 'Alle Fragmente sind zurück · 100 %' : `${k} / ${total} zurückgewonnen · ${total ? Math.round(k / total * 100) : 0} %`;
+    $('#f24FList').innerHTML = shown.map(f => `<div class="f24-frag" ${f.day === newDay ? 'data-new="1"' : ''}><small>Fragment ${f.n} · Türchen ${f.day}</small><p>${f.text.replace(/</g, '&lt;')}</p></div>`).join('');
+    const nw = $('#f24FList [data-new]'); if (nw) nw.scrollIntoView({block:'nearest'});
+  }
+  function updateBar() {
+    const p = P(), n = p.placed.length, i = F24_PHASES.indexOf(p.phase);
+    $('#f24Count').textContent = i >= 3 ? 'Das Puzzle ist vollständig' : `Teile ${n} / ${F24_N}`;
+    const lm = $('#f24LockMini');
+    lm.classList.toggle('ready', i >= 4 && !p.codeCorrect);
+    lm.textContent = p.codeCorrect ? '🔓' : '🔒';
+    lm.setAttribute('aria-label', i < 4 ? 'Zahlenschloss (noch versiegelt)' : p.codeCorrect ? 'Schatztruhe' : 'Zahlenschloss öffnen');
+  }
+  function toast(msg) { let t = root.querySelector('.f24-toast'); if (!t) { t = document.createElement('div'); t.className = 'f24-toast'; Object.assign(t.style, {position:'absolute', left:'50%', bottom:'14px', transform:'translateX(-50%)', zIndex:70, padding:'.6rem 1rem', borderRadius:'999px', background:'rgba(6,18,28,.9)', color:'#ffe2a0', fontSize:'.85rem', maxWidth:'90%', textAlign:'center', boxShadow:'0 0 0 1px rgba(255,220,150,.25)'}); root.appendChild(t); } t.textContent = msg; t.style.opacity = '1'; clearTimeout(S.toastT); S.toastT = later(() => { t.style.opacity = '0'; }, 3200); }
+
+  // ---------- Tastatur ----------
+  function startKb(i) { S.kb = {i, c:Math.floor(F24_COLS / 2), r:Math.floor(F24_ROWS / 2)}; drawCursor(); toast('Pfeiltasten: Platz wählen · Enter: einsetzen · Esc: abbrechen'); }
+  function cancelKb() { S.kb = null; const c = root.querySelector('.f24-cursor'); if (c) c.remove(); }
+  function drawCursor() { let c = root.querySelector('.f24-cursor'); if (!c) { c = document.createElement('div'); c.className = 'f24-cursor'; root.appendChild(c); } Object.assign(c.style, {left:(board.offsetLeft + S.kb.c * S.u) + 'px', top:(board.offsetTop + S.kb.r * S.u) + 'px', width:S.u + 'px', height:S.u + 'px'}); }
+  function kbKey(e) {
+    const k = S.kb; if (!k) return false;
+    const mv = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key];
+    if (mv) { k.c = Math.max(0, Math.min(F24_COLS - 1, k.c + mv[0])); k.r = Math.max(0, Math.min(F24_ROWS - 1, k.r + mv[1])); drawCursor(); return true; }
+    if (e.key === 'Escape') { const el = S.pieces[k.i]; cancelKb(); if (el) el.focus({preventScroll:true}); return true; }
+    if (e.key === 'Enter' || e.key === ' ') {
+      const i = k.i, el = S.pieces[i], target = k.r * F24_COLS + k.c;
+      if (target === i) { cancelKb(); const pos = trayPos(i); dragL.appendChild(el); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; place(i, el, targetPos(i)); }
+      else { playSound('starWrong'); el.classList.add('wrong'); later(() => el.classList.remove('wrong'), 420); toast('Dieses Teil gehört woanders hin.'); }
+      return true;
+    }
+    return false;
+  }
+  S.onKey = e => {
+    if (!S.alive) return;
+    if (kbKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const ov = root.querySelector('.f24-ov');
+    if (ov && ov._key && ov._key(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (panel.classList.contains('open')) panel.classList.remove('open'); }
+  };
+  window.addEventListener('keydown', S.onKey, true);
+  S.onResize = () => { if (S.alive) { clearTimeout(S.rz); S.rz = setTimeout(() => { if (S.alive) layout(false); }, 120); } };
+  window.addEventListener('resize', S.onResize);
+
+  // ---------- Leiste ----------
+  $('#f24Pause').addEventListener('click', () => { playSound('click'); f24Paused = true; stopFinale(); f24UpdateResumeBtn(); renderCalendar(); });
+  $('#f24Music').addEventListener('click', e => { S.musicMuted = !S.musicMuted; e.currentTarget.classList.toggle('off', S.musicMuted); });
+  $('#f24Sfx').addEventListener('click', e => { S.sfxMuted = !S.sfxMuted; e.currentTarget.classList.toggle('off', S.sfxMuted); e.currentTarget.textContent = S.sfxMuted ? '🔈' : '🔊'; if (!S.sfxMuted) playSound('click'); });
+  $('#f24Pill').addEventListener('click', () => { playSound('click'); panel.classList.toggle('open'); });
+  $('#f24LockMini').addEventListener('click', () => {
+    playSound('click'); const i = F24_PHASES.indexOf(P().phase);
+    if (i < 4) { playSound('locked'); return toast('🔒 Das Schloss ist versiegelt, solange deine Fragmente verloren sind.'); }
+    if (P().codeCorrect) return openChest(false);
+    openCode();
+  });
+
+  // ---------- Musik: ruhig und magisch, nach dem Puzzle festlich ----------
+  (function music() {
+    const melA = [440, 0, 523, 0, 659, 0, 587, 0, 523, 0, 494, 0, 440, 0, 0, 0, 392, 0, 440, 0, 523, 0, 494, 0, 440, 0, 0, 0, 0, 0, 0, 0];
+    const melB = [523, 0, 659, 0, 784, 0, 659, 0, 698, 0, 880, 0, 784, 0, 0, 0, 659, 0, 784, 0, 1047, 0, 988, 0, 880, 0, 784, 0, 0, 0, 0, 0];
+    const padA = [[110, 165, 220], [87, 131, 175], [98, 147, 196], [82, 123, 165]], padB = [[131, 196, 262], [175, 220, 262], [196, 247, 294], [131, 196, 262]];
+    let step = 0;
+    S.intervals.push(setInterval(() => {
+      if (!S.alive || S.musicMuted || !audioUnlocked || document.hidden) { step++; return; }
+      const v = Number(musicVol.value); if (v <= 0) { step++; return; }
+      const fest = F24_PHASES.indexOf(P().phase) >= 3, mel = fest ? melB : melA, pad = fest ? padB : padA, mv = .04 * Math.max(.3, v) * (fest ? 1.3 : 1);
+      const f = mel[step % mel.length]; if (f) bell(f, mv, 0, 1.8);
+      if (step % 8 === 0) pad[(step / 8) % 4].forEach(c => playTone(c, 3.4, mv * .3, 'sine'));
+      step++;
+    }, 380));
+  })();
+
+  // ---------- Overlays ----------
+  function overlay(html, opts = {}) {
+    root.querySelectorAll('.f24-ov').forEach(e => e.remove());
+    const ov = document.createElement('div'); ov.className = 'f24-ov'; ov.style.top = S.barH + 'px';
+    if (opts.clear) ov.style.background = 'transparent';
+    ov.innerHTML = `<div class="f24-ovin">${html}</div>`;
+    root.appendChild(ov); return ov;
+  }
+  function lockSvg(cls = '') { return `<svg class="f24-lock ${cls}" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="f24LockG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c8902a"/></linearGradient></defs><path class="shackle" d="M28 54 V36 A22 22 0 0 1 72 36 V54" fill="none" stroke="#c8d2dc" stroke-width="10" stroke-linecap="round"/><rect x="14" y="50" width="72" height="62" rx="14" fill="url(#f24LockG)" stroke="#8a6020" stroke-width="3"/><g class="dial"><circle cx="50" cy="81" r="18" fill="#6a4818" stroke="#ffe9a8" stroke-width="2"/>${Array.from({length:12}, (_, k) => `<path d="M50 65 V69" stroke="#ffe9a8" stroke-width="2" transform="rotate(${k * 30} 50 81)"/>`).join('')}<path d="M50 70 V81" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/></g></svg>`; }
+  function showIntro(fresh) {
+    board.style.opacity = '0'; tray.style.opacity = '0';
+    const d0 = fresh ? 1.4 : .2;
+    const ov = overlay(`<div style="display:flex;justify-content:center;margin-bottom:1rem">${lockSvg('dim')}</div>${F24_INTRO.map((t, i) => `<p class="l ${i === 2 ? 'hi' : ''}" style="animation-delay:${(d0 + i * (fresh ? 1.5 : .3)).toFixed(2)}s">${t}</p>`).join('')}<button type="button" class="f24-gold" id="f24Go" style="animation-delay:${(d0 + (fresh ? 4.8 : 1)).toFixed(2)}s">Die Fragmente zurückholen</button>`, {clear:false});
+    ov.querySelector('#f24Go').addEventListener('click', () => {
+      const p = P(); p.introSeen = true; p.phase = 'puzzle'; save(); playSound('magic');
+      ov.style.transition = 'opacity .6s'; ov.style.opacity = '0'; later(() => ov.remove(), 600);
+      board.style.transition = tray.style.transition = 'opacity 1s'; board.style.opacity = '1'; tray.style.opacity = '1';
+      updateBar(); later(() => { toast('Ziehe die Teile aus der Ablage an ihren Platz.'); const f = F24_TRAY_ORDER.find(k => !placedSet().has(k)); }, 900);
+    });
+    later(() => { const b = ov.querySelector('#f24Go'); if (b) b.focus({preventScroll:true}); }, (d0 + 1) * 1000);
+  }
+  function startComplete(fresh) {
+    if (S.completeStarted) return; S.completeStarted = true;
+    const p = P();
+    p.puzzleDone = true; if (F24_PHASES.indexOf(p.phase) < 3) p.phase = 'complete';
+    f24Sections().forEach(s => { if (!p.sections.includes(s.id)) p.sections.push(s.id); });
+    f24FragmentList().forEach(f => { if (!p.restored.includes(f.day)) p.restored.push(f.day); });
+    save(); renderCollectedFragments(); fdApplyProgressPanel(); renderFinalCodePanel();
+    if (fresh) { playSound('constellationDone'); later(() => playSound('finale'), 600); }
+    layout(true); board.classList.add('allglow');
+    if (S.panelMode !== 'inline') later(() => panel.classList.add('open'), fresh ? 1400 : 0);
+    updateBar();
+    later(() => {
+      panel.classList.remove('open');
+      const ov = overlay(`${F24_DONE_MSG.map((t, i) => `<p class="l ${i === 0 ? 'hi' : ''}" style="animation-delay:${(i * .9).toFixed(1)}s">${t}</p>`).join('')}<button type="button" class="f24-gold" id="f24ToCode" style="animation-delay:2s">Zum Zahlenschloss 🔐</button>`);
+      ov.querySelector('#f24ToCode').addEventListener('click', () => { const p = P(); p.codeUnlocked = true; if (F24_PHASES.indexOf(p.phase) < 4) p.phase = 'code'; save(); updateBar(); renderFinalCodePanel(); openCode(); });
+      later(() => { const b = ov.querySelector('#f24ToCode'); if (b) b.focus({preventScroll:true}); }, 2100);
+    }, fresh ? 5200 : 300);
+  }
+  function openCode() {
+    let digits = '';
+    const ov = overlay(`<div class="f24-lockrow"><div class="f24-lockwrap">${lockSvg()}<p style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:1.3rem;color:#ffe2a0">Das letzte Geheimnis</p><p style="margin:0;font-size:.85rem;color:#c8d6e4;max-width:18rem">Erinnere dich an „Die Sprache der vier Zeichen“ – und an deine Fragmente.</p></div>
+      <div class="f24-lockwrap"><div class="f24-digits" id="f24Digits" role="group" aria-label="Vierstelliger Code">${[0, 1, 2, 3].map(k => `<div class="f24-digit" data-k="${k}"></div>`).join('')}</div><p class="f24-msg" id="f24Msg" role="status" aria-live="polite"></p>
+      <div class="f24-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" class="f24-key" data-n="${n}">${n}</button>`).join('')}<button type="button" class="f24-key" data-n="del" aria-label="Löschen">⌫</button><button type="button" class="f24-key" data-n="0">0</button><button type="button" class="f24-key ok" data-n="ok" aria-label="Code prüfen">✓</button></div></div></div>`);
+    const dg = ov.querySelector('#f24Digits'), msg = ov.querySelector('#f24Msg'), lock = ov.querySelector('.f24-lock');
+    let locked = false;
+    const draw = () => dg.querySelectorAll('.f24-digit').forEach((d, k) => { d.textContent = digits[k] || ''; d.classList.toggle('cur', k === digits.length); });
+    const press = n => {
+      if (locked) return;
+      if (n === 'del') { digits = digits.slice(0, -1); playSound('click'); }
+      else if (n === 'ok') { if (digits.length === 4) check(); else { msg.textContent = 'Bitte gib vier Ziffern ein.'; playSound('error'); } }
+      else if (digits.length < 4) { digits += n; playSound('tick'); if (digits.length === 4) { draw(); later(check, 250); return; } }
+      draw();
+    };
+    const check = () => {
+      if (locked) return;
+      if (digits !== FINAL_CODE) {
+        locked = true; playSound('wrong'); dg.classList.add('bad'); msg.textContent = 'Das ist leider noch nicht der richtige Code. Versuch es noch einmal. ❤️';
+        later(() => { dg.classList.remove('bad'); digits = ''; locked = false; draw(); }, 900);
+        return;
+      }
+      locked = true; msg.textContent = '';
+      const p = P(); p.codeCorrect = true; p.phase = 'chest'; save();
+      f24PersistFinalCode();
+      dg.querySelectorAll('.f24-digit').forEach((d, k) => later(() => { d.classList.add('gold'); bell([784, 988, 1175, 1568][k], sv() * .08, 0, 1.2); }, k * 260));
+      later(() => { lock.classList.add('spin'); playNoise(1.4, sv() * .06, 1800, 600, 0, 2); }, 1100);
+      later(() => { lock.classList.add('open'); playSound('unlock'); playSound('finalCode'); }, 2900);
+      later(() => { updateBar(); openChest(true); }, 4300);
+    };
+    ov.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', () => press(b.dataset.n)));
+    ov._key = e => { if (/^[0-9]$/.test(e.key)) { press(e.key); return true; } if (e.key === 'Backspace') { press('del'); return true; } if (e.key === 'Enter') { press('ok'); return true; } return false; };
+    draw();
+    later(() => { const b = ov.querySelector('[data-n="1"]'); if (b) b.focus({preventScroll:true}); }, 200);
+  }
+  function openChest(fresh) {
+    const p = P();
+    const txt = String(appData.puzzles[F24_DAY]?.text || defaultMessages[F24_DAY]?.text || '').trim();
+    const emoji = String(appData.puzzles[F24_DAY]?.emoji || '🎄❤️');
+    const ov = overlay(`<div class="f24-chest ${fresh ? '' : 'open'}" id="f24Chest"><div class="f24-rays"></div><div class="f24-chestglow"></div>
+      <svg viewBox="0 0 200 160" aria-hidden="true"><defs><linearGradient id="f24Wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a5a2a"/><stop offset="1" stop-color="#5a3014"/></linearGradient><linearGradient id="f24Gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c8902a"/></linearGradient></defs>
+        <rect x="24" y="78" width="152" height="74" rx="8" fill="url(#f24Wd)" stroke="#3a1e0a" stroke-width="3"/>
+        <rect x="24" y="96" width="152" height="10" fill="url(#f24Gd)"/><rect x="90" y="78" width="20" height="74" fill="url(#f24Gd)"/><rect x="88" y="100" width="24" height="24" rx="4" fill="#6a4818" stroke="#ffe9a8" stroke-width="2"/><circle cx="100" cy="110" r="4" fill="#2a1a0a"/>
+        <g class="lid"><path d="M24 80 V58 Q100 18 176 58 V80 Z" fill="url(#f24Wd)" stroke="#3a1e0a" stroke-width="3"/><path d="M90 80 V38 Q100 36 110 38 V80 Z" fill="url(#f24Gd)"/><path d="M24 70 Q100 32 176 70" stroke="url(#f24Gd)" stroke-width="6" fill="none"/></g>
+      </svg></div>
+      <div class="f24-treasure" style="opacity:${fresh ? 0 : 1};transition:opacity 1.2s ease" id="f24Treasure">
+        <p style="font-size:2rem;margin:.4rem 0 0">🎉❤️🎁</p>
+        <p class="big">Du hast es geschafft, mein Schatz!</p>
+        <p style="color:#f4ecdc">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
+        ${txt ? `<p style="margin-top:1rem;font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.05rem,3.6cqmin,1.35rem);color:#ffe2a0">${emoji} ${txt.replace(/</g, '&lt;')}</p>` : ''}
+        <button type="button" class="f24-soft" id="f24ToCal">Zurück zum Kalender</button>
+      </div>`);
+    const chest = ov.querySelector('#f24Chest'), tr = ov.querySelector('#f24Treasure');
+    ov.querySelector('#f24ToCal').addEventListener('click', () => { playSound('click'); stopFinale(); renderCalendar(); });
+    if (fresh) {
+      later(() => { chest.classList.add('open'); playSound('magic'); playSound('success'); [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => later(() => bell(f, sv() * .08, 0, 2), k * 160)); f24Burst(chest); }, 700);
+      later(() => { tr.style.opacity = '1'; playSound('fragment'); }, 2400);
+    }
+    if (!p.chestOpened || !p.finished) {
+      p.chestOpened = true; p.finished = true; p.phase = 'done';
+      if (!solvedDays.includes(F24_DAY)) { solvedDays.push(F24_DAY); }
+      save(); renderProgress(); renderFinalCodePanel();
+    }
+    later(() => { const b = ov.querySelector('#f24ToCal'); if (b) { b.focus({preventScroll:true}); const ib = ov.querySelector('.f24-ovin'); if (ib && ib.scrollHeight > ib.clientHeight) ib.scrollTo({top:ib.scrollHeight, behavior:'smooth'}); } }, fresh ? 4200 : 100);
+  }
+  function f24Burst(host) {
+    for (let k = 0; k < 40; k++) {
+      const s = document.createElement('i');
+      const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 160, gold = k % 4 !== 0;
+      Object.assign(s.style, {position:'absolute', left:'50%', top:'45%', width:'6px', height:'6px', borderRadius:'50%', zIndex:4, pointerEvents:'none', background:gold ? '#ffd77a' : '#fff6e0', boxShadow:'0 0 10px rgba(255,214,130,.9)', transition:'transform 1.6s cubic-bezier(.2,.8,.3,1), opacity 1.6s ease', transform:'translate(-50%,-50%)'});
+      host.appendChild(s); void s.offsetWidth;
+      s.style.transform = `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d}px))`; s.style.opacity = '0';
+      later(() => s.remove(), 1800);
+    }
+  }
+
+  // ---------- Start ----------
+  layout(true); updateBar();
+  const ph = P().phase;
+  if (ph === 'intro' || !P().introSeen && ph === 'puzzle') showIntro(fresh);
+  else if (ph === 'puzzle') { if (P().placed.length >= F24_N) startComplete(false); }
+  else if (ph === 'complete') startComplete(false);
+  else if (ph === 'code') { board.classList.add('allglow'); if (finalCodeUnlocked) { P().codeCorrect = true; P().phase = 'chest'; save(); openChest(true); } else openCode(); }
+  else if (ph === 'chest' || ph === 'done') { board.classList.add('allglow'); openChest(ph === 'chest' && !P().chestOpened); }
+  S.debug = {layout, place:i => { const el = S.pieces[i]; if (!el || el.classList.contains('placed')) return; const pos = trayPos(i); dragL.appendChild(el); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; place(i, el, targetPos(i)); }, targetPos, trayPos, toLocal, S};
+}
+async function f24PersistFinalCode() {
+  finalCodeUnlocked = true;
+  renderFinalCodePanel();
+  if (currentUser && !isAdmin && !previewMode) {
+    try { await db.collection('users').doc(currentUser.uid).collection('progress').doc('finalCode').set({unlocked:true, unlockedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true}); }
+    catch (e) { console.error('Finalcode-Fortschritt konnte nicht gespeichert werden:', e); if (typeof cloudSaveFailed === 'function') cloudSaveFailed(F24_DAY, () => f24PersistFinalCode()); }
+  } else saveProgress();
 }
 
 const DAY5_HINTS = [
@@ -18213,11 +19058,15 @@ function renderCollectedFragments(animateDestroyed) {
   if (!list || !count) return;
   // Türchen 23: Während der Wendung nichts neu zeichnen; danach statt der Fragmente die Nachricht zeigen (Daten bleiben erhalten).
   if (fragDestroyRunning) return;
-  if (fragmentsDestroyed && t23PlayerView()) { renderDestroyedFragments(animateDestroyed === true); return; }
+  // Türchen 24: Solange das Finale-Puzzle nicht fertig ist, erscheinen nur die bereits zurückgewonnenen Fragmente.
+  const f24Hide = (fragmentsDestroyed && t23PlayerView() && !day24Progress.puzzleDone) || f24FragsHidden();
+  const f24Rest = f24Hide ? (day24Progress.restored || []) : null;
+  if (f24Hide && !f24Rest.length) { renderDestroyedFragments(animateDestroyed === true); return; }
   fdRestoreNormal();
   const days=solvedDays.slice().sort((a,b)=>a-b);
   const fragments=days.map(day=>({day,text:String(appData.puzzles[day]?.explanation || defaultMessages[day]?.explanation || solvedFragments[day] || '').trim()})).filter(item=>item.text);
-  count.textContent=fragments.length+' / 21 gesammelt';
+  const shownFr=fragments.map((f,i)=>({...f,n:i+1})).filter(f=>!f24Rest || f24Rest.includes(f.day));
+  count.textContent=f24Rest ? shownFr.length+' / '+fragments.length+' zurückgewonnen' : fragments.length+' / 21 gesammelt';
   list.innerHTML='';
   if (!fragments.length) {
     const empty=document.createElement('p');
@@ -18226,12 +19075,12 @@ function renderCollectedFragments(animateDestroyed) {
     list.appendChild(empty);
     return;
   }
-  fragments.forEach((fragment,index)=>{
+  shownFr.forEach((fragment)=>{
     const card=document.createElement('div');
     card.className='fragment-card';
     const label=document.createElement('p');
     label.className='fragment-label';
-    label.textContent='Fragment '+(index+1)+' · Türchen '+fragment.day;
+    label.textContent='Fragment '+fragment.n+' · Türchen '+fragment.day;
     const body=document.createElement('p');
     body.className='fragment-body';
     body.textContent=fragment.text;
@@ -18332,10 +19181,22 @@ function renderFinalCodePanel() {
     button.disabled = false;
     button.textContent = 'Code prüfen ❤️';
   }
+  // Türchen 23/24: Solange die Fragmente verloren sind, bleibt das Schloss versiegelt.
+  if (!finalCodeUnlocked && f24FragsHidden()) {
+    input.disabled = true;
+    button.disabled = true;
+    button.textContent = '🔒 Versiegelt';
+    const fb = document.getElementById('finalCodeFeedback');
+    fb.textContent = 'Das Schloss ist versiegelt, solange deine Fragmente verloren sind. Öffne Türchen 24.';
+    fb.className = 'text-sm font-bold mt-4 text-amber-200';
+  } else if (!finalCodeUnlocked && document.getElementById('finalCodeFeedback').textContent.startsWith('Das Schloss ist versiegelt')) {
+    document.getElementById('finalCodeFeedback').textContent = '';
+  }
 }
 
 async function submitFinalCode(event) {
   if (event) event.preventDefault();
+  if (!finalCodeUnlocked && f24FragsHidden()) { playSound('locked'); return; }
   const input = document.getElementById('finalCodeInput');
   const feedback = document.getElementById('finalCodeFeedback');
   const entered = String(input.value || '').replace(/\D/g, '').slice(0, 4);
