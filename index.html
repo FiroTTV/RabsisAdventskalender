@@ -438,8 +438,11 @@ input[type=checkbox]{accent-color:#1fa463}
     <p class="text-2xl mb-2">🎉❤️🎁</p>
     <p class="font-bold text-gold text-lg">Du hast es geschafft, mein Schatz!</p>
     <p class="text-cream mt-2">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
+    <p class="text-gold font-bold mt-3">🎁 Jetzt darfst du deine Geschenke aufmachen!</p>
+    <p class="text-cream mt-1">Aber psst … ein Geschenk wartet noch hier im Adventskalender auf dich.</p>
   </div>
 </section>
+<section id="giftPanel" class="hidden w-full max-w-xl panel !p-6 mt-10 text-center" aria-live="polite"></section>
 </main>
 
 <div id="earlyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
@@ -18185,14 +18188,14 @@ const F24_TONES = [['#ef4a5c', '#a3172d', '#ffd27a', '#e0a83f'], ['#27b870', '#0
 let finaleState = null;
 let f24Paused = false;
 
-function defaultDay24Progress() { return {phase:'start', runId:'', destroyed:false, introSeen:false, placed:[], sections:[], restored:[], puzzleDone:false, codeUnlocked:false, codeCorrect:false, chestOpened:false, finished:false, bench:{}, benchT:0}; }
+function defaultDay24Progress() { return {phase:'start', runId:'', destroyed:false, introSeen:false, placed:[], sections:[], restored:[], puzzleDone:false, codeUnlocked:false, codeCorrect:false, chestOpened:false, finished:false, fragsSeen:false, giftOpened:false, bench:{}, benchT:0}; }
 let day24Progress = defaultDay24Progress();
 function sanitizeDay24(d) {
   const p = defaultDay24Progress();
   if (!d || typeof d !== 'object') return p;
   p.phase = F24_PHASES.includes(d.phase) ? d.phase : 'start';
   p.runId = typeof d.runId === 'string' ? d.runId.slice(0, 40) : '';
-  ['destroyed', 'introSeen', 'puzzleDone', 'codeUnlocked', 'codeCorrect', 'chestOpened', 'finished'].forEach(k => { p[k] = d[k] === true; });
+  ['destroyed', 'introSeen', 'puzzleDone', 'codeUnlocked', 'codeCorrect', 'chestOpened', 'finished', 'fragsSeen', 'giftOpened'].forEach(k => { p[k] = d[k] === true; });
   const ints = (a, lo, hi) => Array.isArray(a) ? [...new Set(a.map(Number).filter(n => Number.isInteger(n) && n >= lo && n <= hi))].sort((x, y) => x - y) : [];
   p.placed = ints(d.placed, 0, F24_N - 1);
   p.sections = ints(d.sections, 0, 24);
@@ -18219,7 +18222,7 @@ function mergeDay24(a, b) {
   const A = sanitizeDay24(a), B = sanitizeDay24(b), r = defaultDay24Progress();
   r.phase = F24_PHASES[Math.max(F24_PHASES.indexOf(A.phase), F24_PHASES.indexOf(B.phase))];
   r.runId = A.runId || B.runId;
-  ['destroyed', 'introSeen', 'puzzleDone', 'codeUnlocked', 'codeCorrect', 'chestOpened', 'finished'].forEach(k => { r[k] = A[k] || B[k]; });
+  ['destroyed', 'introSeen', 'puzzleDone', 'codeUnlocked', 'codeCorrect', 'chestOpened', 'finished', 'fragsSeen', 'giftOpened'].forEach(k => { r[k] = A[k] || B[k]; });
   ['placed', 'sections', 'restored'].forEach(k => { r[k] = [...new Set([...A[k], ...B[k]])].sort((x, y) => x - y); });
   const nb = B.benchT > A.benchT ? B : A; r.bench = nb.bench; r.benchT = nb.benchT;
   return sanitizeDay24(r);
@@ -18404,6 +18407,25 @@ function ensureF24Styles() {
 .f24-pc.lift{transform:scale(1.1);filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,214,130,.6))}
 .f24-pc.lift.grp{transform:none}
 .f24-pc.joined{animation:f24Snap .9s ease}
+.f24-ovin.wide{max-width:46rem;width:100%}
+.f24-fpage{text-align:center}
+.f24-fp-kick{margin:0;font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:#f2c45a}
+.f24-fp-title{margin:.2rem 0 .3rem;font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.4rem,5cqmin,2rem);color:#ffe2a0;text-shadow:0 0 18px rgba(255,200,110,.45)}
+.f24-fp-sub{margin:0 auto .9rem;max-width:34rem;font-size:.9rem;line-height:1.5;color:#c8d6e4}
+.f24-fp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.5rem;text-align:left}
+.f24-fp-item{padding:.55rem .75rem;border-radius:12px;background:rgba(255,236,190,.07);box-shadow:inset 0 0 0 1px rgba(255,220,150,.14);opacity:0;animation:f24Up .6s ease forwards}
+.f24-fp-item small{display:block;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:#f2c45a}
+.f24-fp-item p{margin:.15rem 0 0;font-family:Georgia,serif;font-style:italic;font-size:.95rem;line-height:1.4;color:#fff3d8}
+.f24-fp-all{margin:.9rem 0 .4rem;padding:.8rem 1rem;border-radius:14px;text-align:left;background:linear-gradient(180deg,rgba(255,214,130,.12),rgba(255,214,130,.04));box-shadow:inset 0 0 0 1px rgba(255,214,130,.3)}
+.f24-fp-all small{display:block;font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:#f2c45a;margin-bottom:.25rem}
+.f24-fp-all p{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:1rem;line-height:1.6;color:#fff3d8}
+.f24-fpbtn{margin-top:.5rem!important;padding:.5rem 1rem!important;font-size:.85rem}
+.f24-giftnote{margin:.9rem auto .2rem;max-width:30rem;padding:.7rem 1rem;border-radius:14px;background:rgba(255,214,130,.1);box-shadow:inset 0 0 0 1px rgba(255,214,130,.3)}
+.f24-giftnote p{margin:.15rem 0!important;color:#f4ecdc}
+.f24-giftnote .g1{font-weight:800;color:#ffe2a0!important;font-size:1.05rem}
+.rh-short-f24 .f24-fp-list{grid-template-columns:repeat(auto-fill,minmax(11rem,1fr))}
+.rh-short-f24 .f24-fp-item p{font-size:.85rem}
+.rh-short-f24 .f24-giftnote{margin:.4rem auto 0;padding:.4rem .8rem}
 .f24-trayin{position:relative}
 .f24-pc{position:absolute;touch-action:none;transition:filter .2s,transform .15s;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));border-radius:6px}
 .f24-pc canvas{display:block;pointer-events:none}
@@ -19017,17 +19039,36 @@ function buildFinale(fresh) {
     updateBar();
     later(() => {
       panel.classList.remove('open');
-      const ov = overlay(`${F24_DONE_MSG.map((t, i) => `<p class="l ${i === 0 ? 'hi' : ''}" style="animation-delay:${(i * .9).toFixed(1)}s">${t}</p>`).join('')}<button type="button" class="f24-gold" id="f24ToCode" style="animation-delay:2s">Zum Zahlenschloss 🔐</button>`);
-      ov.querySelector('#f24ToCode').addEventListener('click', () => { const p = P(); p.codeUnlocked = true; if (F24_PHASES.indexOf(p.phase) < 4) p.phase = 'code'; save(); updateBar(); renderFinalCodePanel(); openCode(); });
+      if (!fresh && P().fragsSeen) return showFragPage(false);
+      const ov = overlay(`${F24_DONE_MSG.map((t, i) => `<p class="l ${i === 0 ? 'hi' : ''}" style="animation-delay:${(i * .9).toFixed(1)}s">${t}</p>`).join('')}<button type="button" class="f24-gold" id="f24ToCode" style="animation-delay:2s">Alle Fragmente ansehen 📜</button>`);
+      ov.querySelector('#f24ToCode').addEventListener('click', () => { playSound('click'); const p = P(); p.fragsSeen = true; save(); showFragPage(false); });
       later(() => { const b = ov.querySelector('#f24ToCode'); if (b) b.focus({preventScroll:true}); }, 2100);
     }, fresh ? 5200 : 300);
   }
+  // Alle Fragmente noch einmal in Ruhe lesen – daraus werden die Zeichen entschlüsselt, erst dann folgt das Zahlenschloss
+  function showFragPage(fromCode) {
+    const list = f24FragmentList();
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    const ov = overlay(`<div class="f24-fpage">
+      <p class="f24-fp-kick">📜 Alle Fragmente sind zurück</p>
+      <h2 class="f24-fp-title">Deine Fragmente</h2>
+      <p class="f24-fp-sub">Lies sie dir in Ruhe durch. Mit ihnen entschlüsselst du die Zeichen deines Puzzles – daraus ergibt sich der Code für das Zahlenschloss.</p>
+      <div class="f24-fp-list">${list.map((f, n) => `<div class="f24-fp-item" style="animation-delay:${Math.min(n * .06, 1.4).toFixed(2)}s"><small>Fragment ${n + 1} · Türchen ${f.day}</small><p>${esc(f.text)}</p></div>`).join('')}</div>
+      <div class="f24-fp-all"><small>Die ganze Botschaft</small><p>${esc(list.map(f => String(f.text).trim()).join(' '))}</p></div>
+      <button type="button" class="f24-gold" id="f24FpGo">${fromCode ? 'Zurück zum Zahlenschloss 🔐' : 'Ich bin bereit – zum Zahlenschloss 🔐'}</button>
+    </div>`);
+    ov.querySelector('.f24-ovin').classList.add('wide');
+    ov.querySelector('.f24-ovin').scrollTop = 0;
+    ov.querySelector('#f24FpGo').addEventListener('click', () => { playSound('click'); const p = P(); p.fragsSeen = true; p.codeUnlocked = true; if (F24_PHASES.indexOf(p.phase) < 4) p.phase = 'code'; save(); updateBar(); renderFinalCodePanel(); openCode(); });
+  }
   function openCode() {
     let digits = '';
-    const ov = overlay(`<div class="f24-lockrow"><div class="f24-lockwrap">${lockSvg()}<p style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:1.3rem;color:#ffe2a0">Das letzte Geheimnis</p><p style="margin:0;font-size:.85rem;color:#c8d6e4;max-width:18rem">Erinnere dich an „Die Sprache der vier Zeichen“ – und an deine Fragmente.</p></div>
+    const ov = overlay(`<div class="f24-lockrow"><div class="f24-lockwrap">${lockSvg()}<p style="margin:0;font-family:'Playfair Display',Georgia,serif;font-size:1.3rem;color:#ffe2a0">Das letzte Geheimnis</p><p style="margin:0;font-size:.85rem;color:#c8d6e4;max-width:18rem">Erinnere dich an „Die Sprache der vier Zeichen“ – und an deine Fragmente.</p><button type="button" class="f24-soft f24-fpbtn" id="f24FpOpen">📜 Fragmente ansehen</button></div>
       <div class="f24-lockwrap"><div class="f24-digits" id="f24Digits" role="group" aria-label="Vierstelliger Code">${[0, 1, 2, 3].map(k => `<div class="f24-digit" data-k="${k}"></div>`).join('')}</div><p class="f24-msg" id="f24Msg" role="status" aria-live="polite"></p>
       <div class="f24-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button type="button" class="f24-key" data-n="${n}">${n}</button>`).join('')}<button type="button" class="f24-key" data-n="del" aria-label="Löschen">⌫</button><button type="button" class="f24-key" data-n="0">0</button><button type="button" class="f24-key ok" data-n="ok" aria-label="Code prüfen">✓</button></div></div></div>`);
     const dg = ov.querySelector('#f24Digits'), msg = ov.querySelector('#f24Msg'), lock = ov.querySelector('.f24-lock');
+    ov.querySelector('.f24-ovin').classList.add('wide');
+    ov.querySelector('#f24FpOpen').addEventListener('click', () => { playSound('click'); showFragPage(true); });
     let locked = false;
     const draw = () => dg.querySelectorAll('.f24-digit').forEach((d, k) => { d.textContent = digits[k] || ''; d.classList.toggle('cur', k === digits.length); });
     const press = n => {
@@ -19072,10 +19113,11 @@ function buildFinale(fresh) {
         <p class="big">Du hast es geschafft, mein Schatz!</p>
         <p style="color:#f4ecdc">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
         ${txt ? `<p style="margin-top:1rem;font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.05rem,3.6cqmin,1.35rem);color:#ffe2a0">${emoji} ${txt.replace(/</g, '&lt;')}</p>` : ''}
-        <button type="button" class="f24-soft" id="f24ToCal">Zurück zum Kalender</button>
+        <div class="f24-giftnote"><p class="g1">🎁 Jetzt darfst du deine Geschenke aufmachen!</p><p>Aber psst … ein Geschenk wartet noch hier im Adventskalender auf dich.</p></div>
+        <button type="button" class="f24-gold" id="f24ToCal">Zu deinem Geschenk im Kalender 🎁</button>
       </div>`);
     const chest = ov.querySelector('#f24Chest'), tr = ov.querySelector('#f24Treasure');
-    ov.querySelector('#f24ToCal').addEventListener('click', () => { playSound('click'); stopFinale(); renderCalendar(); });
+    ov.querySelector('#f24ToCal').addEventListener('click', () => { playSound('click'); stopFinale(); renderCalendar(); setTimeout(() => { renderGiftPanel(); const g = document.getElementById('giftPanel'); if (g && !g.classList.contains('hidden')) { g.scrollIntoView({behavior:'smooth', block:'center'}); g.classList.remove('gift-hello'); void g.offsetWidth; g.classList.add('gift-hello'); } }, 120); });
     if (fresh) {
       later(() => { chest.classList.add('open'); playSound('magic'); playSound('success'); [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => later(() => bell(f, sv() * .08, 0, 2), k * 160)); f24Burst(chest); }, 700);
       later(() => { tr.style.opacity = '1'; playSound('fragment'); }, 2400);
@@ -19115,6 +19157,139 @@ async function f24PersistFinalCode() {
     try { await db.collection('users').doc(currentUser.uid).collection('progress').doc('finalCode').set({unlocked:true, unlockedAt:firebase.firestore.FieldValue.serverTimestamp()}, {merge:true}); }
     catch (e) { console.error('Finalcode-Fortschritt konnte nicht gespeichert werden:', e); if (typeof cloudSaveFailed === 'function') cloudSaveFailed(F24_DAY, () => f24PersistFinalCode()); }
   } else saveProgress();
+}
+
+// ---------- Türchen 24: Das letzte Geschenk auf der Kalenderseite (Reisegutschein) ----------
+// Der Reisegutschein: Sobald die Details feststehen, hier eintragen und ready auf true setzen.
+// Optional: image = Bildpfad oder data:-URL (z. B. ein gestalteter Gutschein).
+const TRAVEL_VOUCHER = {
+  ready: false,
+  title: 'Reisegutschein',
+  destination: '',
+  text: '',
+  details: [],
+  image: '',
+  signature: ''
+};
+function giftEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function ensureGiftStyles() {
+  if (document.getElementById('giftStyles')) return;
+  const st = document.createElement('style'); st.id = 'giftStyles';
+  st.textContent = `
+#giftPanel{position:relative;overflow:hidden}
+#giftPanel.gift-hello{animation:giftHello 1.6s ease}
+@keyframes giftHello{0%,100%{box-shadow:0 0 0 0 rgba(255,214,130,0)}35%{box-shadow:0 0 0 4px rgba(255,214,130,.55),0 0 40px rgba(255,200,110,.5)}}
+.gift-box{position:relative;width:min(13rem,62vw);margin:0 auto .6rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gift-box svg{display:block;width:100%;height:auto;overflow:visible}
+.gift-box:not(.open) svg{animation:giftWiggle 2.8s ease-in-out infinite}
+@keyframes giftWiggle{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-4deg)}82%{transform:rotate(4deg)}88%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+.gift-box .glid{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1s cubic-bezier(.3,1.4,.5,1),opacity .8s ease .5s}
+.gift-box.open .glid{transform:translateY(-70%) rotate(-18deg);opacity:0}
+.gift-box .grays{position:absolute;left:50%;top:55%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.4);border-radius:50%;background:repeating-conic-gradient(rgba(255,226,150,.5) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);opacity:0;transition:opacity 1s ease,transform 1.4s ease;pointer-events:none}
+.gift-box.open .grays{opacity:1;transform:translate(-50%,-50%) scale(1);animation:giftSpin 18s linear infinite}
+@keyframes giftSpin{to{transform:translate(-50%,-50%) scale(1) rotate(360deg)}}
+.gift-spark{position:absolute;width:8px;height:8px;border-radius:2px;pointer-events:none;animation:giftSpark 1.3s ease-out forwards}
+@keyframes giftSpark{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.voucher{position:relative;display:flex;margin:.4rem auto 0;max-width:32rem;border-radius:18px;overflow:hidden;text-align:left;background:linear-gradient(135deg,#fff8e8,#f6e3b8);color:#3a2410;box-shadow:0 18px 40px rgba(0,0,0,.35),0 0 0 1px rgba(200,144,42,.5);opacity:0;transform:translateY(14px) scale(.97);transition:opacity .9s ease,transform .9s cubic-bezier(.3,1.3,.5,1)}
+.voucher.show{opacity:1;transform:none}
+.voucher .vstub{flex:none;width:5.2rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;background:linear-gradient(180deg,#c8902a,#9a6418);color:#fff3d0;border-right:2px dashed rgba(255,243,208,.7);font-size:2.2rem}
+.voucher .vstub small{font-size:.58rem;letter-spacing:.18em;text-transform:uppercase;font-weight:800;writing-mode:vertical-rl;transform:rotate(180deg)}
+.voucher .vbody{flex:1;padding:1rem 1.1rem}
+.voucher .vkick{margin:0;font-size:.65rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#a06a1c}
+.voucher h3{margin:.15rem 0 .35rem;font-family:'Playfair Display',Georgia,serif;font-size:1.55rem;line-height:1.15;color:#5a3010}
+.voucher .vdest{margin:0 0 .4rem;font-family:'Playfair Display',Georgia,serif;font-size:1.15rem;color:#8a1c2c}
+.voucher .vtext{margin:0 0 .4rem;font-size:.95rem;line-height:1.5}
+.voucher ul{margin:.2rem 0 .4rem;padding-left:1.1rem;font-size:.9rem;line-height:1.5}
+.voucher .vsig{margin:.5rem 0 0;font-family:Georgia,serif;font-style:italic;color:#7a4a18}
+.voucher .vimg{display:block;width:100%;height:auto;border-radius:10px;margin:.2rem 0 .5rem}
+.voucher .vwait{margin:0;font-size:.95rem;line-height:1.5;color:#6a4418}
+@media (max-width:420px){.voucher .vstub{width:3.6rem;font-size:1.6rem}.voucher h3{font-size:1.3rem}}
+`;
+  document.head.appendChild(st);
+}
+function giftVisible() { return !!currentUser && (!isAdmin || previewMode) && !!finalCodeUnlocked; }
+function voucherHtml() {
+  const v = TRAVEL_VOUCHER;
+  if (!v.ready) return `<div class="voucher" id="voucherCard"><div class="vstub">✈️<small>Gutschein</small></div><div class="vbody"><p class="vkick">Dein letztes Geschenk</p><h3>${giftEsc(v.title || 'Reisegutschein')}</h3><p class="vwait">Dieses Geschenk wird gerade noch liebevoll verpackt … ✈️ Schau bald noch einmal hier vorbei!</p></div></div>`;
+  return `<div class="voucher" id="voucherCard"><div class="vstub">✈️<small>Gutschein</small></div><div class="vbody">
+    <p class="vkick">Dein letztes Geschenk</p>
+    <h3>${giftEsc(v.title || 'Reisegutschein')}</h3>
+    ${v.destination ? `<p class="vdest">${giftEsc(v.destination)}</p>` : ''}
+    ${v.image ? `<img class="vimg" src="${giftEsc(v.image)}" alt="${giftEsc(v.title || 'Reisegutschein')}">` : ''}
+    ${v.text ? `<p class="vtext">${giftEsc(v.text).replace(/\n/g, '<br>')}</p>` : ''}
+    ${Array.isArray(v.details) && v.details.length ? `<ul>${v.details.map(d => `<li>${giftEsc(d)}</li>`).join('')}</ul>` : ''}
+    ${v.signature ? `<p class="vsig">${giftEsc(v.signature)}</p>` : ''}
+  </div></div>`;
+}
+function renderGiftPanel() {
+  const panel = document.getElementById('giftPanel');
+  if (!panel) return;
+  const show = giftVisible();
+  panel.classList.toggle('hidden', !show);
+  if (!show) { panel.innerHTML = ''; panel.dataset.state = ''; return; }
+  ensureGiftStyles();
+  if (panel.dataset.opening === '1') return;
+  const opened = !!(day24Progress && day24Progress.giftOpened);
+  const state = opened ? 'open' : 'closed';
+  if (panel.dataset.state === state && panel.innerHTML) return;
+  panel.dataset.state = state;
+  panel.innerHTML = `
+    <p class="text-sm uppercase tracking-[.2em] text-gold font-bold mb-1">🎁 Noch ein Geschenk</p>
+    <h2 class="title-font title-glow text-4xl mb-2">${opened ? 'Dein letztes Geschenk' : 'Ein Geschenk wartet noch auf dich'}</h2>
+    <p class="text-muted mb-4" id="giftLead">${opened ? 'Für dich, mein Schatz. ❤️' : 'Dieses hier bekommst du nicht unter dem Baum – es liegt hier im Adventskalender für dich bereit.'}</p>
+    <div class="gift-box ${opened ? 'open' : ''}" id="giftBox" role="button" tabindex="0" aria-label="Geschenk auspacken">
+      <div class="grays"></div>
+      <svg viewBox="0 0 200 170" aria-hidden="true">
+        <defs><linearGradient id="giftR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4a5c"/><stop offset="1" stop-color="#a3172d"/></linearGradient><linearGradient id="giftG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d9a441"/></linearGradient></defs>
+        <rect x="34" y="78" width="132" height="86" rx="10" fill="url(#giftR)" stroke="#7a0f20" stroke-width="2.5"/>
+        <rect x="90" y="78" width="20" height="86" fill="url(#giftG)"/>
+        <g class="glid">
+          <rect x="26" y="58" width="148" height="26" rx="8" fill="url(#giftR)" stroke="#7a0f20" stroke-width="2.5"/>
+          <rect x="90" y="58" width="20" height="26" fill="url(#giftG)"/>
+          <path d="M100 58 C80 26 52 30 62 48 C68 58 88 58 100 58 Z" fill="url(#giftG)" stroke="#b07a1c" stroke-width="2"/>
+          <path d="M100 58 C120 26 148 30 138 48 C132 58 112 58 100 58 Z" fill="url(#giftG)" stroke="#b07a1c" stroke-width="2"/>
+          <circle cx="100" cy="56" r="7" fill="#f2c45a" stroke="#b07a1c" stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+    ${opened ? voucherHtml() : '<button type="button" class="btn btn-gold" id="giftOpenBtn">Geschenk auspacken 🎁</button>'}`;
+  if (opened) { const v = panel.querySelector('#voucherCard'); if (v) requestAnimationFrame(() => v.classList.add('show')); return; }
+  const open = () => openGift();
+  panel.querySelector('#giftOpenBtn').addEventListener('click', open);
+  const box = panel.querySelector('#giftBox');
+  box.addEventListener('click', open);
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+}
+function giftSparks(host) {
+  const cols = ['#ffd27a', '#ef4a5c', '#27b870', '#3d86ec', '#fff4e0', '#e2408e'];
+  for (let k = 0; k < 34; k++) {
+    const s = document.createElement('i'); s.className = 'gift-spark';
+    const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 120;
+    s.style.cssText = `left:50%;top:45%;background:${cols[k % cols.length]};--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d - 40).toFixed(0)}px;--r:${(Math.random() * 540).toFixed(0)}deg`;
+    host.appendChild(s); setTimeout(() => s.remove(), 1400);
+  }
+}
+function openGift() {
+  const panel = document.getElementById('giftPanel');
+  if (!panel || panel.dataset.opening === '1' || (day24Progress && day24Progress.giftOpened)) return;
+  panel.dataset.opening = '1';
+  const box = panel.querySelector('#giftBox'), btn = panel.querySelector('#giftOpenBtn');
+  if (btn) btn.remove();
+  box.classList.add('open');
+  try { playSound('magic'); setTimeout(() => playSound('success'), 350); } catch (_) {}
+  giftSparks(box);
+  day24Progress.giftOpened = true;
+  saveDay24Progress();
+  setTimeout(() => {
+    panel.dataset.opening = '';
+    const lead = panel.querySelector('#giftLead'); if (lead) lead.textContent = 'Für dich, mein Schatz. ❤️';
+    const h = panel.querySelector('h2'); if (h) h.textContent = 'Dein letztes Geschenk';
+    if (!box.isConnected) { panel.dataset.state = ''; renderGiftPanel(); return; }
+    box.insertAdjacentHTML('afterend', voucherHtml());
+    panel.dataset.state = 'open';
+    const v = panel.querySelector('#voucherCard');
+    requestAnimationFrame(() => { v.classList.add('show'); v.scrollIntoView({behavior:'smooth', block:'nearest'}); });
+  }, 1100);
 }
 
 const DAY5_HINTS = [
@@ -19285,6 +19460,7 @@ async function completePuzzle(day, answerText) {
 function renderFinalCodePanel() {
   const panel = document.getElementById('finalCodePanel');
   if (!panel) return;
+  if (typeof renderGiftPanel === 'function') renderGiftPanel();
   const visibleForPlayer = !!currentUser && (!isAdmin || previewMode);
   panel.classList.toggle('hidden', !visibleForPlayer);
   const success = document.getElementById('finalCodeSuccess');
