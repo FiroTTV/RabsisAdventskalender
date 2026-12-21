@@ -19475,11 +19475,14 @@ async function completePuzzle(day, answerText) {
   } else { saveProgress(); }
 }
 
+var finalCodeJustUnlockedAt = 0;
 function renderFinalCodePanel() {
   const panel = document.getElementById('finalCodePanel');
   if (!panel) return;
   const visibleForPlayer = !!currentUser && (!isAdmin || previewMode);
-  panel.classList.toggle('hidden', !visibleForPlayer);
+  // Nach dem richtigen Code verschwindet das Feld (wurde es gerade hier eingegeben, bleibt die Erfolgsmeldung noch kurz stehen).
+  const justUnlocked = finalCodeJustUnlockedAt && Date.now() - finalCodeJustUnlockedAt < 9000;
+  panel.classList.toggle('hidden', !visibleForPlayer || (finalCodeUnlocked && !justUnlocked));
   const success = document.getElementById('finalCodeSuccess');
   const input = document.getElementById('finalCodeInput');
   const button = document.getElementById('finalCodeButton');
@@ -19530,7 +19533,13 @@ async function submitFinalCode(event) {
   }
   finalCodeUnlocked = true;
   feedback.textContent = '';
+  finalCodeJustUnlockedAt = Date.now();
   renderFinalCodePanel();
+  setTimeout(() => {
+    const pn = document.getElementById('finalCodePanel');
+    if (pn && !pn.classList.contains('hidden')) { pn.style.transition = 'opacity .8s ease'; pn.style.opacity = '0'; }
+    setTimeout(() => { finalCodeJustUnlockedAt = 0; renderFinalCodePanel(); const p2 = document.getElementById('finalCodePanel'); if (p2) p2.style.opacity = ''; }, 850);
+  }, 8000);
   playSound('finalCode');
   if (currentUser && !isAdmin && !previewMode) {
     try {
