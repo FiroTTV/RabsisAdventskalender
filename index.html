@@ -439,10 +439,9 @@ input[type=checkbox]{accent-color:#1fa463}
     <p class="font-bold text-gold text-lg">Du hast es geschafft, mein Schatz!</p>
     <p class="text-cream mt-2">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
     <p class="text-gold font-bold mt-3">🎁 Jetzt darfst du deine Geschenke aufmachen!</p>
-    <p class="text-cream mt-1">Aber psst … ein Geschenk wartet noch hier im Adventskalender auf dich.</p>
+    <p class="text-cream mt-1">Aber psst … ein Geschenk wartet noch hier im Adventskalender auf dich – öffne dafür Türchen 24.</p>
   </div>
 </section>
-<section id="giftPanel" class="hidden w-full max-w-xl panel !p-6 mt-10 text-center" aria-live="polite"></section>
 </main>
 
 <div id="earlyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
@@ -18966,7 +18965,7 @@ function buildFinale(fresh) {
     return false;
   }
   S.onKey = e => {
-    if (!S.alive) return;
+    if (!S.alive || document.getElementById('voucherModal')) return;
     if (kbKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     const ov = root.querySelector('.f24-ov');
     if (ov && ov._key && ov._key(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
@@ -19114,10 +19113,12 @@ function buildFinale(fresh) {
         <p style="color:#f4ecdc">Der Code ist richtig. Das letzte Geheimnis wartet auf dich. Ich liebe dich! ❤️</p>
         ${txt ? `<p style="margin-top:1rem;font-family:'Playfair Display',Georgia,serif;font-size:clamp(1.05rem,3.6cqmin,1.35rem);color:#ffe2a0">${emoji} ${txt.replace(/</g, '&lt;')}</p>` : ''}
         <div class="f24-giftnote"><p class="g1">🎁 Jetzt darfst du deine Geschenke aufmachen!</p><p>Aber psst … ein Geschenk wartet noch hier im Adventskalender auf dich.</p></div>
-        <button type="button" class="f24-gold" id="f24ToCal">Zu deinem Geschenk im Kalender 🎁</button>
+        <button type="button" class="f24-gold" id="f24Gift">${p.giftOpened ? 'Gutschein ansehen ✈️' : 'Geschenk auspacken 🎁'}</button><br>
+        <button type="button" class="f24-soft" id="f24ToCal">Zurück zum Kalender</button>
       </div>`);
     const chest = ov.querySelector('#f24Chest'), tr = ov.querySelector('#f24Treasure');
-    ov.querySelector('#f24ToCal').addEventListener('click', () => { playSound('click'); stopFinale(); renderCalendar(); setTimeout(() => { renderGiftPanel(); const g = document.getElementById('giftPanel'); if (g && !g.classList.contains('hidden')) { g.scrollIntoView({behavior:'smooth', block:'center'}); g.classList.remove('gift-hello'); void g.offsetWidth; g.classList.add('gift-hello'); } }, 120); });
+    ov.querySelector('#f24ToCal').addEventListener('click', () => { playSound('click'); stopFinale(); renderCalendar(); });
+    ov.querySelector('#f24Gift').addEventListener('click', () => { playSound('click'); openGiftModal(); const w = setInterval(() => { if (!document.getElementById('voucherModal')) { clearInterval(w); const b = ov.querySelector('#f24Gift'); if (b) { b.textContent = P().giftOpened ? 'Gutschein ansehen ✈️' : 'Geschenk auspacken 🎁'; } } }, 400); S.intervals.push(w); });
     if (fresh) {
       later(() => { chest.classList.add('open'); playSound('magic'); playSound('success'); [523, 659, 784, 1047, 1319, 1568].forEach((f, k) => later(() => bell(f, sv() * .08, 0, 2), k * 160)); f24Burst(chest); }, 700);
       later(() => { tr.style.opacity = '1'; playSound('fragment'); }, 2400);
@@ -19127,7 +19128,7 @@ function buildFinale(fresh) {
       if (!solvedDays.includes(F24_DAY)) { solvedDays.push(F24_DAY); }
       save(); renderProgress(); renderFinalCodePanel();
     }
-    later(() => { const b = ov.querySelector('#f24ToCal'); if (b) { b.focus({preventScroll:true}); const ib = ov.querySelector('.f24-ovin'); if (ib && ib.scrollHeight > ib.clientHeight) ib.scrollTo({top:ib.scrollHeight, behavior:'smooth'}); } }, fresh ? 4200 : 100);
+    later(() => { const b = ov.querySelector('#f24Gift'); if (b) { b.focus({preventScroll:true}); const ib = ov.querySelector('.f24-ovin'); if (ib && ib.scrollHeight > ib.clientHeight) ib.scrollTo({top:ib.scrollHeight, behavior:'smooth'}); } }, fresh ? 4200 : 100);
   }
   function f24Burst(host) {
     for (let k = 0; k < 40; k++) {
@@ -19176,9 +19177,6 @@ function ensureGiftStyles() {
   if (document.getElementById('giftStyles')) return;
   const st = document.createElement('style'); st.id = 'giftStyles';
   st.textContent = `
-#giftPanel{position:relative;overflow:hidden}
-#giftPanel.gift-hello{animation:giftHello 1.6s ease}
-@keyframes giftHello{0%,100%{box-shadow:0 0 0 0 rgba(255,214,130,0)}35%{box-shadow:0 0 0 4px rgba(255,214,130,.55),0 0 40px rgba(255,200,110,.5)}}
 .gift-box{position:relative;width:min(13rem,62vw);margin:0 auto .6rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .gift-box svg{display:block;width:100%;height:auto;overflow:visible}
 .gift-box:not(.open) svg{animation:giftWiggle 2.8s ease-in-out infinite}
@@ -19203,7 +19201,7 @@ function ensureGiftStyles() {
 .voucher .vsig{margin:.5rem 0 0;font-family:Georgia,serif;font-style:italic;color:#7a4a18}
 .voucher .vimg{display:block;width:100%;height:auto;border-radius:10px;margin:.2rem 0 .5rem}
 .voucher .vwait{margin:0;font-size:.95rem;line-height:1.5;color:#6a4418}
-#voucherModal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,10,20,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s ease;overflow-y:auto}
+#voucherModal{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:1rem;background:rgba(4,10,20,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .4s ease;overflow-y:auto}
 #voucherModal.show{opacity:1}
 #voucherModal .vm-in{position:relative;width:100%;max-width:34rem;margin:auto;text-align:center}
 #voucherModal .vm-rays{position:absolute;left:50%;top:50%;width:160%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:repeating-conic-gradient(rgba(255,226,150,.22) 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%);animation:giftSpin2 24s linear infinite;pointer-events:none}
@@ -19211,12 +19209,16 @@ function ensureGiftStyles() {
 #voucherModal .vm-kick{position:relative;margin:0 0 .6rem;font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;color:#ffe2a0;text-shadow:0 0 16px rgba(255,200,110,.5)}
 #voucherModal .voucher{margin:0 auto}
 #voucherModal .vm-close{position:relative;margin-top:1rem}
+#voucherModal .vm-stage{position:relative}
+#voucherModal .vm-stage.swap{animation:giftIn .7s ease}
+@keyframes giftIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+#voucherModal .gift-box{width:min(12rem,52vw)}
+#voucherModal .vm-later{display:block;border:0!important;box-shadow:none!important;padding:.3rem .6rem;margin:.7rem auto 0;font-size:.85rem;font-weight:700;color:#c8d6e4!important;background:none!important;text-decoration:underline;text-underline-offset:3px}
 #voucherModal .vm-x{position:absolute;right:-.3rem;top:-.3rem;z-index:3;width:2.3rem;height:2.3rem;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:800;color:#3a2410;background:#ffe9a8;box-shadow:0 4px 12px rgba(0,0,0,.35)}
 @media (max-width:420px){.voucher .vstub{width:3.6rem;font-size:1.6rem}.voucher h3{font-size:1.3rem}}
 `;
   document.head.appendChild(st);
 }
-function giftVisible() { return !!currentUser && (!isAdmin || previewMode) && !!finalCodeUnlocked; }
 function voucherHtml() {
   const v = TRAVEL_VOUCHER;
   if (!v.ready) return `<div class="voucher" id="voucherCard"><div class="vstub">✈️<small>Gutschein</small></div><div class="vbody"><p class="vkick">Dein letztes Geschenk</p><h3>${giftEsc(v.title || 'Reisegutschein')}</h3><p class="vwait">Dieses Geschenk wird gerade noch liebevoll verpackt … ✈️ Schau bald noch einmal hier vorbei!</p></div></div>`;
@@ -19230,51 +19232,6 @@ function voucherHtml() {
     ${v.signature ? `<p class="vsig">${giftEsc(v.signature)}</p>` : ''}
   </div></div>`;
 }
-function renderGiftPanel() {
-  const panel = document.getElementById('giftPanel');
-  if (!panel) return;
-  const show = giftVisible();
-  panel.classList.toggle('hidden', !show);
-  if (!show) { panel.innerHTML = ''; panel.dataset.state = ''; return; }
-  ensureGiftStyles();
-  if (panel.dataset.opening === '1') return;
-  const opened = !!(day24Progress && day24Progress.giftOpened);
-  const state = opened ? 'open' : 'closed';
-  if (panel.dataset.state === state && panel.innerHTML) return;
-  panel.dataset.state = state;
-  panel.innerHTML = `
-    <p class="text-sm uppercase tracking-[.2em] text-gold font-bold mb-1">🎁 Noch ein Geschenk</p>
-    <h2 class="title-font title-glow text-4xl mb-2">${opened ? 'Dein letztes Geschenk' : 'Ein Geschenk wartet noch auf dich'}</h2>
-    <p class="text-muted mb-4" id="giftLead">${opened ? 'Für dich, mein Schatz. ❤️' : 'Dieses hier bekommst du nicht unter dem Baum – es liegt hier im Adventskalender für dich bereit.'}</p>
-    <div class="gift-box ${opened ? 'open' : ''}" id="giftBox" role="button" tabindex="0" aria-label="Geschenk auspacken">
-      <div class="grays"></div>
-      <svg viewBox="0 0 200 170" aria-hidden="true">
-        <defs><linearGradient id="giftR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4a5c"/><stop offset="1" stop-color="#a3172d"/></linearGradient><linearGradient id="giftG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d9a441"/></linearGradient></defs>
-        <rect x="34" y="78" width="132" height="86" rx="10" fill="url(#giftR)" stroke="#7a0f20" stroke-width="2.5"/>
-        <rect x="90" y="78" width="20" height="86" fill="url(#giftG)"/>
-        <g class="glid">
-          <rect x="26" y="58" width="148" height="26" rx="8" fill="url(#giftR)" stroke="#7a0f20" stroke-width="2.5"/>
-          <rect x="90" y="58" width="20" height="26" fill="url(#giftG)"/>
-          <path d="M100 58 C80 26 52 30 62 48 C68 58 88 58 100 58 Z" fill="url(#giftG)" stroke="#b07a1c" stroke-width="2"/>
-          <path d="M100 58 C120 26 148 30 138 48 C132 58 112 58 100 58 Z" fill="url(#giftG)" stroke="#b07a1c" stroke-width="2"/>
-          <circle cx="100" cy="56" r="7" fill="#f2c45a" stroke="#b07a1c" stroke-width="2"/>
-        </g>
-      </svg>
-    </div>
-    ${opened ? '<button type="button" class="btn btn-gold" id="giftShowBtn">Gutschein ansehen ✈️</button>' : '<button type="button" class="btn btn-gold" id="giftOpenBtn">Geschenk auspacken 🎁</button>'}`;
-  if (opened) {
-    const show = () => openVoucherModal();
-    panel.querySelector('#giftShowBtn').addEventListener('click', show);
-    const bx = panel.querySelector('#giftBox'); bx.addEventListener('click', show); bx.setAttribute('aria-label', 'Gutschein ansehen');
-    bx.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(); } });
-    return;
-  }
-  const open = () => openGift();
-  panel.querySelector('#giftOpenBtn').addEventListener('click', open);
-  const box = panel.querySelector('#giftBox');
-  box.addEventListener('click', open);
-  box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-}
 function giftSparks(host) {
   const cols = ['#ffd27a', '#ef4a5c', '#27b870', '#3d86ec', '#fff4e0', '#e2408e'];
   for (let k = 0; k < 34; k++) {
@@ -19284,35 +19241,35 @@ function giftSparks(host) {
     host.appendChild(s); setTimeout(() => s.remove(), 1400);
   }
 }
-function openGift() {
-  const panel = document.getElementById('giftPanel');
-  if (!panel || panel.dataset.opening === '1' || (day24Progress && day24Progress.giftOpened)) return;
-  panel.dataset.opening = '1';
-  const box = panel.querySelector('#giftBox'), btn = panel.querySelector('#giftOpenBtn');
-  if (btn) btn.remove();
-  box.classList.add('open');
-  try { playSound('magic'); setTimeout(() => playSound('success'), 350); } catch (_) {}
-  giftSparks(box);
-  day24Progress.giftOpened = true;
-  saveDay24Progress();
-  setTimeout(() => {
-    panel.dataset.opening = '';
-    const lead = panel.querySelector('#giftLead'); if (lead) lead.textContent = 'Für dich, mein Schatz. ❤️';
-    const h = panel.querySelector('h2'); if (h) h.textContent = 'Dein letztes Geschenk';
-    panel.dataset.state = ''; renderGiftPanel();
-    openVoucherModal(true);
-  }, 1100);
+const GIFT_SVG = `<svg viewBox="0 0 200 170" aria-hidden="true">
+  <defs><linearGradient id="giftR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef4a5c"/><stop offset="1" stop-color="#a3172d"/></linearGradient><linearGradient id="giftG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d9a441"/></linearGradient></defs>
+  <rect x="34" y="78" width="132" height="86" rx="10" fill="url(#giftR)" stroke="#7a0f20" stroke-width="2.5"/>
+  <rect x="90" y="78" width="20" height="86" fill="url(#giftG)"/>
+  <g class="glid">
+    <rect x="26" y="58" width="148" height="26" rx="8" fill="url(#giftR)" stroke="#7a0f20" stroke-width="2.5"/>
+    <rect x="90" y="58" width="20" height="26" fill="url(#giftG)"/>
+    <path d="M100 58 C80 26 52 30 62 48 C68 58 88 58 100 58 Z" fill="url(#giftG)" stroke="#b07a1c" stroke-width="2"/>
+    <path d="M100 58 C120 26 148 30 138 48 C132 58 112 58 100 58 Z" fill="url(#giftG)" stroke="#b07a1c" stroke-width="2"/>
+    <circle cx="100" cy="56" r="7" fill="#f2c45a" stroke="#b07a1c" stroke-width="2"/>
+  </g></svg>`;
+// Geschenk (Türchen 24): ungeöffnet erst auspacken, danach direkt den Gutschein zeigen – alles als Popup in der Mitte
+function openGiftModal() {
+  const opened = !!(day24Progress && day24Progress.giftOpened);
+  if (opened) return openVoucherModal(false);
+  openVoucherModal(true, true);
 }
-
-function openVoucherModal(fresh) {
+function openVoucherModal(fresh, wrapped) {
   ensureGiftStyles();
   if (document.getElementById('voucherModal')) return;
   const m = document.createElement('div'); m.id = 'voucherModal';
   m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Dein Reisegutschein');
-  m.innerHTML = `<div class="vm-in"><div class="vm-rays" aria-hidden="true"></div>
-    <p class="vm-kick">${fresh ? '✨ Für dich, mein Schatz ✨' : 'Dein Geschenk ❤️'}</p>
+  const voucherStage = () => `<p class="vm-kick">${fresh ? '✨ Für dich, mein Schatz ✨' : 'Dein Geschenk ❤️'}</p>
     <div style="position:relative">${voucherHtml()}<button type="button" class="vm-x" id="vmX" aria-label="Schließen">✕</button></div>
-    <button type="button" class="btn btn-gold vm-close" id="vmClose">Schließen</button></div>`;
+    <button type="button" class="btn btn-gold vm-close" id="vmClose">Schließen</button>`;
+  m.innerHTML = `<div class="vm-in"><div class="vm-rays" aria-hidden="true"></div><div class="vm-stage">${wrapped ? `<p class="vm-kick">🎁 Ein Geschenk wartet noch auf dich</p>
+    <div class="gift-box" id="giftBox" role="button" tabindex="0" aria-label="Geschenk auspacken"><div class="grays"></div>${GIFT_SVG}</div>
+    <button type="button" class="btn btn-gold vm-close" id="giftOpenBtn">Geschenk auspacken 🎁</button>
+    <button type="button" class="vm-later" id="vmClose">Später</button>` : voucherStage()}</div></div>`;
   document.body.appendChild(m);
   const prevFocus = document.activeElement;
   const hadOpen = document.body.classList.contains('modal-open');
@@ -19325,10 +19282,32 @@ function openVoucherModal(fresh) {
   const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } };
   document.addEventListener('keydown', key, true);
   m.addEventListener('click', e => { if (e.target === m) close(); });
-  m.querySelector('#vmClose').addEventListener('click', close);
-  m.querySelector('#vmX').addEventListener('click', close);
-  requestAnimationFrame(() => { m.classList.add('show'); const v = m.querySelector('#voucherCard'); if (v) v.classList.add('show'); m.querySelector('#vmClose').focus({preventScroll:true}); });
-  if (fresh) giftSparks(m.querySelector('.vm-in'));
+  const bindStage = () => {
+    m.querySelector('#vmClose').addEventListener('click', close);
+    const x = m.querySelector('#vmX'); if (x) x.addEventListener('click', close);
+    const v = m.querySelector('#voucherCard'); if (v) requestAnimationFrame(() => v.classList.add('show'));
+  };
+  bindStage();
+  if (wrapped) {
+    let opening = false;
+    const unwrap = () => {
+      if (opening) return; opening = true;
+      const box = m.querySelector('#giftBox'); box.classList.add('open');
+      m.querySelector('#giftOpenBtn').style.visibility = 'hidden'; m.querySelector('#vmClose').style.visibility = 'hidden';
+      try { playSound('magic'); setTimeout(() => playSound('success'), 350); } catch (_) {}
+      giftSparks(m.querySelector('.vm-in'));
+      day24Progress.giftOpened = true; saveDay24Progress();
+      setTimeout(() => {
+        const st = m.querySelector('.vm-stage'); st.classList.add('swap'); st.innerHTML = voucherStage(); bindStage();
+        giftSparks(m.querySelector('.vm-in')); const c = m.querySelector('#vmClose'); if (c) c.focus({preventScroll:true});
+      }, 1200);
+    };
+    m.querySelector('#giftOpenBtn').addEventListener('click', unwrap);
+    const box = m.querySelector('#giftBox'); box.addEventListener('click', unwrap);
+    box.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unwrap(); } });
+  }
+  requestAnimationFrame(() => { m.classList.add('show'); const f = m.querySelector('#giftOpenBtn') || m.querySelector('#vmClose'); f.focus({preventScroll:true}); });
+  if (fresh && !wrapped) giftSparks(m.querySelector('.vm-in'));
 }
 
 const DAY5_HINTS = [
@@ -19499,7 +19478,6 @@ async function completePuzzle(day, answerText) {
 function renderFinalCodePanel() {
   const panel = document.getElementById('finalCodePanel');
   if (!panel) return;
-  if (typeof renderGiftPanel === 'function') renderGiftPanel();
   const visibleForPlayer = !!currentUser && (!isAdmin || previewMode);
   panel.classList.toggle('hidden', !visibleForPlayer);
   const success = document.getElementById('finalCodeSuccess');
