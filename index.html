@@ -18185,7 +18185,7 @@ const F24_TONES = [['#ef4a5c', '#a3172d', '#ffd27a', '#e0a83f'], ['#27b870', '#0
 let finaleState = null;
 let f24Paused = false;
 
-function defaultDay24Progress() { return {phase:'start', runId:'', destroyed:false, introSeen:false, placed:[], sections:[], restored:[], puzzleDone:false, codeUnlocked:false, codeCorrect:false, chestOpened:false, finished:false}; }
+function defaultDay24Progress() { return {phase:'start', runId:'', destroyed:false, introSeen:false, placed:[], sections:[], restored:[], puzzleDone:false, codeUnlocked:false, codeCorrect:false, chestOpened:false, finished:false, bench:{}, benchT:0}; }
 let day24Progress = defaultDay24Progress();
 function sanitizeDay24(d) {
   const p = defaultDay24Progress();
@@ -18197,6 +18197,18 @@ function sanitizeDay24(d) {
   p.placed = ints(d.placed, 0, F24_N - 1);
   p.sections = ints(d.sections, 0, 24);
   p.restored = ints(d.restored, 1, 24);
+  // Werkbank: lose Teile mit Position (in Teilgrößen) und Gruppen-Nummer für bereits verbundene Teile
+  p.benchT = Number.isFinite(Number(d.benchT)) ? Number(d.benchT) : 0;
+  const placedS = new Set(p.placed), gcount = {};
+  if (d.bench && typeof d.bench === 'object') Object.keys(d.bench).forEach(k => {
+    const i = Number(k), v = d.bench[k];
+    if (!Number.isInteger(i) || i < 0 || i >= F24_N || placedS.has(i) || !Array.isArray(v) || v.length < 2) return;
+    const x = Number(v[0]), y = Number(v[1]), g = Number.isInteger(Number(v[2])) && Number(v[2]) > 0 ? Number(v[2]) : 0;
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    p.bench[i] = [Math.max(0, Math.min(400, Math.round(x * 100) / 100)), Math.max(0, Math.min(400, Math.round(y * 100) / 100)), g];
+    if (g) gcount[g] = (gcount[g] || 0) + 1;
+  });
+  Object.values(p.bench).forEach(v => { if (v[2] && gcount[v[2]] < 2) v[2] = 0; });
   if (p.placed.length === F24_N) p.puzzleDone = true;
   if (p.puzzleDone && F24_PHASES.indexOf(p.phase) < F24_PHASES.indexOf('complete')) p.phase = 'complete';
   if (p.finished) p.phase = 'done';
@@ -18209,6 +18221,7 @@ function mergeDay24(a, b) {
   r.runId = A.runId || B.runId;
   ['destroyed', 'introSeen', 'puzzleDone', 'codeUnlocked', 'codeCorrect', 'chestOpened', 'finished'].forEach(k => { r[k] = A[k] || B[k]; });
   ['placed', 'sections', 'restored'].forEach(k => { r[k] = [...new Set([...A[k], ...B[k]])].sort((x, y) => x - y); });
+  const nb = B.benchT > A.benchT ? B : A; r.bench = nb.bench; r.benchT = nb.benchT;
   return sanitizeDay24(r);
 }
 function f24BackupKey() { return 'advent24_backup_' + (currentUser ? currentUser.uid : 'local'); }
@@ -18381,7 +18394,16 @@ function ensureF24Styles() {
 @keyframes f24In{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .f24-board{position:absolute;z-index:5}
 .f24-board canvas.bg{position:absolute;pointer-events:none}
-.f24-tray{position:absolute;overflow-y:auto;overflow-x:hidden;z-index:6;scrollbar-width:thin;scrollbar-color:rgba(255,220,150,.3) transparent;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015))}
+.f24-tray{position:absolute;overflow:auto;overscroll-behavior:contain;z-index:6;scrollbar-width:thin;scrollbar-color:rgba(255,220,150,.3) transparent;border-radius:0 0 18px 18px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015))}
+.f24-trayhead{position:absolute;z-index:7;display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:0 .4rem 0 .8rem;border-radius:18px 18px 0 0;background:linear-gradient(180deg,rgba(255,220,150,.12),rgba(255,255,255,.04));color:#ffe2a0;font-family:'Playfair Display',Georgia,serif;font-size:.92rem;box-sizing:border-box}
+.f24-trayhead span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f24-trayhead button{flex:none;font:600 .78rem/1 system-ui,sans-serif;padding:.38rem .7rem;border-radius:999px;color:#ffe9b8!important;background:rgba(255,220,150,.14)!important;box-shadow:inset 0 0 0 1px rgba(255,220,150,.3)}
+.f24-trayhead button:hover{background:rgba(255,220,150,.26)!important}
+.f24-tray .f24-pc.grp:hover{transform:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45)) drop-shadow(0 0 5px rgba(255,214,130,.35))}
+.f24-pc.drag.g{transform:none}
+.f24-pc.lift{transform:scale(1.1);filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)) drop-shadow(0 0 10px rgba(255,214,130,.6))}
+.f24-pc.lift.grp{transform:none}
+.f24-pc.joined{animation:f24Snap .9s ease}
 .f24-trayin{position:relative}
 .f24-pc{position:absolute;touch-action:none;transition:filter .2s,transform .15s;filter:drop-shadow(0 4px 6px rgba(0,0,0,.45));border-radius:6px}
 .f24-pc canvas{display:block;pointer-events:none}
@@ -18593,7 +18615,8 @@ function buildFinale(fresh) {
       <button type="button" class="f24-nb" id="f24Sfx" aria-label="Geräusche ein/aus">🔊</button>
     </div>
     <div class="f24-board" id="f24Board" aria-label="Puzzlefläche"><canvas class="bg"></canvas></div>
-    <div class="f24-tray" id="f24Tray" aria-label="Lose Puzzleteile"><div class="f24-trayin" id="f24TrayIn"></div></div>
+    <div class="f24-trayhead" id="f24TrayHead"><span>🧩 Werkbank</span><button type="button" id="f24Tidy" aria-label="Werkbank ordnen">Ordnen</button></div>
+    <div class="f24-tray" id="f24Tray" aria-label="Werkbank mit losen Puzzleteilen"><div class="f24-trayin" id="f24TrayIn"></div></div>
     <div class="f24-panel empty" id="f24Panel" aria-live="polite"><h3>Deine Fragmente</h3><div class="f24-pbar"><i id="f24PBar"></i></div><div class="f24-pcount" id="f24PCount"></div><div class="f24-flist" id="f24FList"></div></div>
     <div class="f24-drag" id="f24Drag"></div>
   </div>`;
@@ -18601,7 +18624,7 @@ function buildFinale(fresh) {
   document.body.classList.add('modal-open');
   const root = layer.querySelector('#f24Rot');
   const $ = s => root.querySelector(s);
-  const board = $('#f24Board'), tray = $('#f24Tray'), trayIn = $('#f24TrayIn'), panel = $('#f24Panel'), dragL = $('#f24Drag');
+  const board = $('#f24Board'), tray = $('#f24Tray'), trayHead = $('#f24TrayHead'), trayIn = $('#f24TrayIn'), panel = $('#f24Panel'), dragL = $('#f24Drag');
   const S = finaleState = {layer, root, alive:true, timers:[], intervals:[], pieces:{}, u:0, t:0, dpr:Math.min(2, window.devicePixelRatio || 1), turned:false, musicMuted:false, sfxMuted:false, busy:false, kb:null, trayHidden:false, panelMode:'drawer'};
   const later = (fn, ms) => { const t = setTimeout(() => { if (S.alive) fn(); }, ms); S.timers.push(t); return t; };
   const P = () => day24Progress;
@@ -18630,19 +18653,21 @@ function buildFinale(fresh) {
     S.trayHidden = phaseI >= 3;
     S.panelMode = W >= 1150 ? 'inline' : 'drawer';
     const panelW = S.panelMode === 'inline' ? Math.min(270, W * .2) : 0;
-    const trayW = S.trayHidden ? 0 : Math.round(Math.max(150, Math.min(W * .27, 380)));
+    const trayW = S.trayHidden ? 0 : Math.round(Math.max(150, Math.min(W * .3, 420)));
     const areaW = W - panelW - trayW - 16;
     const u = Math.max(14, Math.floor(Math.min((areaW - 16) / (F24_COLS + .7), (avH - 12) / (F24_ROWS + .7))));
     const t = Math.round(u * .24);
     const bx = panelW + 8 + Math.round((areaW - u * F24_COLS) / 2), by = top + Math.round((avH - u * F24_ROWS) / 2);
     board.style.left = bx + 'px'; board.style.top = by + 'px'; board.style.width = u * F24_COLS + 'px'; board.style.height = u * F24_ROWS + 'px';
-    tray.style.display = S.trayHidden ? 'none' : '';
-    tray.style.left = (W - trayW - 8) + 'px'; tray.style.top = top + 'px'; tray.style.width = trayW + 'px'; tray.style.height = (avH) + 'px';
+    const hh = H < 520 ? 30 : 36;
+    tray.style.display = trayHead.style.display = S.trayHidden ? 'none' : '';
+    Object.assign(trayHead.style, {left:(W - trayW - 8) + 'px', top:top + 'px', width:trayW + 'px', height:hh + 'px'});
+    tray.style.left = (W - trayW - 8) + 'px'; tray.style.top = (top + hh) + 'px'; tray.style.width = trayW + 'px'; tray.style.height = (avH - hh) + 'px';
     if (S.panelMode === 'inline') { panel.classList.remove('drawer', 'open'); Object.assign(panel.style, {left:'8px', top:top + 'px', width:(panelW - 8) + 'px', height:avH + 'px', zIndex:15}); }
     else { panel.classList.add('drawer'); Object.assign(panel.style, {left:'8px', top:top + 'px', width:Math.min(300, W * .5) + 'px', height:Math.min(avH, H * .8) + 'px', zIndex:60}); }
     const changed = u !== S.u || t !== S.t;
     S.u = u; S.t = t;
-    if (changed || force) renderPieces(); else flowTray(false);
+    if (changed || force) renderPieces(); else positionBench(false);
     renderPanel();
     if (S.kb) drawCursor();
   }
@@ -18666,49 +18691,121 @@ function buildFinale(fresh) {
       if (ps.has(i)) { setPlaced(el, i); board.appendChild(el); }
       else { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'Puzzleteil – ziehen oder mit Enter aufnehmen'); bindPiece(el); trayIn.appendChild(el); }
     }
-    flowTray(false);
+    ensureBench(); positionBench(false);
   }
   function setPlaced(el, i) { const r = Math.floor(i / F24_COLS), c = i % F24_COLS; el.classList.add('placed'); el.classList.remove('drag', 'back', 'snapping'); el.style.left = (c * S.u - S.t) + 'px'; el.style.top = (r * S.u - S.t) + 'px'; el.removeAttribute('tabindex'); el.removeAttribute('role'); el.setAttribute('aria-hidden', 'true'); }
-  function slotOf(i) {
-    const cell = S.u + 2 * S.t + 8, cols = Math.max(1, Math.floor((tray.clientWidth - 8) / cell));
-    const order = F24_TRAY_ORDER.filter(k => !placedSet().has(k));
-    const n = order.indexOf(i), ox = Math.round((tray.clientWidth - cols * cell) / 2) + 4;
-    return {x:ox + (n % cols) * cell, y:6 + Math.floor(n / cols) * cell, rows:Math.ceil(order.length / cols), cell};
+  // ---------- Werkbank: lose Teile frei ablegen und passende Teile miteinander verbinden ----------
+  const PAD = 6;
+  const B = () => P().bench;
+  const cr = i => [i % F24_COLS, Math.floor(i / F24_COLS)];
+  const r2 = v => Math.round(v * 100) / 100;
+  function groupOf(i) { const bn = B(), b = bn[i]; if (!b || !b[2]) return [i]; return Object.keys(bn).map(Number).filter(k => bn[k][2] === b[2]).sort((x, y) => x - y); }
+  function normGroups() {
+    const bn = B(), seen = new Set();
+    Object.keys(bn).map(Number).forEach(i => {
+      const g = bn[i][2]; if (!g || seen.has(g)) return; seen.add(g);
+      const m = groupOf(i), a = m[0], [ca, ra] = cr(a);
+      m.forEach(k => { const [c, r] = cr(k); bn[k][0] = r2(bn[a][0] + c - ca); bn[k][1] = r2(bn[a][1] + r - ra); });
+    });
   }
-  function flowTray(anim) {
-    const ps = placedSet(); let rows = 0, cell = 0;
-    F24_TRAY_ORDER.forEach(i => { if (ps.has(i)) return; const el = S.pieces[i]; if (!el || el.parentNode !== trayIn) return; const s = slotOf(i); rows = s.rows; cell = s.cell; el.classList.toggle('back', !!anim); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; });
-    trayIn.style.height = (rows * cell + 12) + 'px';
+  const benchW = () => Math.max(1.5, (tray.clientWidth - 2 * PAD) / S.u);
+  function tidyBench() {
+    const bn = B(), ps = placedSet(), loose = F24_TRAY_ORDER.filter(i => !ps.has(i)), done = new Set(), items = [];
+    loose.forEach(i => { if (!bn[i]) bn[i] = [0, 0, 0]; });
+    loose.forEach(i => {
+      if (done.has(i)) return; const m = groupOf(i); m.forEach(k => done.add(k));
+      const cs = m.map(k => cr(k)[0]), rs = m.map(k => cr(k)[1]), c0 = Math.min(...cs), r0 = Math.min(...rs);
+      items.push({m, c0, r0, w:Math.max(...cs) - c0 + 1, h:Math.max(...rs) - r0 + 1});
+    });
+    items.sort((a, b) => b.m.length - a.m.length);
+    const W = benchW(); let x = 0, y = 0, rowH = 0;
+    items.forEach(it => {
+      if (x > 0 && x + it.w + .48 > W) { x = 0; y += rowH; rowH = 0; }
+      it.m.forEach(k => { const [c, r] = cr(k); bn[k][0] = r2(x + .24 + c - it.c0); bn[k][1] = r2(y + .24 + r - it.r0); });
+      x += it.w + .62; rowH = Math.max(rowH, it.h + .62);
+    });
+  }
+  function ensureBench() { const bn = B(), ps = placedSet(); if (F24_TRAY_ORDER.some(i => !ps.has(i) && !bn[i])) tidyBench(); }
+  function positionBench(anim) {
+    normGroups();
+    const bn = B(), u = S.u, t = S.t; let mx = 0, my = 0;
+    Object.keys(bn).forEach(k => {
+      const i = Number(k), el = S.pieces[i]; if (!el || el.parentNode !== trayIn) return;
+      el.classList.toggle('back', !!anim); el.classList.toggle('grp', !!bn[i][2]);
+      el.style.left = (PAD + bn[i][0] * u - t) + 'px'; el.style.top = (PAD + bn[i][1] * u - t) + 'px';
+      mx = Math.max(mx, bn[i][0] + 1.3); my = Math.max(my, bn[i][1] + 1.3);
+    });
+    trayIn.style.width = Math.max(tray.clientWidth, Math.ceil(2 * PAD + mx * u)) + 'px';
+    trayIn.style.height = Math.ceil(2 * PAD + (my + 1.4) * u) + 'px';
     if (anim) later(() => Object.values(S.pieces).forEach(el => { if (el.parentNode === trayIn) el.classList.remove('back'); }), 420);
   }
-  const trayPos = i => { const s = slotOf(i); return {x:tray.offsetLeft + s.x, y:tray.offsetTop + s.y - tray.scrollTop}; };
+  const trayPos = i => { const b = B()[i] || [0, 0]; return {x:tray.offsetLeft + PAD + b[0] * S.u - S.t - tray.scrollLeft, y:tray.offsetTop + PAD + b[1] * S.u - S.t - tray.scrollTop}; };
+  function joinCheck(ids) {
+    const bn = B(), G = new Set(ids); let joined = false, changed = true;
+    while (changed) {
+      changed = false;
+      for (const m of [...G]) {
+        const [c, r] = cr(m);
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nc = c + dc, nr = r + dr; if (nc < 0 || nr < 0 || nc >= F24_COLS || nr >= F24_ROWS) continue;
+          const n = nr * F24_COLS + nc; if (G.has(n) || !bn[n]) continue;
+          const ex = bn[m][0] + dc, ey = bn[m][1] + dr;
+          if (Math.abs(bn[n][0] - ex) < .3 && Math.abs(bn[n][1] - ey) < .3) {
+            const sx = bn[n][0] - ex, sy = bn[n][1] - ey; G.forEach(k => { bn[k][0] = r2(bn[k][0] + sx); bn[k][1] = r2(bn[k][1] + sy); });
+            groupOf(n).forEach(k => G.add(k)); joined = true; changed = true; break;
+          }
+        }
+        if (changed) break;
+      }
+    }
+    if (!joined) return null;
+    const g = Math.max(0, ...Object.values(bn).map(v => v[2] || 0)) + 1;
+    G.forEach(k => { bn[k][2] = g; });
+    return [...G];
+  }
   const targetPos = i => { const r = Math.floor(i / F24_COLS), c = i % F24_COLS; return {x:board.offsetLeft + c * S.u - S.t, y:board.offsetTop + r * S.u - S.t}; };
 
   // ---------- Ziehen (Maus + Touch); mit dem Finger senkrecht wischen = Ablage scrollen ----------
   function bindPiece(el) {
     el.addEventListener('pointerdown', e => {
       const i = Number(el.dataset.i);
-      if (S.busy || el.classList.contains('placed') || P().phase !== 'puzzle') return;
+      if (S.busy || el.classList.contains('placed') || P().phase !== 'puzzle' || S.cleanupDrag) return;
       e.preventDefault();
       if (S.kb) cancelKb();
-      const p0 = toLocal(e.clientX, e.clientY), mouse = e.pointerType === 'mouse', sc0 = tray.scrollTop;
-      let mode = null, gx = 0, gy = 0;
+      const p0 = toLocal(e.clientX, e.clientY), mouse = e.pointerType === 'mouse', sc0 = tray.scrollTop, sl0 = tray.scrollLeft;
+      let mode = null, gx = 0, gy = 0, held = false, members = null, last = p0;
+      // Mit dem Finger: kurz festhalten = Teil aufnehmen (dann auch nach oben/unten ziehbar), sofort senkrecht wischen = Werkbank scrollen
+      const hold = mouse ? 0 : setTimeout(() => { held = true; groupOf(i).forEach(k => S.pieces[k] && S.pieces[k].classList.add('lift')); }, 200);
+      const unlift = () => groupOf(i).forEach(k => S.pieces[k] && S.pieces[k].classList.remove('lift'));
       const move = ev => {
         if (ev.pointerId !== e.pointerId) return;
-        const p = toLocal(ev.clientX, ev.clientY), dx = p.x - p0.x, dy = p.y - p0.y;
+        const p = toLocal(ev.clientX, ev.clientY), dx = p.x - p0.x, dy = p.y - p0.y; last = p;
         if (!mode) {
           if (Math.hypot(dx, dy) < 6) return;
-          mode = (!mouse && Math.abs(dy) > Math.abs(dx) * 1.15) ? 'scroll' : 'drag';
-          if (mode === 'drag') { const pos = trayPos(i); dragL.appendChild(el); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; gx = p0.x - pos.x; gy = p0.y - pos.y; el.classList.add('drag'); playSound('click'); }
+          clearTimeout(hold);
+          mode = (!mouse && !held && Math.abs(dy) > Math.abs(dx) * 1.15) ? 'scroll' : 'drag';
+          if (mode === 'drag') {
+            unlift();
+            const pos = trayPos(i); gx = p0.x - pos.x; gy = p0.y - pos.y;
+            members = groupOf(i).map(k => ({k, el:S.pieces[k], pos:trayPos(k)}));
+            const multi = members.length > 1;
+            members.forEach(m => { dragL.appendChild(m.el); m.el.classList.remove('back'); m.el.classList.add('drag'); m.el.classList.toggle('g', multi); m.dx = m.pos.x - pos.x; m.dy = m.pos.y - pos.y; m.el.style.left = m.pos.x + 'px'; m.el.style.top = m.pos.y + 'px'; });
+            playSound('click');
+          }
         }
-        if (mode === 'scroll') { tray.scrollTop = sc0 - dy; return; }
+        if (mode === 'scroll') { tray.scrollTop = sc0 - dy; tray.scrollLeft = sl0 - dx; return; }
         ev.preventDefault();
-        el.style.left = (p.x - gx) + 'px'; el.style.top = (p.y - gy) + 'px';
+        members.forEach(m => { m.el.style.left = (p.x - gx + m.dx) + 'px'; m.el.style.top = (p.y - gy + m.dy) + 'px'; });
+        // Werkbank beim Ziehen an den Rand mitscrollen
+        if (p.x > tray.offsetLeft && p.x < tray.offsetLeft + tray.offsetWidth) {
+          if (p.y < tray.offsetTop + 30 && p.y > tray.offsetTop - 30) tray.scrollTop -= 12;
+          else if (p.y > tray.offsetTop + tray.offsetHeight - 30 && p.y < tray.offsetTop + tray.offsetHeight + 30) tray.scrollTop += 12;
+        }
       };
       const up = ev => {
         if (ev.pointerId !== e.pointerId) return;
-        S.cleanupDrag();
-        if (mode === 'drag') drop(i, el, ev.type === 'pointercancel');
+        clearTimeout(hold); S.cleanupDrag();
+        if (mode === 'drag') dropGroup(i, members, last, ev.type === 'pointercancel'); else unlift();
       };
       S.cleanupDrag = () => { window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); S.cleanupDrag = null; };
       window.addEventListener('pointermove', move, {capture:true, passive:false}); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
@@ -18720,30 +18817,53 @@ function buildFinale(fresh) {
     if (e.target !== tray && e.target !== trayIn) return;
     if (e.pointerType === 'mouse') return;
     const p0 = toLocal(e.clientX, e.clientY), sc0 = tray.scrollTop;
-    const move = ev => { if (ev.pointerId !== e.pointerId) return; tray.scrollTop = sc0 - (toLocal(ev.clientX, ev.clientY).y - p0.y); };
+    const sl0 = tray.scrollLeft;
+    const move = ev => { if (ev.pointerId !== e.pointerId) return; const q = toLocal(ev.clientX, ev.clientY); tray.scrollTop = sc0 - (q.y - p0.y); tray.scrollLeft = sl0 - (q.x - p0.x); };
     const up = ev => { if (ev.pointerId !== e.pointerId) return; window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); };
     window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
   });
-  function drop(i, el, cancelled) {
-    el.classList.remove('drag');
-    const cur = {x:parseFloat(el.style.left), y:parseFloat(el.style.top)}, tg = targetPos(i);
-    if (!cancelled && Math.hypot(cur.x - tg.x, cur.y - tg.y) < S.u * .42) return place(i, el, tg);
-    const overBoard = cur.x + S.u / 2 > board.offsetLeft - S.u && cur.x < board.offsetLeft + board.offsetWidth && cur.y + S.u / 2 > board.offsetTop - S.u && cur.y < board.offsetTop + board.offsetHeight;
-    if (overBoard && !cancelled) { playSound('starWrong'); el.classList.add('wrong'); later(() => el.classList.remove('wrong'), 420); }
-    returnPiece(i, el);
+  function dropGroup(i, members, ptr, cancelled) {
+    members.forEach(m => m.el.classList.remove('drag', 'g'));
+    const el = S.pieces[i], cur = {x:parseFloat(el.style.left), y:parseFloat(el.style.top)}, tg = targetPos(i);
+    if (!cancelled && Math.hypot(cur.x - tg.x, cur.y - tg.y) < S.u * .42) { members.forEach((m, n) => place(m.k, m.el, targetPos(m.k), n > 0)); return; }
+    const overBoard = members.some(m => { const x = parseFloat(m.el.style.left), y = parseFloat(m.el.style.top); return x + S.u / 2 > board.offsetLeft - S.u && x < board.offsetLeft + board.offsetWidth && y + S.u / 2 > board.offsetTop - S.u && y < board.offsetTop + board.offsetHeight; });
+    const inTray = ptr.x >= tray.offsetLeft - 4 && ptr.x <= tray.offsetLeft + tray.offsetWidth + 4 && ptr.y >= tray.offsetTop - trayHead.offsetHeight && ptr.y <= tray.offsetTop + tray.offsetHeight + 4;
+    if (!cancelled && inTray) {
+      // frei auf der Werkbank ablegen
+      const bn = B(), [ci, ri] = cr(i), u = S.u;
+      let nx = (cur.x + S.t - tray.offsetLeft + tray.scrollLeft - PAD) / u, ny = (cur.y + S.t - tray.offsetTop + tray.scrollTop - PAD) / u;
+      const offs = members.map(m => { const [c, r] = cr(m.k); return [c - ci, r - ri]; });
+      const minX = Math.min(...offs.map(o => o[0])), maxX = Math.max(...offs.map(o => o[0])), minY = Math.min(...offs.map(o => o[1]));
+      const W = benchW();
+      if (nx + maxX + 1.24 > W) nx = W - 1.24 - maxX;
+      if (nx + minX < .24) nx = .24 - minX;
+      if (ny + minY < .24) ny = .24 - minY;
+      members.forEach((m, n) => { const g = bn[m.k] ? bn[m.k][2] : 0; bn[m.k] = [r2(nx + offs[n][0]), r2(ny + offs[n][1]), g]; trayIn.appendChild(m.el); });
+      const grp = joinCheck(members.map(m => m.k));
+      P().benchT = Date.now();
+      positionBench(false); save();
+      if (grp) {
+        playSound('placePiece');
+        grp.forEach(k => { const e2 = S.pieces[k]; if (e2) { trayIn.appendChild(e2); e2.classList.remove('joined'); void e2.offsetWidth; e2.classList.add('joined'); later(() => e2.classList.remove('joined'), 900); } });
+        if (!S.joinHint) { S.joinHint = true; toast('✨ Verbunden! Verbundene Teile bewegen sich jetzt gemeinsam.'); }
+      }
+      return;
+    }
+    if (overBoard && !cancelled) { playSound('starWrong'); members.forEach(m => { m.el.classList.add('wrong'); later(() => m.el.classList.remove('wrong'), 420); }); }
+    returnGroup(members);
   }
-  function returnPiece(i, el) {
-    const pos = trayPos(i);
-    el.classList.add('back'); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
-    later(() => { if (el.classList.contains('placed')) return; trayIn.appendChild(el); el.classList.remove('back'); const s = slotOf(i); el.style.left = s.x + 'px'; el.style.top = s.y + 'px'; }, 400);
+  function returnGroup(members) {
+    members.forEach(m => { const pos = trayPos(m.k); m.el.classList.add('back'); m.el.style.left = pos.x + 'px'; m.el.style.top = pos.y + 'px'; });
+    later(() => { members.forEach(m => { if (!m.el.classList.contains('placed')) trayIn.appendChild(m.el); }); positionBench(false); members.forEach(m => m.el.classList.remove('back')); }, 400);
   }
-  function place(i, el, tg) {
+  function place(i, el, tg, quiet) {
     el.classList.add('snapping'); el.style.left = tg.x + 'px'; el.style.top = tg.y + 'px';
     const p = P(); if (!p.placed.includes(i)) p.placed.push(i);
-    playSound('placePiece');
+    delete p.bench[i];
+    if (!quiet) playSound('placePiece');
     later(() => {
       board.appendChild(el); setPlaced(el, i); el.classList.add('glow'); later(() => el.classList.remove('glow'), 1200);
-      flowTray(true); updateBar();
+      positionBench(false); updateBar();
       const newly = checkSections(i);
       save();
       if (p.placed.length >= F24_N) { if (!S.completeQueued) { S.completeQueued = true; later(() => startComplete(true), newly ? 1600 : 400); } }
@@ -18817,7 +18937,7 @@ function buildFinale(fresh) {
     if (e.key === 'Escape') { const el = S.pieces[k.i]; cancelKb(); if (el) el.focus({preventScroll:true}); return true; }
     if (e.key === 'Enter' || e.key === ' ') {
       const i = k.i, el = S.pieces[i], target = k.r * F24_COLS + k.c;
-      if (target === i) { cancelKb(); const pos = trayPos(i); dragL.appendChild(el); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; place(i, el, targetPos(i)); }
+      if (target === i) { cancelKb(); groupOf(i).forEach((k, n) => { const e2 = S.pieces[k], pos = trayPos(k); dragL.appendChild(e2); e2.style.left = pos.x + 'px'; e2.style.top = pos.y + 'px'; place(k, e2, targetPos(k), n > 0); }); }
       else { playSound('starWrong'); el.classList.add('wrong'); later(() => el.classList.remove('wrong'), 420); toast('Dieses Teil gehört woanders hin.'); }
       return true;
     }
@@ -18838,6 +18958,7 @@ function buildFinale(fresh) {
   $('#f24Pause').addEventListener('click', () => { playSound('click'); f24Paused = true; stopFinale(); f24UpdateResumeBtn(); renderCalendar(); });
   $('#f24Music').addEventListener('click', e => { S.musicMuted = !S.musicMuted; e.currentTarget.classList.toggle('off', S.musicMuted); });
   $('#f24Sfx').addEventListener('click', e => { S.sfxMuted = !S.sfxMuted; e.currentTarget.classList.toggle('off', S.sfxMuted); e.currentTarget.textContent = S.sfxMuted ? '🔈' : '🔊'; if (!S.sfxMuted) playSound('click'); });
+  $('#f24Tidy').addEventListener('click', () => { if (P().phase !== 'puzzle') return; playSound('click'); tidyBench(); P().benchT = Date.now(); tray.scrollTop = 0; tray.scrollLeft = 0; positionBench(true); save(); });
   $('#f24Pill').addEventListener('click', () => { playSound('click'); panel.classList.toggle('open'); });
   $('#f24LockMini').addEventListener('click', () => {
     playSound('click'); const i = F24_PHASES.indexOf(P().phase);
@@ -18872,14 +18993,14 @@ function buildFinale(fresh) {
   }
   function lockSvg(cls = '') { return `<svg class="f24-lock ${cls}" viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="f24LockG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c8902a"/></linearGradient></defs><path class="shackle" d="M28 54 V36 A22 22 0 0 1 72 36 V54" fill="none" stroke="#c8d2dc" stroke-width="10" stroke-linecap="round"/><rect x="14" y="50" width="72" height="62" rx="14" fill="url(#f24LockG)" stroke="#8a6020" stroke-width="3"/><g class="dial"><circle cx="50" cy="81" r="18" fill="#6a4818" stroke="#ffe9a8" stroke-width="2"/>${Array.from({length:12}, (_, k) => `<path d="M50 65 V69" stroke="#ffe9a8" stroke-width="2" transform="rotate(${k * 30} 50 81)"/>`).join('')}<path d="M50 70 V81" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/></g></svg>`; }
   function showIntro(fresh) {
-    board.style.opacity = '0'; tray.style.opacity = '0';
+    board.style.opacity = '0'; tray.style.opacity = '0'; trayHead.style.opacity = '0';
     const d0 = fresh ? 1.4 : .2;
     const ov = overlay(`<div style="display:flex;justify-content:center;margin-bottom:1rem">${lockSvg('dim')}</div>${F24_INTRO.map((t, i) => `<p class="l ${i === 2 ? 'hi' : ''}" style="animation-delay:${(d0 + i * (fresh ? 1.5 : .3)).toFixed(2)}s">${t}</p>`).join('')}<button type="button" class="f24-gold" id="f24Go" style="animation-delay:${(d0 + (fresh ? 4.8 : 1)).toFixed(2)}s">Die Fragmente zurückholen</button>`, {clear:false});
     ov.querySelector('#f24Go').addEventListener('click', () => {
       const p = P(); p.introSeen = true; p.phase = 'puzzle'; save(); playSound('magic');
       ov.style.transition = 'opacity .6s'; ov.style.opacity = '0'; later(() => ov.remove(), 600);
-      board.style.transition = tray.style.transition = 'opacity 1s'; board.style.opacity = '1'; tray.style.opacity = '1';
-      updateBar(); later(() => { toast('Ziehe die Teile aus der Ablage an ihren Platz.'); const f = F24_TRAY_ORDER.find(k => !placedSet().has(k)); }, 900);
+      board.style.transition = tray.style.transition = trayHead.style.transition = 'opacity 1s'; board.style.opacity = '1'; tray.style.opacity = '1'; trayHead.style.opacity = '1';
+      updateBar(); later(() => { toast('Ziehe die Teile an ihren Platz – auf der Werkbank kannst du passende Teile auch schon vorher zusammensetzen.'); const f = F24_TRAY_ORDER.find(k => !placedSet().has(k)); }, 900);
     });
     later(() => { const b = ov.querySelector('#f24Go'); if (b) b.focus({preventScroll:true}); }, (d0 + 1) * 1000);
   }
@@ -18985,7 +19106,7 @@ function buildFinale(fresh) {
   else if (ph === 'complete') startComplete(false);
   else if (ph === 'code') { board.classList.add('allglow'); if (finalCodeUnlocked) { P().codeCorrect = true; P().phase = 'chest'; save(); openChest(true); } else openCode(); }
   else if (ph === 'chest' || ph === 'done') { board.classList.add('allglow'); openChest(ph === 'chest' && !P().chestOpened); }
-  S.debug = {layout, place:i => { const el = S.pieces[i]; if (!el || el.classList.contains('placed')) return; const pos = trayPos(i); dragL.appendChild(el); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; place(i, el, targetPos(i)); }, targetPos, trayPos, toLocal, S};
+  S.debug = {layout, place:i => { const el = S.pieces[i]; if (!el || el.classList.contains('placed')) return; const pos = trayPos(i); dragL.appendChild(el); el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px'; place(i, el, targetPos(i)); }, targetPos, trayPos, toLocal, groupOf, benchPx:i => { const p = trayPos(i); return p; }, S};
 }
 async function f24PersistFinalCode() {
   finalCodeUnlocked = true;
